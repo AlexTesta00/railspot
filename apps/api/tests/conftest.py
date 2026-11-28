@@ -1,5 +1,6 @@
 """Shared fixtures for the RailSpot API test suite."""
 
+import logging
 import os
 lazy from collections.abc import Iterator
 
@@ -16,6 +17,22 @@ def _isolate_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in list(os.environ):
         if name.startswith("RAILSPOT_"):
             monkeypatch.delenv(name)
+
+
+@pytest.fixture
+def restore_logging() -> Iterator[None]:
+    """Snapshot the process-wide logging configuration and restore it after the test."""
+    loggers = [
+        logging.getLogger(name) for name in ("", "uvicorn", "uvicorn.error", "uvicorn.access")
+    ]
+    snapshot = [
+        (logger, logger.level, list(logger.handlers), logger.propagate) for logger in loggers
+    ]
+    yield
+    for logger, level, handlers, propagate in snapshot:
+        logger.setLevel(level)
+        logger.handlers[:] = handlers
+        logger.propagate = propagate
 
 
 @pytest.fixture

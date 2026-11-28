@@ -4,11 +4,16 @@ Run it with ``uvicorn railspot_api.main:app_factory --factory``: importing this 
 side effects, and tests build isolated applications through :func:`create_app`.
 """
 
+import logging
+
 from fastapi import FastAPI
 lazy from fastapi.routing import APIRoute
 
 from railspot_api.http.health import build_health_router
+from railspot_api.logging_setup import configure_logging
 from railspot_api.settings import Settings
+
+logger = logging.getLogger(__name__)
 
 API_TITLE = "RailSpot API"
 # Version label of the HTTP contract (the REST resources live under /api/v1). Changes within v1
@@ -45,5 +50,15 @@ def create_app(settings: Settings) -> FastAPI:
 
 
 def app_factory() -> FastAPI:
-    """Build the application from the process environment (entry point for the ASGI server)."""
-    return create_app(Settings())
+    """Build the application from the process environment (entry point for the ASGI server).
+
+    This is the only place that configures process-wide logging, so tests that build
+    applications through :func:`create_app` never mutate global state.
+    """
+    settings = Settings()
+    configure_logging(settings.log_level)
+    logger.info(
+        "RailSpot API configured",
+        extra={"environment": settings.environment, "release_version": settings.release_version},
+    )
+    return create_app(settings)

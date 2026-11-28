@@ -1,3 +1,4 @@
+import json
 from http import HTTPStatus
 
 import pytest
@@ -34,9 +35,26 @@ def test_operation_ids_are_the_endpoint_function_names(settings: Settings) -> No
     assert operation_ids == ["get_health"]
 
 
+@pytest.mark.usefixtures("restore_logging")
 def test_app_factory_reads_settings_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("RAILSPOT_RELEASE_VERSION", "9.9.9")
 
     response = TestClient(app_factory()).get("/health")
 
     assert response.json()["version"] == "9.9.9"
+
+
+@pytest.mark.usefixtures("restore_logging")
+def test_app_factory_emits_a_structured_startup_record(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("RAILSPOT_ENVIRONMENT", "staging")
+    monkeypatch.setenv("RAILSPOT_RELEASE_VERSION", "0.0.1")
+
+    app_factory()
+
+    record = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert record["message"] == "RailSpot API configured"
+    assert record["environment"] == "staging"
+    assert record["release_version"] == "0.0.1"
