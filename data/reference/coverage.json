@@ -1,0 +1,300 @@
+{
+  "$schema": "../schemas/coverage.schema.json",
+  "as_of": "2026-11-28",
+  "entries": [
+    {
+      "station": "riccione",
+      "dimension": "timetable",
+      "status": "candidate",
+      "sources": ["nap-trenitalia-netex", "nap-regional-netex", "trenitalia-partner-api"],
+      "note": "Trenitalia's national and Emilia-Romagna regional NeTEx files on the National Access Point include the station but state no licence; no openly licensed timetable covers it."
+    },
+    {
+      "station": "riccione",
+      "dimension": "realtime",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. RFI's real-time services are offered to railway undertakings, and Regulation (EU) 2021/782 Art. 10 names railway undertakings, ticket vendors, tour operators and station managers as recipients; the RFI boards and ViaggiaTreno forbid reuse."
+    },
+    {
+      "station": "riccione",
+      "dimension": "platform-assignment",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. The National Access Point NeTEx files have one quay per station, so even scheduled platforms are missing; live platforms appear only on the RFI boards, whose terms forbid reuse."
+    },
+    {
+      "station": "riccione",
+      "dimension": "formation",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services", "trenitalia-partner-api"],
+      "note": "No lawful source today. Railway undertakings send actual compositions to RFI (Network Statement 2027, §5.3.1), but no access for third parties is documented; the operators' seat maps are not reusable, and the scope of Trenitalia's partner programme is not public."
+    },
+    {
+      "station": "riccione",
+      "dimension": "platform-geometry",
+      "status": "candidate",
+      "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
+      "note": "RINF: 2 platform edges, 400 m, 550 mm. OpenStreetMap: 2 platforms with references, no platform edges. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+    },
+    {
+      "station": "riccione",
+      "dimension": "station-navigation",
+      "status": "candidate",
+      "sources": ["openstreetmap", "rfi-epir"],
+      "note": "OpenStreetMap: 2 elevators mapped, no indoor mapping. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+    },
+    {
+      "station": "rimini",
+      "dimension": "timetable",
+      "status": "candidate",
+      "sources": ["nap-trenitalia-netex", "nap-regional-netex", "trenitalia-partner-api"],
+      "note": "Trenitalia's national and Emilia-Romagna regional NeTEx files on the National Access Point include the station but state no licence; no openly licensed timetable covers it."
+    },
+    {
+      "station": "rimini",
+      "dimension": "realtime",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. RFI's real-time services are offered to railway undertakings, and Regulation (EU) 2021/782 Art. 10 names railway undertakings, ticket vendors, tour operators and station managers as recipients; the RFI boards and ViaggiaTreno forbid reuse."
+    },
+    {
+      "station": "rimini",
+      "dimension": "platform-assignment",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. The National Access Point NeTEx files have one quay per station, so even scheduled platforms are missing; live platforms appear only on the RFI boards, whose terms forbid reuse."
+    },
+    {
+      "station": "rimini",
+      "dimension": "formation",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services", "trenitalia-partner-api"],
+      "note": "No lawful source today. Railway undertakings send actual compositions to RFI (Network Statement 2027, §5.3.1), but no access for third parties is documented; the operators' seat maps are not reusable, and the scope of Trenitalia's partner programme is not public."
+    },
+    {
+      "station": "rimini",
+      "dimension": "platform-geometry",
+      "status": "candidate",
+      "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
+      "note": "RINF: 9 platform edges, 234–780 m (780 m to be checked), 250 and 550 mm. OpenStreetMap: 6 platforms and 6 platform edges, all with references. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+    },
+    {
+      "station": "rimini",
+      "dimension": "station-navigation",
+      "status": "candidate",
+      "sources": ["openstreetmap", "rfi-epir"],
+      "note": "OpenStreetMap: 4 elevators mapped, no indoor mapping. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+    },
+    {
+      "station": "milano-centrale",
+      "dimension": "timetable",
+      "status": "candidate",
+      "sources": ["nap-trenitalia-netex", "trenord-gtfs", "trenitalia-partner-api"],
+      "note": "Trenitalia's NeTEx file on the National Access Point includes the station but states no licence. The Trenord GTFS (CC BY 4.0, stop S01700) covers Trenord regional services only, until 2026-12-12."
+    },
+    {
+      "station": "milano-centrale",
+      "dimension": "realtime",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services", "trenord-e015"],
+      "note": "No lawful source today. RFI's real-time services are offered to railway undertakings, and Regulation (EU) 2021/782 Art. 10 names railway undertakings, ticket vendors, tour operators and station managers as recipients; the RFI boards and ViaggiaTreno forbid reuse. Trenord's real-time feed is available only under the restrictive E015 terms. Milano Centrale is not listed on the RFI boards."
+    },
+    {
+      "station": "milano-centrale",
+      "dimension": "platform-assignment",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. The National Access Point NeTEx files have one quay per station, so even scheduled platforms are missing; live platforms appear only on the RFI boards, whose terms forbid reuse."
+    },
+    {
+      "station": "milano-centrale",
+      "dimension": "formation",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services", "trenitalia-partner-api"],
+      "note": "No lawful source today. Railway undertakings send actual compositions to RFI (Network Statement 2027, §5.3.1), but no access for third parties is documented; the operators' seat maps are not reusable, and the scope of Trenitalia's partner programme is not public."
+    },
+    {
+      "station": "milano-centrale",
+      "dimension": "platform-geometry",
+      "status": "candidate",
+      "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
+      "note": "RINF: 24 platform edges, 156–418 m, 550 mm. OpenStreetMap: 24 platforms (14 with references) and 24 platform edges. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+    },
+    {
+      "station": "milano-centrale",
+      "dimension": "station-navigation",
+      "status": "candidate",
+      "sources": ["openstreetmap", "rfi-epir"],
+      "note": "OpenStreetMap: 1 elevator mapped. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+    },
+    {
+      "station": "bologna-centrale",
+      "dimension": "timetable",
+      "status": "candidate",
+      "sources": ["nap-trenitalia-netex", "nap-regional-netex", "trenitalia-partner-api"],
+      "note": "Trenitalia's national and Emilia-Romagna regional NeTEx files on the National Access Point include the station but state no licence."
+    },
+    {
+      "station": "bologna-centrale",
+      "dimension": "realtime",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. RFI's real-time services are offered to railway undertakings, and Regulation (EU) 2021/782 Art. 10 names railway undertakings, ticket vendors, tour operators and station managers as recipients; the RFI boards and ViaggiaTreno forbid reuse."
+    },
+    {
+      "station": "bologna-centrale",
+      "dimension": "platform-assignment",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. The National Access Point NeTEx files have one quay per station, so even scheduled platforms are missing; live platforms appear only on the RFI boards, whose terms forbid reuse."
+    },
+    {
+      "station": "bologna-centrale",
+      "dimension": "formation",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services", "trenitalia-partner-api"],
+      "note": "No lawful source today. Railway undertakings send actual compositions to RFI (Network Statement 2027, §5.3.1), but no access for third parties is documented; the operators' seat maps are not reusable, and the scope of Trenitalia's partner programme is not public."
+    },
+    {
+      "station": "bologna-centrale",
+      "dimension": "platform-geometry",
+      "status": "candidate",
+      "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
+      "note": "RINF: 25 platform edges, 140–475 m, 250 and 550 mm, plus 4 at the high-speed station (IT05046). OpenStreetMap: 13 platforms (12 with references) and 24 platform edges. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+    },
+    {
+      "station": "bologna-centrale",
+      "dimension": "station-navigation",
+      "status": "candidate",
+      "sources": ["openstreetmap", "rfi-epir"],
+      "note": "OpenStreetMap: 15 elevators mapped; rich indoor mapping. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+    },
+    {
+      "station": "roma-termini",
+      "dimension": "timetable",
+      "status": "candidate",
+      "sources": ["nap-trenitalia-netex", "trenitalia-partner-api"],
+      "note": "Trenitalia's NeTEx file on the National Access Point includes the station but states no licence; no regional rail file was found for Lazio."
+    },
+    {
+      "station": "roma-termini",
+      "dimension": "realtime",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. RFI's real-time services are offered to railway undertakings, and Regulation (EU) 2021/782 Art. 10 names railway undertakings, ticket vendors, tour operators and station managers as recipients; the RFI boards and ViaggiaTreno forbid reuse."
+    },
+    {
+      "station": "roma-termini",
+      "dimension": "platform-assignment",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. The National Access Point NeTEx files have one quay per station, so even scheduled platforms are missing; live platforms appear only on the RFI boards, whose terms forbid reuse."
+    },
+    {
+      "station": "roma-termini",
+      "dimension": "formation",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services", "trenitalia-partner-api"],
+      "note": "No lawful source today. Railway undertakings send actual compositions to RFI (Network Statement 2027, §5.3.1), but no access for third parties is documented; the operators' seat maps are not reusable, and the scope of Trenitalia's partner programme is not public."
+    },
+    {
+      "station": "roma-termini",
+      "dimension": "platform-geometry",
+      "status": "candidate",
+      "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
+      "note": "RINF: 58 platform edges, 30–551 m (30 m to be checked), 250 and 550 mm. OpenStreetMap: 38 platforms (25 with references) and 13 platform edges. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+    },
+    {
+      "station": "roma-termini",
+      "dimension": "station-navigation",
+      "status": "candidate",
+      "sources": ["openstreetmap", "rfi-epir"],
+      "note": "OpenStreetMap: 2 elevators mapped. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+    },
+    {
+      "station": "firenze-santa-maria-novella",
+      "dimension": "timetable",
+      "status": "candidate",
+      "sources": ["nap-trenitalia-netex", "toscana-trenitalia-gtfs", "trenitalia-partner-api"],
+      "note": "Trenitalia's NeTEx file on the National Access Point includes the station but states no licence. The Tuscany GTFS (CC BY) covers Trenitalia regional services only, until 2026-12-12."
+    },
+    {
+      "station": "firenze-santa-maria-novella",
+      "dimension": "realtime",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. RFI's real-time services are offered to railway undertakings, and Regulation (EU) 2021/782 Art. 10 names railway undertakings, ticket vendors, tour operators and station managers as recipients; the RFI boards and ViaggiaTreno forbid reuse."
+    },
+    {
+      "station": "firenze-santa-maria-novella",
+      "dimension": "platform-assignment",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. The National Access Point NeTEx files have one quay per station, so even scheduled platforms are missing; live platforms appear only on the RFI boards, whose terms forbid reuse."
+    },
+    {
+      "station": "firenze-santa-maria-novella",
+      "dimension": "formation",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services", "trenitalia-partner-api"],
+      "note": "No lawful source today. Railway undertakings send actual compositions to RFI (Network Statement 2027, §5.3.1), but no access for third parties is documented; the operators' seat maps are not reusable, and the scope of Trenitalia's partner programme is not public."
+    },
+    {
+      "station": "firenze-santa-maria-novella",
+      "dimension": "platform-geometry",
+      "status": "candidate",
+      "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
+      "note": "RINF: 20 platform edges, 130–498 m, 250 and 550 mm. OpenStreetMap: 15 platforms (12 with references), no platform edges. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+    },
+    {
+      "station": "firenze-santa-maria-novella",
+      "dimension": "station-navigation",
+      "status": "candidate",
+      "sources": ["openstreetmap", "rfi-epir"],
+      "note": "OpenStreetMap: 1 elevator mapped. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+    },
+    {
+      "station": "napoli-centrale",
+      "dimension": "timetable",
+      "status": "candidate",
+      "sources": ["nap-trenitalia-netex", "trenitalia-partner-api"],
+      "note": "Trenitalia's NeTEx file on the National Access Point includes the station but states no licence."
+    },
+    {
+      "station": "napoli-centrale",
+      "dimension": "realtime",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. RFI's real-time services are offered to railway undertakings, and Regulation (EU) 2021/782 Art. 10 names railway undertakings, ticket vendors, tour operators and station managers as recipients; the RFI boards and ViaggiaTreno forbid reuse."
+    },
+    {
+      "station": "napoli-centrale",
+      "dimension": "platform-assignment",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. The National Access Point NeTEx files have one quay per station, so even scheduled platforms are missing; live platforms appear only on the RFI boards, whose terms forbid reuse."
+    },
+    {
+      "station": "napoli-centrale",
+      "dimension": "formation",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services", "trenitalia-partner-api"],
+      "note": "No lawful source today. Railway undertakings send actual compositions to RFI (Network Statement 2027, §5.3.1), but no access for third parties is documented; the operators' seat maps are not reusable, and the scope of Trenitalia's partner programme is not public."
+    },
+    {
+      "station": "napoli-centrale",
+      "dimension": "platform-geometry",
+      "status": "candidate",
+      "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
+      "note": "RINF: 23 platform edges, 143–511 m, 250 and 550 mm. OpenStreetMap: 5 platforms without references and 24 platform edges with references. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+    },
+    {
+      "station": "napoli-centrale",
+      "dimension": "station-navigation",
+      "status": "candidate",
+      "sources": ["openstreetmap", "rfi-epir"],
+      "note": "OpenStreetMap: No elevator mapped. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+    }
+  ]
+}
