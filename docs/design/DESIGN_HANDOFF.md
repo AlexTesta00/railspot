@@ -1,0 +1,162 @@
+# Design handoff brief for Claude Design
+
+This brief gives Claude Design what it needs to propose RailSpot's visual identity, design system,
+wireframes and user flows. **No visual decision has been taken yet**: the current web application
+uses deliberately neutral, provisional styles (`apps/web/src/styles/base.css`) for technical
+validation only. The final design is implemented only after the Project Owner approves it (roadmap
+Sprint 8).
+
+## 1. Product vision
+
+RailSpot tells passengers where to wait on the platform for their coach, which door to use, and how
+to reach a connecting train in time — with honest uncertainty and visible data provenance. See
+[`docs/product/VISION.md`](../product/VISION.md) for scope, honesty rules and business hypotheses.
+
+## 2. Target users and personas
+
+Personas are **hypotheses to validate** through customer discovery; they are not research results.
+
+| Persona                          | Situation                                                                    | Needs                                                                              |
+| -------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Occasional high-speed traveller  | Seat reservation in a given coach, a connection with a short margin, luggage | Where to wait, which door, the path to the next train, the margin                  |
+| Daily regional commuter          | Knows the stations, travels at peak hours                                    | Glanceable positioning, platform changes, delays                                   |
+| Passenger with reduced mobility  | Needs step-free paths, lifts, more time                                      | Accessible routes only, realistic walking times, lift availability when verifiable |
+| Foreign or first-time visitor    | Unfamiliar large station, language barrier (later locales)                   | Landmarks, clear step-by-step guidance, no reliance on local knowledge             |
+| B2B integrator (travel platform) | Wants to embed guidance in purchased itineraries                             | API documentation, usage, quotas, reliability information                          |
+
+## 3. Key user journeys
+
+1. **Wait in the right place** — find the train, choose or confirm the coach, see the platform
+   zone (sector, landmark) where the coach is expected to stop.
+2. **Make a connection** — enter arrival and departure trains with coaches; get the recommended
+   door, the path through the station, walking time, remaining margin and uncertainty.
+3. **React to a change** — a delay, a platform change or an unavailable walkway updates the
+   guidance and clearly highlights what changed.
+4. **Cope with missing data** — a partial result states what is known, what is not, and why.
+5. **Lose connectivity** — in an underpass the last result stays visible, explicitly marked as
+   possibly outdated.
+6. **Upgrade** — Free → trial → subscription, without ever blocking essential guidance while a
+   passenger is completing a connection.
+
+Reference scenario for flows: AS-001, Riccione → Milano Centrale → Brescia
+([acceptance scenarios](../product/ACCEPTANCE_SCENARIOS.md)).
+
+## 4. Screens and proposed sitemap
+
+| Screen                  | Purpose                                                        |
+| ----------------------- | -------------------------------------------------------------- |
+| Landing page            | Value proposition, coverage honesty, entry to search           |
+| Train search            | Find a train run by number, route and date                     |
+| Coach selection         | Formation diagram, choose or confirm the coach                 |
+| Platform positioning    | Where to wait on the platform, door recommendation             |
+| Connection setup        | Two trains, coaches, accessibility preferences, luggage        |
+| Station navigation      | Step-by-step path, map, time and margin                        |
+| Trip monitoring         | Live updates of a saved trip, change alerts                    |
+| History                 | Past trips (Plus)                                              |
+| Profile                 | Preferences (walking speed profile, accessibility), consents   |
+| Pricing                 | Offers (hypotheses, loaded from the backend, never hard-coded) |
+| Free trial              | Activation and clear expiry date                               |
+| Subscription management | Plan, renewal, cancellation (through the billing provider)     |
+| B2B dashboard           | API keys, usage, quotas (separate area)                        |
+
+The information architecture and URL structure are open for Claude Design to propose; Italian
+public pages per station and per connection are expected to matter for search-engine traffic.
+
+## 5. Functional requirements relevant to design
+
+- Every prediction shows **provenance** (source), **freshness** (age, validity) and **status**
+  (scheduled, observed, inferred).
+- Directions never rely only on left/right: when orientation is uncertain, use identifiable
+  landmarks, platform sectors and coach numbers.
+- Geolocation is optional and consent-based; every flow works without it (manual position,
+  sectors, entrances, landmarks, authorized QR codes).
+- The interface never suggests running or unsafe shortcuts and never promises that a connection
+  will be made.
+- All user-facing text is Italian first, through i18n keys; layouts must accommodate longer
+  translations later.
+
+## 6. Components needed
+
+Search with autocomplete · train-run card · formation diagram and coach picker · linear platform
+diagram with sectors, coach positions and uncertainty bands · door recommendation · route steps
+with map · margin indicator · confidence/reliability badge (including "not available") ·
+provenance and freshness note · change alert (platform, delay, walkway) · stale-data banner ·
+offline banner · empty state · error state · loading skeletons · non-blocking entitlement prompt ·
+pricing table · trial status · subscription summary · B2B tables and usage charts.
+
+## 7. Screen states (each screen must define all of them)
+
+| State        | Meaning                                                                    |
+| ------------ | -------------------------------------------------------------------------- |
+| Loading      | Request in flight; keep layout stable, announce progress politely          |
+| Success      | Complete result with provenance and freshness                              |
+| Partial data | Some elements known, others missing; list what is missing and why          |
+| Unknown      | The system cannot estimate (for example no formation data); say so plainly |
+| Stale data   | Data older than its validity; keep it visible but clearly marked           |
+| Error        | Request failed; explain and offer a retry without losing input             |
+| Offline      | No connectivity; show the last known result with its age                   |
+| Empty        | Nothing to show yet (no trips, no history); guide to the next action       |
+
+The live implementation already shows loading, success and error for the service status
+(`apps/web/src/components/ServiceStatus.vue`).
+
+## 8. API responses
+
+Implemented today:
+
+```json
+GET /health → { "status": "ok", "version": "0.0.1" }
+```
+
+**Draft, not implemented** — prediction responses are expected to carry these dimensions, to be
+specified in Sprints 4–6; designs should leave room for each of them:
+
+```text
+result        the guidance itself (zone, door, path, times)
+provenance    sources, acquisition and observation times, validity, status (scheduled|observed|inferred)
+uncertainty   none | range (e.g. metres along the platform) | distribution | unknown, plus the method
+completeness  list of missing elements and the reason
+```
+
+## 9. Accessibility constraints (target WCAG 2.2 AA)
+
+- Text contrast ≥ 4.5:1 (large text ≥ 3:1), non-text contrast ≥ 3:1; outdoor readability in
+  sunlight argues for more.
+- Never convey meaning by colour alone (pair with text or icons); no red/green-only states.
+- Visible focus that is never obscured (2.4.11); full keyboard operability; logical focus order.
+- Targets ≥ 24 × 24 CSS px (2.5.8); 44 px recommended for primary mobile actions.
+- Reflow at 320 px width and 200% text zoom without loss; respect `prefers-reduced-motion`.
+- Alternatives to dragging (2.5.7); consistent help location (3.2.6); no redundant entry (3.3.7);
+  accessible authentication without cognitive tests (3.3.8).
+- Dynamic changes (delays, platform changes) announced through live regions without stealing focus.
+
+Automated checks (axe-core) run in the end-to-end tests; manual checks remain necessary.
+
+## 10. Mobile-first requirements
+
+One-handed, glanceable use while walking with luggage; noisy and crowded stations; intermittent
+connectivity underground; battery-conscious; installable as a PWA later. Desktop layouts derive from
+mobile, not the other way round.
+
+## 11. Visualising uncertainty
+
+- No false precision: show zones, sectors or ranges unless the model's uncertainty is small enough
+  to justify a point.
+- Reliability labels only when backed by a validated model; otherwise "reliability not available".
+- Show 95% (or any) intervals only if the model was built and validated for that coverage.
+- Make scheduled, observed and inferred data visually and textually distinct.
+- Show data age and switch to the stale state when validity expires.
+- The transfer margin is a time with its uncertainty, never a promise.
+
+## 12. What we need back from Claude Design
+
+1. Visual identity proposals (name treatment, logo, palette, typography) for Project Owner approval.
+2. Design tokens in a machine-readable format (W3C Design Tokens Community Group JSON preferred),
+   to become `packages/design-tokens/` and be shared by web and mobile.
+3. Wireframes and high-fidelity mobile-first mockups for the screens above, with every state.
+4. Component specifications with variants, states and accessibility annotations (labels, focus
+   order, live regions).
+5. Italian copy guidelines (tone, terminology for platforms, sectors, coaches, doors).
+
+Return the material through the Project Owner; the coding agent implements it only after approval
+and records the hand-over in [`docs/ai/HANDOFF.md`](../ai/HANDOFF.md).
