@@ -1,6 +1,7 @@
 # ADR-0010: Data-source strategy for the pilot
 
-- Status: **Proposed** (awaiting the Project Owner's decision at the Sprint 1 data gate)
+- Status: **Accepted** by the Project Owner on 2026-11-28 with the Sprint 1 data gate. Which
+  organisations to contact, when, and whether to commission a legal opinion remain decision D-0025.
 - Date: 2026-11-28
 
 ## Context
@@ -25,7 +26,7 @@ The [source study](../../research/DATA_SOURCES.md) of Sprint 1 found:
   Access Point, under licences with as few restrictions as possible. On 2026-11-28 the Italian
   access point carried no such data.
 
-## Decision (proposed)
+## Decision
 
 1. **Sprint 2 proceeds with static data only**: the domain model, the database and the station
    catalogue use OpenStreetMap and the CC BY regional timetables; RINF platform data are used for

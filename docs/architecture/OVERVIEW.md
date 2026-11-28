@@ -38,8 +38,7 @@ Future adapters follow the [provider contract](PROVIDER_CONTRACT.md).
 
 Not present yet, by design: database, cache, background jobs, authentication, billing, railway data
 providers. Each arrives in the sprint that needs it ([roadmap](../product/ROADMAP.md)); live
-providers wait for authorized sources ([ADR-0010](adr/0010-data-source-strategy-for-the-pilot.md),
-proposed).
+providers wait for authorized sources ([ADR-0010](adr/0010-data-source-strategy-for-the-pilot.md)).
 
 ## Planned module boundaries
 
