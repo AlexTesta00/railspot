@@ -1,0 +1,18 @@
+{
+  "name": "@railspot/e2e",
+  "version": "0.0.0-development",
+  "private": true,
+  "description": "End-to-end tests of the RailSpot web application against the real API.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.10",
+    "typescript": "6.0.3"
+  }
+}

@@ -7,6 +7,7 @@
  */
 import { vueTsConfigs, withVueTs } from "@vue/eslint-config-typescript";
 import prettier from "eslint-config-prettier/flat";
+import pluginPlaywright from "eslint-plugin-playwright";
 import pluginVue from "eslint-plugin-vue";
 import { globalIgnores } from "eslint/config";
 
@@ -25,6 +26,7 @@ export default withVueTs(
   pluginVue.configs["flat/recommended"],
   vueTsConfigs.strictTypeChecked,
   vueTsConfigs.stylisticTypeChecked,
+  { ...pluginPlaywright.configs["flat/recommended"], files: ["tests/e2e/**/*.ts"] },
   vueTsConfigs.disableTypeChecked.map((config) => ({ ...config, files: ["**/*.{js,mjs,cjs}"] })),
   {
     name: "railspot/conventions",
