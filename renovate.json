@@ -1,0 +1,129 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "RailSpot dependency update policy (docs/architecture/adr/0007-dependency-and-supply-chain-policy.md).",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    "customManagers:githubActionsVersions",
+    "customManagers:dockerfileVersions"
+  ],
+  "timezone": "Europe/Rome",
+  "schedule": ["* 6-11 * * 1"],
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "automerge": false,
+  "rangeStrategy": "pin",
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "labels": ["dependencies"],
+  "ignorePaths": ["**/node_modules/**"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 6-11 * * 1"]
+  },
+  "vulnerabilityAlerts": {
+    "labels": ["dependencies", "security"],
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null
+  },
+  "packageRules": [
+    {
+      "description": "Major updates always get their own pull request and an explicit review.",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["major"]
+    },
+    {
+      "description": "TypeScript 7 does not ship the JavaScript API that vue-tsc and typescript-eslint need (ADR-0003).",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "Node.js type definitions follow the Node.js runtime line pinned in .nvmrc.",
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "<27"
+    },
+    {
+      "description": "Node.js runtime: .nvmrc and container base image move together.",
+      "matchDepNames": ["node"],
+      "groupName": "Node.js runtime",
+      "addLabels": ["runtime"]
+    },
+    {
+      "description": "Python runtime: .python-version and container base image move together; new minor lines need approval.",
+      "matchDepNames": ["python"],
+      "groupName": "Python runtime",
+      "addLabels": ["runtime"]
+    },
+    {
+      "description": "A new Python minor line also requires updating requires-python, so it is approved explicitly.",
+      "matchDepNames": ["python"],
+      "matchUpdateTypes": ["major", "minor"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "uv: CI version, container image and build backend move together.",
+      "matchDepNames": ["astral-sh/uv", "ghcr.io/astral-sh/uv", "uv_build"],
+      "groupName": "uv"
+    },
+    {
+      "description": "pnpm: packageManager field and container build argument move together.",
+      "matchDepNames": ["pnpm"],
+      "groupName": "pnpm"
+    },
+    {
+      "groupName": "Vue",
+      "matchPackageNames": [
+        "vue",
+        "vue-router",
+        "vue-i18n",
+        "vue-tsc",
+        "@vue/test-utils",
+        "@vue/tsconfig",
+        "@vitejs/plugin-vue"
+      ]
+    },
+    {
+      "groupName": "Vite and Vitest",
+      "matchPackageNames": ["vite", "vitest", "@vitest/**"]
+    },
+    {
+      "groupName": "ESLint",
+      "matchPackageNames": [
+        "eslint",
+        "@eslint/**",
+        "typescript-eslint",
+        "eslint-plugin-**",
+        "eslint-config-**",
+        "vue-eslint-parser",
+        "@vue/eslint-config-typescript"
+      ]
+    },
+    {
+      "groupName": "Playwright",
+      "matchPackageNames": ["@playwright/test", "@axe-core/playwright"]
+    },
+    {
+      "groupName": "semantic-release",
+      "matchPackageNames": ["semantic-release", "@semantic-release/**", "conventional-changelog-**"]
+    },
+    {
+      "groupName": "commitlint",
+      "matchPackageNames": ["@commitlint/**"]
+    },
+    {
+      "groupName": "FastAPI stack",
+      "matchDatasources": ["pypi"],
+      "matchPackageNames": ["fastapi", "pydantic", "pydantic-settings", "uvicorn"]
+    },
+    {
+      "groupName": "Python tooling",
+      "matchDatasources": ["pypi"],
+      "matchPackageNames": ["ruff", "mypy", "pytest", "pytest-cov", "coverage", "httpx2"]
+    },
+    {
+      "groupName": "GitHub Actions",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"]
+    }
+  ]
+}
