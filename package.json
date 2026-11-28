@@ -17,8 +17,9 @@
     "api:generate": "uv run python -m railspot_api.openapi apps/api/openapi.json",
     "format": "prettier --write . && uv run ruff format",
     "format:check": "prettier --check . && uv run ruff format --check",
-    "lint": "pnpm run lint:py",
-    "lint:fix": "uv run ruff check --fix",
+    "lint": "pnpm run lint:js && pnpm run lint:py",
+    "lint:fix": "eslint --fix . && uv run ruff check --fix",
+    "lint:js": "eslint --max-warnings=0 .",
     "lint:py": "uv run ruff check",
     "typecheck": "pnpm run typecheck:js && pnpm run typecheck:py",
     "typecheck:js": "pnpm --recursive run typecheck",
@@ -34,7 +35,14 @@
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
+    "@vue/eslint-config-typescript": "14.9.0",
+    "eslint": "10.15.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-vue": "10.12.1",
     "lefthook": "2.2.3",
-    "prettier": "3.10.1"
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vue-eslint-parser": "10.4.2"
   }
 }

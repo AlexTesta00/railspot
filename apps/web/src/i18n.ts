@@ -11,8 +11,9 @@ declare module "vue-i18n" {
   export interface DefineLocaleMessage extends MessageSchema {}
 }
 
+// Composition API mode is selected by the `__VUE_I18N_LEGACY_API__: false` compile-time flag
+// (vite.config.ts) rather than by the `legacy` option, deprecated since vue-i18n 11.
 export const i18n = createI18n<[MessageSchema], "it", false>({
-  legacy: false,
   locale: "it",
   fallbackLocale: "it",
   messages: { it },

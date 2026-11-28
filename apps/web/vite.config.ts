@@ -27,6 +27,9 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.spec.ts"],
     restoreMocks: true,
+    // Transform vue-i18n through Vite like in production builds, so that the `define` flags
+    // above also apply in tests (externalized dependencies would silently use legacy mode).
+    server: { deps: { inline: ["vue-i18n", /@intlify\//] } },
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,vue}"],
