@@ -7,6 +7,7 @@ import pytest
 from railspot_tools.data_validation import main, validate_repository
 
 REPOSITORY_DATA = Path(__file__).resolve().parents[2] / "data"
+STUDY = "docs/research/DATA_SOURCES.md"
 
 PROVENANCE = {
     "source": "example-source",
@@ -35,7 +36,7 @@ SOURCE = {
     "authorization": "not-required",
     "enabled": False,
     "needs": ["station-identity"],
-    "study": "docs/research/DATA_SOURCES.md#example-source",
+    "study": f"{STUDY}#example-source",
     "open_questions": [],
 }
 STATION = {
@@ -60,19 +61,30 @@ def _messages(data_root: Path) -> list[str]:
     return [str(issue) for issue in validate_repository(data_root)]
 
 
-@pytest.fixture
-def data_root(tmp_path: Path) -> Path:
-    """A data directory with the real schemas and minimal valid reference files."""
-    root = tmp_path / "data"
-    shutil.copytree(REPOSITORY_DATA / "schemas", root / "schemas")
+def _write_study(data_root: Path, *headings: str) -> None:
+    study = data_root.parent / STUDY
+    study.parent.mkdir(parents=True, exist_ok=True)
+    study.write_text("\n\n".join(["# Study", *headings]) + "\n", encoding="utf-8")
+
+
+def _write_sources(data_root: Path, *sources: dict[str, object]) -> None:
     _write(
-        root / "reference/sources.json",
+        data_root / "reference/sources.json",
         {
             "$schema": "../schemas/data-source.schema.json",
             "reviewed_on": "2026-11-28",
-            "sources": [SOURCE],
+            "sources": list(sources),
         },
     )
+
+
+@pytest.fixture
+def data_root(tmp_path: Path) -> Path:
+    """A data directory with the real schemas, minimal valid reference files and their study."""
+    root = tmp_path / "data"
+    shutil.copytree(REPOSITORY_DATA / "schemas", root / "schemas")
+    _write_sources(root, SOURCE)
+    _write_study(root, "### example-source")
     _write(
         root / "reference/stations.json",
         {"$schema": "../schemas/station.schema.json", "attribution": [], "stations": [STATION]},
@@ -161,15 +173,7 @@ def test_values_without_provenance_are_rejected(data_root: Path) -> None:
 
 
 def test_enabled_sources_must_be_authorized(data_root: Path) -> None:
-    source = SOURCE | {"enabled": True, "authorization": "required-not-obtained"}
-    _write(
-        data_root / "reference/sources.json",
-        {
-            "$schema": "../schemas/data-source.schema.json",
-            "reviewed_on": "2026-11-28",
-            "sources": [source],
-        },
-    )
+    _write_sources(data_root, SOURCE | {"enabled": True, "authorization": "required-not-obtained"})
 
     assert any("/sources/0/authorization" in message for message in _messages(data_root))
 
@@ -196,14 +200,7 @@ def test_unknown_station_references_are_reported(data_root: Path) -> None:
 
 
 def test_duplicate_ids_are_reported(data_root: Path) -> None:
-    _write(
-        data_root / "reference/sources.json",
-        {
-            "$schema": "../schemas/data-source.schema.json",
-            "reviewed_on": "2026-11-28",
-            "sources": [SOURCE, SOURCE],
-        },
-    )
+    _write_sources(data_root, SOURCE, SOURCE)
 
     assert _messages(data_root) == ["reference/sources.json: duplicate id 'example-source'"]
 
@@ -218,6 +215,40 @@ def test_duplicate_coverage_entries_are_reported(data_root: Path) -> None:
     assert _messages(data_root) == [
         "reference/coverage.json: duplicate coverage entry for 'example-station' / 'timetable'",
     ]
+
+
+def test_links_must_name_a_heading_of_the_document(data_root: Path) -> None:
+    _write_study(data_root, "### another-source")
+
+    assert _messages(data_root) == [
+        f"reference/sources.json: study link '{STUDY}#example-source' matches no heading",
+    ]
+
+
+def test_links_to_missing_documents_are_reported(data_root: Path) -> None:
+    (data_root.parent / STUDY).unlink()
+
+    assert _messages(data_root) == [
+        f"reference/sources.json: study link '{STUDY}#example-source' matches no heading",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("heading", "anchor"),
+    [
+        ("### example-source", "example-source"),
+        ("## Method and limits ##", "method-and-limits"),
+        (
+            "## AS-001 — Riccione → Milano Centrale → Brescia, with a connection",
+            "as-001--riccione--milano-centrale--brescia-with-a-connection",
+        ),
+    ],
+)
+def test_anchors_follow_github_rules(data_root: Path, heading: str, anchor: str) -> None:
+    _write_sources(data_root, SOURCE | {"study": f"{STUDY}#{anchor}"})
+    _write_study(data_root, "Text that is not a heading.", heading)
+
+    assert _messages(data_root) == []
 
 
 def test_invalid_schemas_stop_the_validation(data_root: Path) -> None:

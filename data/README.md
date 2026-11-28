@@ -21,7 +21,9 @@ Data contracts and curated data of RailSpot. Everything here is validated by
 - Timestamps are UTC with a `Z` suffix; service dates are calendar dates in Europe/Rome.
 - Reserved keys, checked across files: a string under `source` or inside a `sources` list is a
   source id of `reference/sources.json`; a string under `station` is a station id of
-  `reference/stations.json`. Ids are kebab-case and unique.
+  `reference/stations.json`; a string under `study` or `documentation` is a `path#anchor` link,
+  relative to the repository root, to a heading of a Markdown document. Ids are kebab-case and
+  unique.
 - Fixtures state their `nature` (`simulated`, `historical`, `synthetic`) and are never read as
   current information.
 

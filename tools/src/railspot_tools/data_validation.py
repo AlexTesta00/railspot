@@ -11,13 +11,18 @@ Schema validation is followed by cross-file checks that JSON Schema cannot expre
   ``reference/sources.json``;
 - a string under a ``station`` key must be the id of a station in ``reference/stations.json``;
 - ids are unique within the source registry and the station catalogue, and each station has at
-  most one coverage entry per dimension.
+  most one coverage entry per dimension;
+- a string under a ``study`` or ``documentation`` key is a ``path#anchor`` link, relative to the
+  repository root (the parent of the data directory), that must name a heading of that Markdown
+  file, using GitHub's anchors; the registry and the documents it summarises cannot drift apart
+  silently.
 
 Run it with ``uv run python -m railspot_tools.data_validation`` (``pnpm data:validate``).
 """
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -35,6 +40,10 @@ SCHEMA_DIRECTORY = "schemas"
 SOURCE_REGISTRY = Path("reference/sources.json")
 STATION_CATALOGUE = Path("reference/stations.json")
 COVERAGE_SCHEMA = "coverage.schema.json"
+# Keys whose string value links a Markdown heading (`path#anchor`, relative to the repository).
+DOCUMENT_LINK_KEYS = frozenset({"documentation", "study"})
+_HEADING = re.compile(r"^#{1,6}\s+(?P<title>.+?)\s*#*\s*$")
+_NOT_IN_ANCHOR = re.compile(r"[^\w\- ]")
 
 
 @dataclass(frozen=True)
@@ -153,12 +162,33 @@ def _load_ids(
     ]
 
 
+def _anchors(markdown: Path) -> set[str]:
+    """Anchors GitHub derives from the headings of a Markdown file (duplicates ignored)."""
+    titles = (
+        match["title"]
+        for line in markdown.read_text(encoding="utf-8").splitlines()
+        if (match := _HEADING.match(line))
+    )
+    return {_NOT_IN_ANCHOR.sub("", title.lower()).replace(" ", "-") for title in titles}
+
+
+def _links_to_heading(link: str, repository: Path, headings: dict[Path, set[str]]) -> bool:
+    """Whether ``path#anchor``, relative to the repository root, names a heading of that file."""
+    document, _, anchor = link.partition("#")
+    path = repository / document
+    if path not in headings:
+        headings[path] = _anchors(path) if path.is_file() else set()
+    return anchor in headings[path]
+
+
 def check_references(data_root: Path) -> list[ValidationIssue]:
-    """Check source and station references, id uniqueness and coverage entry uniqueness."""
+    """Check references between files, id uniqueness and coverage entry uniqueness."""
     source_ids, issues = _load_ids(data_root, SOURCE_REGISTRY, "sources")
     station_ids, station_issues = _load_ids(data_root, STATION_CATALOGUE, "stations")
     issues += station_issues
     known_sources, known_stations = set(source_ids), set(station_ids)
+    repository = data_root.resolve().parent
+    headings: dict[Path, set[str]] = {}
     for path in iter_documents(data_root):
         relative = path.relative_to(data_root)
         document = _load_json(path)
@@ -182,6 +212,12 @@ def check_references(data_root: Path) -> list[ValidationIssue]:
                 for reference, known, where in references
                 if reference not in known
             ]
+            if (
+                key in DOCUMENT_LINK_KEYS
+                and isinstance(value, str)
+                and not _links_to_heading(value, repository, headings)
+            ):
+                issues.append(ValidationIssue(relative, f"{key} link {value!r} matches no heading"))
         if Path(document.get("$schema", "")).name == COVERAGE_SCHEMA:
             pairs = Counter((entry["station"], entry["dimension"]) for entry in document["entries"])
             issues += [
