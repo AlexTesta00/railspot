@@ -33,6 +33,10 @@ ENV PATH=/opt/venv/bin:$PATH \
 RUN groupadd --system --gid 10001 railspot \
     && useradd --system --uid 10001 --gid railspot --no-create-home --shell /usr/sbin/nologin railspot
 COPY --from=build /opt/venv /opt/venv
+# The reviewed reference data travel with the code that reads them: `railspot-api import-reference`
+# (run from /app, its default data root) loads exactly the files of this release.
+WORKDIR /app
+COPY data/reference data/reference
 USER railspot:railspot
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \

@@ -40,6 +40,26 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  migrate:
+    # One-off job before the API starts: apply the migrations, then load the reviewed reference
+    # data shipped in the image. The API image is built by the api service below.
+    image: railspot-api:${RAILSPOT_IMAGE_TAG:-local}
+    pull_policy: never
+    command: ["sh", "-c", "railspot-api migrate && railspot-api import-reference"]
+    environment:
+      RAILSPOT_DATABASE_URL: postgresql+asyncpg://railspot:${RAILSPOT_DB_PASSWORD:?set RAILSPOT_DB_PASSWORD, see .env.example}@db:5432/railspot
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
   api:
     image: railspot-api:${RAILSPOT_IMAGE_TAG:-local}
     build:
@@ -50,6 +70,10 @@ services:
     environment:
       RAILSPOT_ENVIRONMENT: ${RAILSPOT_ENVIRONMENT:-development}
       RAILSPOT_LOG_LEVEL: ${RAILSPOT_LOG_LEVEL:-INFO}
+      RAILSPOT_DATABASE_URL: postgresql+asyncpg://railspot:${RAILSPOT_DB_PASSWORD:?set RAILSPOT_DB_PASSWORD, see .env.example}@db:5432/railspot
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:${RAILSPOT_API_PORT:-8000}:8000"
     read_only: true
