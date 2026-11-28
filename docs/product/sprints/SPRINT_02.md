@@ -8,7 +8,7 @@
   static data only. No real-time status, platform assignment or train formation; RINF and National
   Access Point data are not shown to users.
 - Branch: `feat/s02-railway-domain`, merged into `main` through one pull request.
-- Status: **in progress.**
+- Status: **completed — awaiting Project Owner approval before Sprint 3.**
 
 ## Rules for this sprint
 
@@ -113,3 +113,77 @@
 
 - Objective: documentation, the sprint report, the handoff and the pull request.
 - Commit: `docs(ai): add the sprint 2 report and handoff`.
+
+## Plan and outcome
+
+Commit references are those of the branch; the rebase merge gives them new identifiers on `main`,
+which the first task of Sprint 3 records, as for Sprint 1.
+
+| ID      | Task                           | Outcome                                                                                                        | Commits                         |
+| ------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| S02-C01 | Close the Sprint 1 handoff     | Approval, merge and commit references on `main` recorded                                                       | `b4a40b3`                       |
+| S02-C02 | Plan the sprint                | This plan                                                                                                      | `3f88f00`                       |
+| S02-C03 | Persistence stack              | ADR-0011; versions verified (PostgreSQL 18.7, PostGIS 3.7.0, SQLAlchemy 2.1.9, asyncpg 0.32.0, Alembic 1.20.1) | `c42c0af`                       |
+| S02-C04 | Domain model                   | Pure domain; 95 domain tests including Hypothesis properties; 100% domain coverage                             | `6d82e60`, `1cfca61`            |
+| S02-C05 | Database in development and CI | Settings, engine, `GET /ready`, hardened PostGIS in Compose with a separate test database, PostGIS in CI       | `e500a2f`, `7dbd351`            |
+| S02-C06 | Schema and migrations          | Migration 0002 with sourced-shape and authorization checks; drift, downgrade and constraint tests              | `8e2e41f`                       |
+| S02-C07 | Reference importer             | `railspot-api migrate` and `import-reference`; problems reported with file and JSON pointer                    | `b549007`                       |
+| S02-C08 | Regional timetable importer    | Trenord enabled with attributions; `import-gtfs`; the real Trenord timetable imports completely in about 4 s   | `242fbab`, `35a9cc6`            |
+| S02-C09 | First API resources            | Stations (name and proximity), station detail, coverage, train runs; problem details; contract regenerated     | `bf3ad72`                       |
+| S02-C10 | Module boundaries              | Three import-linter contracts in `pnpm lint`; they also catch lazy imports                                     | `7df5641`, `342c7cb`, `7034920` |
+| S02-C11 | Containers                     | Reference data in the image, Compose migrate job, smoke test of readiness and search through NGINX             | `cb8a213`                       |
+| S02-C12 | Report and handoff             | ADR-0012, guides, threat model, this report, the handoff and the pull request                                  | the closing commits             |
+
+### Deviations from the plan
+
+- The registry change (S02-C08, `242fbab`) came before the reference importer (S02-C07), which
+  needed the new `attribution` field.
+- Migration 0002 was changed during the sprint, before reaching `main`, to add
+  `timetable_trip_numbers`: real feeds showed trains with two numbers.
+- Added: per-source numbering rules for the GTFS feeds, an ADR for the API conventions
+  (ADR-0012), a licence-check fix for spelled-out BSD names (`7df5641`), and coverage measured by
+  directory so that migrations are measured.
+- The station search does not use a trigram index: seven stations do not need one.
+
+## What the real data showed
+
+- **Trenord** writes train numbers as `<line> - <number>`, and one number can name two runs on the
+  same date (2153 on 2026-12-01: RE11 Milano Centrale → Bozzolo and R17 Milano Cadorna → Como Lago),
+  hence lookups that return lists and risk R-18.
+- **Tuscany** pads numbers with zeros and joins the two numbers of a train that changes number with
+  `*`; 64 trips do so.
+- Both full feeds pass every validation rule: 8,470 Trenord trips (90,553 stop times, 385,197
+  service dates) and 1,118 Tuscany trips. The Tuscany import is refused, as intended, because the
+  source is not enabled.
+
+## Problems found and solved during the sprint
+
+| Problem                                                                       | Resolution                                                                           |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| psycopg is LGPL-3.0-only, which the licence policy rejects                    | asyncpg (Apache-2.0) through SQLAlchemy's asyncio extension (ADR-0011)               |
+| The PostGIS image reported healthy while its initialisation was still running | Health check over TCP, which the temporary initialisation server does not open       |
+| Alembic runs its own event loop, which async tests cannot call                | Migrations run in a worker thread from async tests                                   |
+| Coverage did not measure the migrations                                       | `source` given as directories: Alembic loads migrations under its own module names   |
+| Python's aware-datetime arithmetic works on wall time                         | Noon converted to UTC before subtracting 12 hours; properties tested with Hypothesis |
+| Historic zones skip or repeat noon (Samoa 2011, Alaska 1867)                  | Explicit checks, tested on those dates                                               |
+| Binary `COPY` cannot encode geography values                                  | Stops inserted normally, the large tables copied                                     |
+| `array_agg … WITHIN GROUP` is not valid for `array_agg`                       | `aggregate_order_by`, caught by the database tests                                   |
+| Some packages declare "BSD 2-Clause License" instead of an SPDX identifier    | Mapped in the licence check, with tests                                              |
+| import-linter's cache was picked up by Prettier                               | Ignored in Git                                                                       |
+
+## Report
+
+The quality-gate results, the repository state, the open problems and the review requests at
+hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
+
+### Proposed Sprint 3 — train digital twin (not started)
+
+| ID      | Task                                                                                                                                                         |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| S03-C01 | Domain model of rolling stock: vehicle types, cars, lengths (m), doors with offsets and widths as sourced values, coach numbering and orientation            |
+| S03-C02 | Formations as ordered units with orientation; composition rules (coupled units, reversals) as pure functions with property-based tests                       |
+| S03-C03 | JSON Schema and catalogue for rolling stock, filled only from sources whose terms allow it (Wikidata, CC0) and otherwise explicit unknowns                   |
+| S03-C04 | Synthetic formation fixtures for tests; no formation of a real run, which no authorized source provides                                                      |
+| S03-C05 | Read-only `/api/v1/rolling-stock` resources with provenance                                                                                                  |
+| S03-C06 | Follow-ups of Sprint 2: third-party notices for the web bundle, a documented refresh procedure for the regional timetables, a design-brief update (ADR-0012) |
+| S03-C07 | Report and handoff                                                                                                                                           |
