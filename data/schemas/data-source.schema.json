@@ -61,10 +61,12 @@
           "items": { "$ref": "common.schema.json#/$defs/https_url" }
         },
         "access": {
+          "description": "public-web-page: pages for people, no machine interface; documented-public-api: an API documented by its owner, open to anyone; open-data-download: files published under an open licence; public-download: files anyone can download, without an open licence; registration-download: files behind an account; partner-api: a service under contract; internal: RailSpot's own data; not-available: no access exists.",
           "enum": [
             "public-web-page",
             "documented-public-api",
             "open-data-download",
+            "public-download",
             "registration-download",
             "partner-api",
             "internal",
