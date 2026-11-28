@@ -30,6 +30,7 @@ SOURCE = {
         "spdx": "CC-BY-4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/",
     },
+    "attribution": "Example owner, CC BY 4.0",
     "commercial_reuse": "allowed-with-conditions",
     "commercial_reuse_basis": "Attribution is required.",
     "retention": "unknown",
