@@ -80,6 +80,7 @@ Verified on **2026-11-29** ([ADR-0011](adr/0011-persistence-stack.md)).
 | greenlet (transitive)          | 3.5.6                             | 2026-09-14 | Required by the SQLAlchemy asyncio extension                               |
 | alembic                        | 1.20.1                            | 2026-10-22 | Hand-written migrations                                                    |
 | hypothesis                     | 6.170.17                          | 2026-11-20 | Releases of 2026-11-27 and later were younger than 3 days                  |
+| tzdata                         | 2026.6                            | 2026-10-28 | Time zone data for zoneinfo where the system has none (Windows)            |
 | import-linter / grimp          | 2.17 / 3.20                       | 2026-11-18 | Module-boundary contracts                                                  |
 
 psycopg 3.3.9 is licensed LGPL-3.0-only, which the dependency licence policy rejects; asyncpg was

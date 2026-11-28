@@ -5,7 +5,7 @@ RailSpot starts as an **API-first modular monolith** in a monorepo
 into its own service, but no distributed-system complexity is paid for until a measured need
 exists.
 
-## Components today (Sprint 1)
+## Components today (Sprint 2)
 
 ```text
                        ┌──────────────────────────────────────────────┐
@@ -16,33 +16,43 @@ exists.
                                        │
                        ┌───────────────▼──────────────────────────────┐
                        │ api container: uvicorn + FastAPI             │
-                       │  railspot_api (settings, JSON logs, /health) │
-                       └──────────────────────────────────────────────┘
+                       │  /health, /ready, /api/v1 (stations,         │
+                       │  coverage, train runs)                       │
+                       └───────────────┬──────────────────────────────┘
+                                       │ asyncpg
+                       ┌───────────────▼──────────────────────────────┐
+                       │ db container: PostgreSQL 18 + PostGIS 3.7    │
+                       └───────────────▲──────────────────────────────┘
+                                       │ migrations, reference import
+                       migrate job (railspot-api CLI, runs before the API)
 
   apps/api ──renders──► apps/api/openapi.json ──generates──► packages/api-client ──► apps/web
 ```
 
-| Component               | Technology                                       | Notes                                                                                     |
-| ----------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `apps/api`              | Python 3.15, FastAPI, Pydantic, uvicorn          | Application factory, no import side effects                                               |
-| `apps/api/openapi.json` | OpenAPI 3.1                                      | Contract owned by the API ([ADR-0004](adr/0004-openapi-contract-and-generated-client.md)) |
-| `packages/api-client`   | `@hey-api/openapi-ts` (fetch client, types, SDK) | Generated, no runtime dependency                                                          |
-| `apps/web`              | Vue 3, TypeScript, Vite, Vue Router, vue-i18n    | Neutral provisional UI, Italian                                                           |
-| `tests/e2e`             | Playwright, axe-core                             | Real API + production web build                                                           |
-| `infra/docker`          | Multi-stage images, NGINX                        | Read-only, non-root, digests pinned                                                       |
+| Component               | Technology                                                    | Notes                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api`              | Python 3.15, FastAPI, Pydantic, uvicorn                       | Application factory, no import side effects; `railspot-api` CLI for migrations and imports                                                          |
+| Database                | PostgreSQL 18, PostGIS 3.7, SQLAlchemy Core, asyncpg, Alembic | Hand-written reversible migrations ([ADR-0011](adr/0011-persistence-stack.md))                                                                      |
+| `apps/api/openapi.json` | OpenAPI 3.1                                                   | Contract owned by the API ([ADR-0004](adr/0004-openapi-contract-and-generated-client.md), [ADR-0012](adr/0012-api-conventions-for-railway-data.md)) |
+| `packages/api-client`   | `@hey-api/openapi-ts` (fetch client, types, SDK)              | Generated, no runtime dependency                                                                                                                    |
+| `apps/web`              | Vue 3, TypeScript, Vite, Vue Router, vue-i18n                 | Neutral provisional UI, Italian                                                                                                                     |
+| `tests/e2e`             | Playwright, axe-core                                          | Real API + production web build                                                                                                                     |
+| `infra/docker`          | Multi-stage images, NGINX, PostGIS                            | Read-only, non-root, digests pinned                                                                                                                 |
 
 Data contracts and curated data live outside the services, in `data/`: JSON Schemas, the source
 registry, the pilot station catalogue, the coverage register and fixtures, validated in CI by the
-`railspot-tools` workspace member ([ADR-0009](adr/0009-data-contracts-and-reference-data.md)).
-Future adapters follow the [provider contract](PROVIDER_CONTRACT.md).
+`railspot-tools` workspace member ([ADR-0009](adr/0009-data-contracts-and-reference-data.md)). The
+API image ships the reference data of its release, and `railspot-api import-reference` loads them;
+`railspot-api import-gtfs` loads the timetable of an enabled source from a file a person
+downloaded. Future adapters follow the [provider contract](PROVIDER_CONTRACT.md).
 
-Not present yet, by design: database, cache, background jobs, authentication, billing, railway data
+Not present yet, by design: cache, background jobs, authentication, billing, live railway data
 providers. Each arrives in the sprint that needs it ([roadmap](../product/ROADMAP.md)); live
 providers wait for authorized sources ([ADR-0010](adr/0010-data-source-strategy-for-the-pilot.md)).
 
-## Planned module boundaries
+## Module boundaries
 
-The API package will grow inward layers as features arrive. The dependency rule is fixed now:
+The API package is organised in layers, with one dependency rule:
 
 ```text
 http (FastAPI routers) ──► application (use cases) ──► domain (railway model, pure Python)
@@ -61,9 +71,12 @@ http (FastAPI routers) ──► application (use cases) ──► domain (railw
   authorized source, individually switchable off), caching and external services.
 - **HTTP**: request validation, versioned resources under `/api/v1`, structured errors.
 
-The rule will be enforced automatically (an import-contract check in CI) together with the first
-domain module in Sprint 2. If the prediction engine needs independent versioning or reuse outside
-the API, it moves to its own workspace package under `packages/` through an ADR.
+Entry points (`main`, `cli`) sit on top and wire the layers together. `pnpm lint` enforces the rule
+with import-linter (`[tool.importlinter]` in `pyproject.toml`): HTTP and infrastructure never import
+each other, the application imports neither, the domain imports none of the others, and neither
+the domain nor the application imports a web framework, an ORM or a driver. If the prediction
+engine needs independent versioning or reuse outside the API, it moves to its own workspace package
+under `packages/` through an ADR.
 
 Authentication, subscriptions and entitlements will be separate modules with the backend as the
 only authority for entitlements; billing integrates an established provider (Stripe is to be
