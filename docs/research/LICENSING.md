@@ -1,0 +1,79 @@
+# Licence register
+
+What RailSpot may do with third-party data and software, and what it must do in return. Task
+S01-C04 ([sprint plan](../product/sprints/SPRINT_01.md)). Evidence for every dataset is in the
+[source study](DATA_SOURCES.md). **This is an engineering assessment, not legal advice**; the items
+marked for counsel need a lawyer before the commercial beta.
+
+RailSpot's own licence is still a placeholder (`UNLICENSED` / `LicenseRef-Proprietary`) until the
+Project Owner decides the legal owner and the licence (decision D-0015). It never applies to
+third-party data, which keeps the licence of its source.
+
+## 1. Datasets
+
+### In the repository today
+
+| Source                                                           | Where                                                                                               | Licence                                                       | Obligations                                                                                                        | How they are met                                                                                                                                                        |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [openstreetmap](DATA_SOURCES.md#openstreetmap)                   | [`stations.json`](../../data/reference/stations.json): names, positions, OSM ids and `uic_ref` tags | ODbL 1.0                                                      | Attribution "© OpenStreetMap contributors" with a link to the copyright page; share-alike for derivative databases | `attribution` member of the file; seven features extracted once, below the insubstantial threshold of the OSMF guideline, so the catalogue is not a derivative database |
+| [era-rinf](DATA_SOURCES.md#era-rinf)                             | `stations.json`: operational-point ids; the study: platform-edge counts, lengths and heights        | ERA copyright notice and RINF Terms of Use; data owned by RFI | Acknowledge the source; commercial reuse to be confirmed with ERA and RFI                                          | `attribution` member of the file; source line under the table of the study; no RINF value is shown to users before written confirmation                                 |
+| [railspot-project-owner](DATA_SOURCES.md#railspot-project-owner) | [`as-001.json`](../../data/fixtures/scenarios/as-001.json)                                          | Internal                                                      | None                                                                                                               | Marked as simulated                                                                                                                                                     |
+
+### Candidates
+
+| Source                                                                                                                                                         | Licence                                       | Obligations or restrictions                                       | Decision                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------ |
+| [trenord-gtfs](DATA_SOURCES.md#trenord-gtfs)                                                                                                                   | CC BY 4.0                                     | Attribution "Trenord", link to the licence, indication of changes | Usable                                     |
+| [toscana-trenitalia-gtfs](DATA_SOURCES.md#toscana-trenitalia-gtfs)                                                                                             | "CC-BY", version not stated                   | Attribution; version to confirm                                   | Usable once the version is confirmed       |
+| [wikidata](DATA_SOURCES.md#wikidata)                                                                                                                           | CC0 1.0                                       | None; RailSpot records the source anyway                          | Usable                                     |
+| [wikipedia](DATA_SOURCES.md#wikipedia)                                                                                                                         | CC BY-SA 4.0                                  | Attribution, share-alike (reach over databases: counsel)          | Only to find primary sources               |
+| [swiss-formation-open-data](DATA_SOURCES.md#swiss-formation-open-data)                                                                                         | opendata.swiss terms (commercial use allowed) | Attribution terms to confirm                                      | Reference model only                       |
+| [era-eratv](DATA_SOURCES.md#era-eratv)                                                                                                                         | ERA copyright notice                          | Acknowledgement; register-specific terms not checked              | Not used yet                               |
+| NAP NeTEx files ([Trenitalia](DATA_SOURCES.md#nap-trenitalia-netex), [Italo](DATA_SOURCES.md#nap-italo-netex), [regional](DATA_SOURCES.md#nap-regional-netex)) | Not stated ("All rights reserved" footer)     | Unknown                                                           | Not shipped until the licence is clarified |
+| [rolling-stock-manufacturers](DATA_SOURCES.md#rolling-stock-manufacturers)                                                                                     | All rights reserved                           | Isolated figures as facts: counsel                                | Not used yet                               |
+| RFI boards, website and partner services; ViaggiaTreno; Trenitalia and Italo websites; community feeds                                                         | Proprietary or non-commercial                 | Reproduction and reuse forbidden without consent                  | Not usable                                 |
+
+### Rules
+
+- Third-party values keep the licence of their source. A file that contains them lists the
+  required attribution in its `attribution` member ([`data/README.md`](../../data/README.md)), and
+  the product will show the same attribution wherever such data is displayed.
+- OpenStreetMap-derived data stays in a separate, attributable layer, so that ODbL share-alike
+  applies only to it; mixing it with proprietary data needs a documented decision and a legal
+  opinion.
+- A source can feed RailSpot only when its registry entry allows it
+  ([`sources.json`](../../data/reference/sources.json): `enabled` requires an authorization of
+  `not-required` or `obtained`), and its adapter implements the obligations above from the start
+  ([provider contract](../architecture/PROVIDER_CONTRACT.md)).
+- Retention limits and validity periods are part of the data: expired data are never shown as
+  current.
+- A new source needs a record in the study, an entry in the registry and a row here, in the same
+  pull request.
+
+## 2. Software dependencies
+
+`pnpm licenses:check` checks the declared licence of every third-party JavaScript and Python
+dependency against [`tools/license-policy.json`](../../tools/license-policy.json). It runs in
+`pnpm check` and in the CI quality gates; changes to the policy need Project Owner approval.
+
+- **Allowed:** 0BSD, Apache-2.0, BlueOak-1.0.0, BSD-2-Clause, BSD-3-Clause, CC0-1.0, ISC, MIT,
+  MIT-0, MPL-2.0, PSF-2.0, Python-2.0, Unlicense, Zlib, and the LLVM-exception. MPL-2.0 is a
+  file-level copyleft that is acceptable for unmodified dependencies.
+- **Rejected unless waived:** any other licence (for example GPL, LGPL, AGPL, EUPL, SSPL,
+  non-commercial Creative Commons licences), a missing or unknown licence, and a malformed SPDX
+  expression.
+- **Expressions:** `OR` passes when one alternative is allowed, `AND` when every operand is,
+  `WITH` when both the licence and the exception are.
+- **Python metadata:** the PEP 639 `License-Expression` first, then a short `License` field, then
+  the trove classifiers; a few common licence names are mapped to SPDX identifiers.
+- **Waivers** name the ecosystem, the package and the exact licence, with a reason and a review
+  date. Current waivers, both development-only tooling of semantic-release that is never
+  distributed: `npm` (Artistic-2.0) and `spdx-exceptions` (CC-BY-3.0).
+- **Result on 2026-11-28:** 479 third-party packages (441 npm, 38 PyPI), 2 waived, 0 violations.
+
+### Limits
+
+- The check reads declared licences; it does not scan source files for embedded third-party code.
+- Operating-system packages of the container base images are not covered.
+- Distributing the web bundle requires keeping the copyright notices of the bundled packages; a
+  third-party notices file must be generated before the first public deployment.
