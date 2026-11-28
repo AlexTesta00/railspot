@@ -1,0 +1,19 @@
+# Keep the build context small and free of host artefacts: dependencies are always installed
+# inside the image from the lockfiles, never copied from the developer machine.
+.git
+.github
+.env
+.env.*
+docs
+**/node_modules
+**/.venv
+**/dist
+**/coverage
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/playwright-report
+**/test-results
+**/*.tsbuildinfo

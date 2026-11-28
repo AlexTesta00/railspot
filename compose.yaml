@@ -1,0 +1,44 @@
+# Local full-stack run of the production images, also used as a smoke test by CI:
+#   docker compose up --build --wait   then open http://127.0.0.1:8080
+# Host ports can be changed with RAILSPOT_WEB_PORT and RAILSPOT_API_PORT.
+# This is not a deployment definition: the hosting target is still to be decided (ADR pending).
+name: railspot
+
+services:
+  api:
+    image: railspot-api:${RAILSPOT_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+      args:
+        RAILSPOT_RELEASE_VERSION: ${RAILSPOT_RELEASE_VERSION:-unreleased}
+    environment:
+      RAILSPOT_ENVIRONMENT: ${RAILSPOT_ENVIRONMENT:-development}
+      RAILSPOT_LOG_LEVEL: ${RAILSPOT_LOG_LEVEL:-INFO}
+    ports:
+      - "127.0.0.1:${RAILSPOT_API_PORT:-8000}:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    image: railspot-web:${RAILSPOT_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${RAILSPOT_WEB_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
