@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/data-source.schema.json",
-  "reviewed_on": "2026-11-28",
+  "reviewed_on": "2026-11-29",
   "sources": [
     {
       "id": "rfi-live-boards",
@@ -21,6 +21,7 @@
         "spdx": null,
         "url": "https://www.rfi.it/it/misc/termini-e-condizioni.html"
       },
+      "attribution": null,
       "commercial_reuse": "not-allowed",
       "commercial_reuse_basis": "The rfi.it terms forbid reproduction, publication or distribution without RFI's prior express consent and allow extracts only for personal, non-commercial use.",
       "retention": "No right to store or redistribute is granted.",
@@ -52,6 +53,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "unclear",
       "commercial_reuse_basis": "Offered to railway undertakings with a usage contract. Regulation (EU) 2021/782 Art. 10 requires real-time data to be distributed to railway undertakings, ticket vendors, tour operators and station managers, under terms that do not unnecessarily restrict reuse; an information service alone is not a recipient.",
       "retention": "Unknown.",
@@ -85,6 +87,7 @@
         "spdx": null,
         "url": "https://www.rfi.it/it/misc/termini-e-condizioni.html"
       },
+      "attribution": null,
       "commercial_reuse": "unclear",
       "commercial_reuse_basis": "The PIR is published under the rfi.it terms, which require consent for reproduction; ePIR's own terms are not visible without an account.",
       "retention": "Unknown.",
@@ -119,6 +122,7 @@
         "spdx": null,
         "url": "https://www.rfi.it/it/misc/termini-e-condizioni.html"
       },
+      "attribution": null,
       "commercial_reuse": "not-allowed",
       "commercial_reuse_basis": "Same rfi.it terms as the boards; e-PODweb documents may be reproduced only for non-commercial use.",
       "retention": "e-PODweb asks users to download documents when needed rather than archive them.",
@@ -147,6 +151,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "not-applicable",
       "commercial_reuse_basis": "No RFI or FS open dataset exists.",
       "retention": "Not applicable.",
@@ -178,6 +183,7 @@
         "spdx": null,
         "url": "https://www.era.europa.eu/system/files/2022-11/rinf_terms_of_use_en.pdf"
       },
+      "attribution": "Source: European Union Agency for Railways, Register of Infrastructure (RINF); data submitted by Rete Ferroviaria Italiana.",
       "commercial_reuse": "unclear",
       "commercial_reuse_basis": "The data are public by law and ERA authorises reproduction with acknowledgement, but they are the intellectual property of RFI, which has stated no reuse terms.",
       "retention": "No limit stated for users.",
@@ -207,6 +213,7 @@
         "spdx": null,
         "url": "https://www.era.europa.eu/content/disclaimer-and-copyright-notice"
       },
+      "attribution": null,
       "commercial_reuse": "unclear",
       "commercial_reuse_basis": "ERA's general notice authorises reproduction with acknowledgement; register-specific terms were not checked.",
       "retention": "Unknown.",
@@ -235,6 +242,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "not-allowed",
       "commercial_reuse_basis": "The legal notes reserve the content (excerpt) and Trenitalia's website terms allow personal, non-commercial use only; a secondary source reports litigation in 2019 against a third-party app over reuse of train data.",
       "retention": "No right granted.",
@@ -262,6 +270,7 @@
         "spdx": null,
         "url": "https://www.trenitalia.com/it/informazioni/termini-e-condizioni-di-utilizzo-sito-trenitalia.html"
       },
+      "attribution": null,
       "commercial_reuse": "not-allowed",
       "commercial_reuse_basis": "The terms allow personal, non-commercial use only.",
       "retention": "No right granted.",
@@ -287,6 +296,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "unclear",
       "commercial_reuse_basis": "Commercial use is the purpose of the programme, but whether it includes coach numbers, seat maps or real-time data, and under which terms, is not public. A ticket vendor is a recipient of real-time data under Regulation (EU) 2021/782 Art. 10.",
       "retention": "Unknown.",
@@ -318,6 +328,7 @@
         "spdx": null,
         "url": "https://www.italotreno.com/en/copyright-legal-notes"
       },
+      "attribution": null,
       "commercial_reuse": "not-allowed",
       "commercial_reuse_basis": "§7 allows personal, non-commercial use only; §13 makes links to the site subject to Italo's consent.",
       "retention": "No right granted.",
@@ -346,6 +357,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "unclear",
       "commercial_reuse_basis": "No licence is attached. Delegated Regulation (EU) 2017/1926 Art. 8(4) requires licences that restrict reuse as little as possible; whether reuse is allowed meanwhile needs a legal opinion. Art. 52(2) of the Italian Digital Administration Code may make data published by a state-owned operator open by default.",
       "retention": "Not stated.",
@@ -374,6 +386,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "unclear",
       "commercial_reuse_basis": "No licence is attached. Delegated Regulation (EU) 2017/1926 Art. 8(4) requires licences that restrict reuse as little as possible; whether reuse is allowed meanwhile needs a legal opinion.",
       "retention": "Not stated.",
@@ -402,6 +415,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "unclear",
       "commercial_reuse_basis": "No licence is attached. Delegated Regulation (EU) 2017/1926 Art. 8(4) requires licences that restrict reuse as little as possible; whether reuse is allowed meanwhile needs a legal opinion.",
       "retention": "Not stated.",
@@ -433,11 +447,12 @@
         "spdx": "CC-BY-4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/"
       },
+      "attribution": "Timetable data: Trenord, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); adapted by RailSpot (times converted to UTC).",
       "commercial_reuse": "allowed-with-conditions",
       "commercial_reuse_basis": "CC BY 4.0 allows commercial reuse with attribution (\"Trenord\"), a link to the licence and an indication of changes.",
       "retention": "No limit.",
       "authorization": "not-required",
-      "enabled": false,
+      "enabled": true,
       "needs": ["timetable", "station-identity"],
       "study": "docs/research/DATA_SOURCES.md#trenord-gtfs",
       "open_questions": [
@@ -461,6 +476,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "unclear",
       "commercial_reuse_basis": "The terms (excerpt) forbid modifying the data, require the Trenord logo and limit use to E015-certified services.",
       "retention": "Unknown.",
@@ -489,6 +505,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": "Timetable data: Trenitalia, published by Regione Toscana under a Creative Commons Attribution licence; adapted by RailSpot.",
       "commercial_reuse": "allowed-with-conditions",
       "commercial_reuse_basis": "The portal labels the dataset CC-BY, which allows commercial reuse with attribution; the version and the attribution text are to be confirmed.",
       "retention": "No limit stated.",
@@ -520,6 +537,7 @@
         "spdx": null,
         "url": "https://proxy.busone.app/trenitalia/readme"
       },
+      "attribution": null,
       "commercial_reuse": "not-allowed",
       "commercial_reuse_basis": "The Trenitalia feed is offered for non-commercial use, and neither feed documents the rights it derives from.",
       "retention": "Not stated.",
@@ -549,6 +567,7 @@
         "spdx": "ODbL-1.0",
         "url": "https://opendatacommons.org/licenses/odbl/1-0/"
       },
+      "attribution": "© OpenStreetMap contributors (https://www.openstreetmap.org/copyright)",
       "commercial_reuse": "allowed-with-conditions",
       "commercial_reuse_basis": "Attribution \"© OpenStreetMap contributors\" with a link to the copyright page; a derivative database used publicly must be offered under ODbL.",
       "retention": "No limit.",
@@ -576,6 +595,7 @@
         "spdx": "CC0-1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/"
       },
+      "attribution": null,
       "commercial_reuse": "allowed",
       "commercial_reuse_basis": "Structured data are released under CC0.",
       "retention": "No limit.",
@@ -601,6 +621,7 @@
         "spdx": "CC-BY-SA-4.0",
         "url": "https://creativecommons.org/licenses/by-sa/4.0/"
       },
+      "attribution": "Wikipedia contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
       "commercial_reuse": "allowed-with-conditions",
       "commercial_reuse_basis": "Attribution and share-alike; whether share-alike reaches a database of figures taken from articles needs a legal opinion.",
       "retention": "No limit.",
@@ -631,6 +652,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "unclear",
       "commercial_reuse_basis": "The documents are protected; whether isolated technical figures may be recorded as facts with their source needs a legal opinion.",
       "retention": "Not stated.",
@@ -659,6 +681,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "allowed-with-conditions",
       "commercial_reuse_basis": "The dataset terms allow commercial use; attribution requirements to be confirmed.",
       "retention": "Not examined.",
@@ -684,6 +707,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "not-applicable",
       "commercial_reuse_basis": "RailSpot's own data under terms and consent that do not exist yet; GDPR applies.",
       "retention": "To be defined by a privacy assessment.",
@@ -711,6 +735,7 @@
         "spdx": null,
         "url": null
       },
+      "attribution": null,
       "commercial_reuse": "not-applicable",
       "commercial_reuse_basis": "Internal information supplied for the acceptance scenarios.",
       "retention": "Kept as a simulated fixture in the repository.",

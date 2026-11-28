@@ -6,12 +6,18 @@
   "additionalProperties": false,
   "required": ["$schema", "reviewed_on", "sources"],
   "properties": {
-    "$schema": { "type": "string" },
-    "reviewed_on": { "$ref": "common.schema.json#/$defs/date" },
+    "$schema": {
+      "type": "string"
+    },
+    "reviewed_on": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
     "sources": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/source" }
+      "items": {
+        "$ref": "#/$defs/source"
+      }
     }
   },
   "$defs": {
@@ -42,6 +48,7 @@
         "authentication",
         "rate_limits",
         "licence",
+        "attribution",
         "commercial_reuse",
         "commercial_reuse_basis",
         "retention",
@@ -52,13 +59,21 @@
         "open_questions"
       ],
       "properties": {
-        "id": { "$ref": "common.schema.json#/$defs/slug" },
-        "name": { "$ref": "common.schema.json#/$defs/text" },
-        "owner": { "$ref": "common.schema.json#/$defs/text" },
+        "id": {
+          "$ref": "common.schema.json#/$defs/slug"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "owner": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
         "urls": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "$ref": "common.schema.json#/$defs/https_url" }
+          "items": {
+            "$ref": "common.schema.json#/$defs/https_url"
+          }
         },
         "access": {
           "description": "public-web-page: pages for people, no machine interface; documented-public-api: an API documented by its owner, open to anyone; open-data-download: files published under an open licence; public-download: files anyone can download, without an open licence; registration-download: files behind an account; partner-api: a service under contract; internal: RailSpot's own data; not-available: no access exists.",
@@ -76,32 +91,66 @@
         "formats": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "$ref": "common.schema.json#/$defs/text" }
+          "items": {
+            "$ref": "common.schema.json#/$defs/text"
+          }
         },
-        "update_frequency": { "$ref": "common.schema.json#/$defs/text" },
-        "coverage": { "$ref": "common.schema.json#/$defs/text" },
-        "authentication": { "$ref": "common.schema.json#/$defs/text" },
-        "rate_limits": { "$ref": "common.schema.json#/$defs/text" },
+        "update_frequency": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "coverage": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "authentication": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "rate_limits": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
         "licence": {
           "type": "object",
           "additionalProperties": false,
           "required": ["name", "spdx", "url"],
           "properties": {
-            "name": { "$ref": "common.schema.json#/$defs/text" },
+            "name": {
+              "$ref": "common.schema.json#/$defs/text"
+            },
             "spdx": {
               "description": "SPDX identifier when the licence has one.",
               "type": ["string", "null"]
             },
             "url": {
-              "anyOf": [{ "$ref": "common.schema.json#/$defs/https_url" }, { "type": "null" }]
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/https_url"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           }
+        },
+        "attribution": {
+          "description": "Attribution RailSpot must show with the source's data, as its licence requires; null when no attribution is required or the terms are not settled.",
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "commercial_reuse": {
           "enum": ["allowed", "allowed-with-conditions", "not-allowed", "unclear", "not-applicable"]
         },
-        "commercial_reuse_basis": { "$ref": "common.schema.json#/$defs/text" },
-        "retention": { "$ref": "common.schema.json#/$defs/text" },
+        "commercial_reuse_basis": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "retention": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
         "authorization": {
           "description": "RailSpot's legal basis for using the source: not-required (the published licence suffices), required-not-obtained, obtained (written authorization on file), not-applicable (internal sources).",
           "enum": ["not-required", "required-not-obtained", "obtained", "not-applicable"]
@@ -113,7 +162,9 @@
         "needs": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "$ref": "#/$defs/need" }
+          "items": {
+            "$ref": "#/$defs/need"
+          }
         },
         "study": {
           "description": "Anchor of the source's record in the feasibility study.",
@@ -122,11 +173,25 @@
         },
         "open_questions": {
           "type": "array",
-          "items": { "$ref": "common.schema.json#/$defs/text" }
+          "items": {
+            "$ref": "common.schema.json#/$defs/text"
+          }
         }
       },
-      "if": { "properties": { "enabled": { "const": true } } },
-      "then": { "properties": { "authorization": { "enum": ["not-required", "obtained"] } } }
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "authorization": {
+            "enum": ["not-required", "obtained"]
+          }
+        }
+      }
     }
   }
 }

@@ -507,6 +507,9 @@ Trenord's regional timetable on the Lombardy open-data portal.
 - **Evidence:** feed catalogues: Mobility Database `mdb-855` (<https://mobilitydatabase.org/>),
   Transitland Atlas `f-u0n-trenord` (<https://github.com/transitland/transitland-atlas>).
 - **Open questions (Trenord):** platform codes; when the next timetable file is published.
+- **RailSpot status:** enabled on 2026-11-29 for the regional timetable importer (Sprint 2): a
+  person downloads the file from the portal and imports it; API responses carry the attribution
+  recorded in the registry.
 
 ### trenord-e015
 
