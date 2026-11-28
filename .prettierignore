@@ -1,0 +1,4 @@
+# Prettier also honours .gitignore. Lockfiles and generated artifacts are owned by their
+# generators and verified by dedicated drift checks, so they are never reformatted.
+pnpm-lock.yaml
+uv.lock

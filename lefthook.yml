@@ -1,5 +1,15 @@
 # Local Git hooks (https://lefthook.dev), installed by the root `prepare` script on `pnpm install`.
 # They give fast feedback before a commit is recorded; CI remains the authoritative quality gate.
+# Hooks only check: they never rewrite staged files behind the author's back.
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: prettier
+      glob: "**/*.{js,mjs,cjs,ts,mts,cts,vue,json,md,yml,yaml,css,html}"
+      run: pnpm exec prettier --check --ignore-unknown {staged_files}
+
 commit-msg:
   jobs:
     - name: commitlint
