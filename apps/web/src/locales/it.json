@@ -13,6 +13,12 @@
     "heading": "RailSpot",
     "tagline": "RailSpot ti aiuterà a sapere dove attendere il treno sul marciapiede e come raggiungere la coincidenza."
   },
+  "serviceStatus": {
+    "heading": "Stato del servizio",
+    "checking": "Verifica della disponibilità in corso…",
+    "online": "Servizio operativo (versione {version}).",
+    "unavailable": "Servizio non raggiungibile. Riprova più tardi."
+  },
   "notFound": {
     "heading": "Pagina non trovata",
     "description": "L'indirizzo richiesto non esiste.",

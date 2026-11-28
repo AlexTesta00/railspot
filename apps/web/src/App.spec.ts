@@ -1,10 +1,13 @@
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory } from "vue-router";
 
+import { fetchServiceStatus } from "@/api/serviceStatus";
 import App from "@/App.vue";
 import { i18n } from "@/i18n";
 import { createAppRouter } from "@/router";
+
+vi.mock("@/api/serviceStatus", () => ({ fetchServiceStatus: vi.fn() }));
 
 async function mountAt(path: string) {
   const router = createAppRouter(createMemoryHistory());
@@ -15,6 +18,10 @@ async function mountAt(path: string) {
 }
 
 describe("App", () => {
+  beforeEach(() => {
+    vi.mocked(fetchServiceStatus).mockResolvedValue({ kind: "unavailable" });
+  });
+
   it("offers a skip link to the main landmark", async () => {
     const wrapper = await mountAt("/");
 

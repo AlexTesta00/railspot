@@ -221,6 +221,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@railspot/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       vue:
         specifier: 3.5.46
         version: 3.5.46(typescript@6.0.3)
