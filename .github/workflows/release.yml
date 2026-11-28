@@ -1,0 +1,77 @@
+# Weekly release window, Sunday 18:17 Europe/Rome, plus manual runs for hotfixes (ADR-0005).
+# semantic-release publishes a GitHub Release only when the commits since the last tag justify one.
+#
+# Events created with GITHUB_TOKEN (the tag and the release below) do not trigger other workflows.
+# Future deployment jobs must therefore be chained here, after `release`, as reusable workflows.
+name: Release
+
+on:
+  schedule:
+    - cron: "17 18 * * 0"
+      timezone: "Europe/Rome"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  quality-gates:
+    name: Quality gates
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    with:
+      cross-platform: true
+    permissions:
+      contents: read
+
+  release:
+    name: Semantic release
+    needs: quality-gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the tag and the GitHub Release
+      issues: write # open an issue when a release fails
+    outputs:
+      published: ${{ steps.result.outputs.published }}
+      version: ${{ steps.result.outputs.version }}
+    steps:
+      - name: Check out the full history and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Verify the Node.js version
+        run: test "$(node --version)" = "v$(cat .nvmrc)"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Record existing tags
+        run: git tag --points-at HEAD | sort > "$RUNNER_TEMP/tags-before"
+      - name: Publish the release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm exec semantic-release
+      - name: Report the result
+        id: result
+        run: |
+          git tag --points-at HEAD | sort > "$RUNNER_TEMP/tags-after"
+          version="$(comm -13 "$RUNNER_TEMP/tags-before" "$RUNNER_TEMP/tags-after" | head -n 1)"
+          if [ -n "$version" ]; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            echo "Released $version" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            echo "No release: no relevant commits since the last tag." >> "$GITHUB_STEP_SUMMARY"
+          fi
