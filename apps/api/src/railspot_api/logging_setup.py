@@ -1,8 +1,9 @@
 """Structured logging: one JSON object per line on standard output.
 
 Container platforms and log pipelines ingest JSON lines without custom parsing. Records must not
-carry personal data: request bodies and client addresses are never logged, and the HTTP access
-log is disabled at server level until a privacy-reviewed request logger exists.
+carry personal data: request bodies and client addresses are never logged. The uvicorn access log
+is therefore suppressed here (it records client IP addresses) until a privacy-reviewed request
+logger exists.
 """
 
 import json
@@ -17,7 +18,8 @@ lazy from railspot_api.settings import LogLevel
 _STANDARD_RECORD_ATTRIBUTES = frozenset(vars(logging.makeLogRecord({}))) | {"message", "asctime"}
 # Uvicorn duplicates each message with ANSI colour codes under this attribute.
 _IGNORED_EXTRA_ATTRIBUTES = frozenset({"color_message"})
-_UVICORN_LOGGERS = ("uvicorn", "uvicorn.error", "uvicorn.access")
+_UVICORN_SERVER_LOGGERS = ("uvicorn", "uvicorn.error")
+_UVICORN_ACCESS_LOGGER = "uvicorn.access"
 
 
 class JsonFormatter(logging.Formatter):
@@ -63,9 +65,14 @@ def configure_logging(level: LogLevel) -> None:
                     "stream": "ext://sys.stdout",
                 },
             },
-            # Uvicorn installs its own plain-text handlers: remove them so that its records
-            # propagate to the root JSON handler.
-            "loggers": {name: {"handlers": [], "propagate": True} for name in _UVICORN_LOGGERS},
+            "loggers": {
+                # Uvicorn installs its own plain-text handlers: remove them so that its server
+                # records propagate to the root JSON handler.
+                **{name: {"handlers": [], "propagate": True} for name in _UVICORN_SERVER_LOGGERS},
+                # Access records contain client IP addresses (personal data): never emit them,
+                # whatever the server flags say.
+                _UVICORN_ACCESS_LOGGER: {"handlers": [], "propagate": False},
+            },
             "root": {"level": level, "handlers": ["stdout"]},
         },
     )

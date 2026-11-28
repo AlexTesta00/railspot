@@ -48,7 +48,7 @@ def test_exceptions_and_stacks_are_serialised() -> None:
 
 
 @pytest.mark.usefixtures("restore_logging")
-def test_configure_logging_routes_uvicorn_records_through_the_json_handler(
+def test_configure_logging_routes_uvicorn_server_records_through_the_json_handler(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     configure_logging("WARNING")
@@ -58,4 +58,19 @@ def test_configure_logging_routes_uvicorn_records_through_the_json_handler(
 
     lines = capsys.readouterr().out.splitlines()
     assert [json.loads(line)["message"] for line in lines] == ["Server shutting down"]
-    assert all(not logging.getLogger(name).handlers for name in ("uvicorn", "uvicorn.access"))
+
+
+@pytest.mark.usefixtures("restore_logging")
+def test_configure_logging_never_emits_access_records_with_client_addresses(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    access_logger = logging.getLogger("uvicorn.access")
+    # Simulates uvicorn's own setup, which runs before the application factory.
+    access_logger.addHandler(logging.StreamHandler())
+
+    configure_logging("DEBUG")
+    access_logger.info('%s - "%s %s HTTP/%s" %d', "203.0.113.7:51234", "GET", "/health", "1.1", 200)
+
+    assert "203.0.113.7" not in capsys.readouterr().out
+    assert not access_logger.handlers
+    assert not access_logger.propagate
