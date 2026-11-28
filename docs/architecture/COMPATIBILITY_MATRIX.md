@@ -22,7 +22,8 @@ containers and by `pnpm/action-setup` in CI, both from the `packageManager` fiel
 Python 3.14 was the conservative alternative. 3.15 was chosen because every dependency planned on
 the roadmap publishes CPython 3.15 wheels for macOS, Linux and Windows: NumPy 2.5.5, SciPy 1.18.1,
 Shapely 2.2.0, pyproj 3.8.0, NetworkX 3.7 (pure), SQLAlchemy 2.1.9, Alembic 1.20.1, psycopg 3.3.9
-(and `psycopg-binary`), asyncpg 0.32.0. These are **not installed** yet.
+(and `psycopg-binary`), asyncpg 0.32.0. The persistence packages are installed from Sprint 2 (see
+below); psycopg is not, because of its licence.
 
 ## Frontend and JavaScript tooling
 
@@ -64,6 +65,25 @@ Shapely 2.2.0, pyproj 3.8.0, NetworkX 3.7 (pure), SQLAlchemy 2.1.9, Alembic 1.20
 
 `actionlint-py` was rejected: it ships only a source distribution that downloads the actionlint
 binary at build time. actionlint runs from its official container image instead.
+
+## Persistence (Sprint 2)
+
+Verified on **2026-11-29** ([ADR-0011](adr/0011-persistence-stack.md)).
+
+| Component                      | Version                           | Released   | Notes                                                                      |
+| ------------------------------ | --------------------------------- | ---------- | -------------------------------------------------------------------------- |
+| PostgreSQL                     | 18.7                              | 2026-11    | Current minor of the 18 line; 19.0 (2026-11-19) waits for its first minors |
+| PostGIS                        | 3.7.0                             | 2026-10-30 | Supports PostgreSQL 14 to 19                                               |
+| `postgis/postgis` image        | 18-3.7 (PostgreSQL 18.7-1.pgdg13) | 2026-11-24 | Digest pinned; published for `amd64` only                                  |
+| sqlalchemy (asyncio extension) | 2.1.9                             | 2026-11-16 | Core API only                                                              |
+| asyncpg                        | 0.32.0                            | 2026-10-06 | Apache-2.0; CPython 3.15 wheels for macOS, Linux and Windows               |
+| greenlet (transitive)          | 3.5.6                             | 2026-09-14 | Required by the SQLAlchemy asyncio extension                               |
+| alembic                        | 1.20.1                            | 2026-10-22 | Hand-written migrations                                                    |
+| hypothesis                     | 6.170.17                          | 2026-11-20 | Releases of 2026-11-27 and later were younger than 3 days                  |
+| import-linter / grimp          | 2.17 / 3.20                       | 2026-11-18 | Module-boundary contracts                                                  |
+
+psycopg 3.3.9 is licensed LGPL-3.0-only, which the dependency licence policy rejects; asyncpg was
+chosen instead.
 
 ## Containers and CI tools
 
