@@ -1,0 +1,49 @@
+"""Application factory for the RailSpot HTTP API.
+
+Run it with ``uvicorn railspot_api.main:app_factory --factory``: importing this module has no
+side effects, and tests build isolated applications through :func:`create_app`.
+"""
+
+from fastapi import FastAPI
+lazy from fastapi.routing import APIRoute
+
+from railspot_api.http.health import build_health_router
+from railspot_api.settings import Settings
+
+API_TITLE = "RailSpot API"
+# Version label of the HTTP contract (the REST resources live under /api/v1). Changes within v1
+# must stay backward compatible; the release version of the build is reported by /health.
+API_VERSION = "v1"
+
+
+def _operation_id(route: APIRoute) -> str:
+    """Use the endpoint function name as OpenAPI ``operationId`` (stable generated client names)."""
+    return route.name
+
+
+def create_app(settings: Settings) -> FastAPI:
+    """Build a FastAPI application from explicit settings.
+
+    Args:
+        settings: Configuration of the application instance.
+
+    Returns:
+        The configured FastAPI application.
+    """
+    docs_enabled = settings.api_docs_enabled
+    app = FastAPI(
+        title=API_TITLE,
+        version=API_VERSION,
+        description="Passenger-facing railway navigation and prediction services.",
+        docs_url="/docs" if docs_enabled else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if docs_enabled else None,
+        generate_unique_id_function=_operation_id,
+    )
+    app.include_router(build_health_router(release_version=settings.release_version))
+    return app
+
+
+def app_factory() -> FastAPI:
+    """Build the application from the process environment (entry point for the ASGI server)."""
+    return create_app(Settings())

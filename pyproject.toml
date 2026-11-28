@@ -1,0 +1,116 @@
+# Python workspace root, managed by uv (single authoritative lockfile: uv.lock).
+# The root is not a distributable package: it aggregates the workspace members and holds the
+# shared configuration of Ruff, mypy, pytest and Coverage.py.
+[project]
+name = "railspot-workspace"
+version = "0.0.0"
+description = "RailSpot Python workspace root (not distributed)."
+requires-python = "==3.15.*"
+dependencies = ["railspot-api"]
+
+[dependency-groups]
+dev = [
+  "coverage==7.17.5",
+  "httpx2==2.16.2",
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+required-version = ">=0.13.10"
+# Supply-chain policy (ADR-0007): ignore distributions uploaded less than 3 days before resolution.
+exclude-newer = "3 days"
+
+[tool.uv.workspace]
+members = ["apps/api"]
+
+[tool.uv.sources]
+railspot-api = { workspace = true }
+
+# --- Ruff: linter and formatter --------------------------------------------------------------
+[tool.ruff]
+target-version = "py315"
+line-length = 100
+src = ["apps/api/src", "apps/api/tests"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ruff.lint]
+# Every rule is enabled; each exception below is deliberate and justified.
+select = ["ALL"]
+ignore = [
+  "COM812", # Trailing commas are owned by the formatter.
+  "CPY001", # No per-file copyright headers; licensing is defined at repository level.
+  "FIX002", # TODO comments are allowed when they reference an issue (enforced by TD003).
+  "TD002",  # A TODO needs an issue reference, not an author name.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"apps/api/tests/**" = [
+  "D100",    # Test modules are described by their file name.
+  "D103",    # Test names state the expected behaviour.
+  "INP001",  # Tests are collected in importlib mode and are not a package.
+  "PLR2004", # Literal expected values are clearer than named constants in assertions.
+  "S101",    # pytest relies on plain assert statements.
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-type-checking]
+# Pydantic resolves field annotations at runtime: never move those imports under TYPE_CHECKING.
+runtime-evaluated-base-classes = ["pydantic.BaseModel", "pydantic_settings.BaseSettings"]
+
+# --- mypy: static type checking ------------------------------------------------------------
+[tool.mypy]
+python_version = "3.15"
+strict = true
+warn_unreachable = true
+enable_error_code = [
+  "deprecated",
+  "ignore-without-code",
+  "possibly-undefined",
+  "redundant-expr",
+  "truthy-bool",
+]
+files = ["apps/api/src", "apps/api/tests"]
+mypy_path = "apps/api/src"
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# --- pytest and Coverage.py -------------------------------------------------------------------
+[tool.pytest]
+minversion = "9.2"
+testpaths = ["apps/api/tests"]
+addopts = ["-ra", "--import-mode=importlib"]
+strict = true
+# Warnings are errors: deprecations surface in the pull request that introduces them.
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["railspot_api"]
+
+[tool.coverage.report]
+# Initial quality gate for the backend (see docs/architecture/adr/0006-ci-and-quality-gates.md).
+fail_under = 80
+show_missing = true
+skip_empty = true
+exclude_also = ['if __name__ == "__main__":']
+
+[tool.coverage.xml]
+output = "coverage/python/coverage.xml"
+
+[tool.coverage.html]
+directory = "coverage/python/html"

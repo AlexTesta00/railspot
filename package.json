@@ -12,8 +12,18 @@
   },
   "scripts": {
     "prepare": "lefthook install",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "dev:api": "uv run uvicorn railspot_api.main:app_factory --factory --reload --host 127.0.0.1 --port 8000",
+    "format": "prettier --write . && uv run ruff format",
+    "format:check": "prettier --check . && uv run ruff format --check",
+    "lint": "pnpm run lint:py",
+    "lint:fix": "uv run ruff check --fix",
+    "lint:py": "uv run ruff check",
+    "typecheck": "pnpm run typecheck:py",
+    "typecheck:py": "uv run mypy",
+    "test": "pnpm run test:py",
+    "test:py": "uv run pytest",
+    "test:coverage": "pnpm run test:coverage:py",
+    "test:coverage:py": "uv run pytest --cov --cov-report=term-missing --cov-report=xml"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
