@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetHealthData, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses } from './types.gen';
+import type { FindTrainRunsData, FindTrainRunsErrors, FindTrainRunsResponses, GetCoverageData, GetCoverageErrors, GetCoverageResponses, GetHealthData, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetStationData, GetStationErrors, GetStationResponses, SearchStationsData, SearchStationsErrors, SearchStationsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -31,3 +31,31 @@ export const getHealth = <ThrowOnError extends boolean = false>(options?: Option
  * Report whether the database is configured, reachable and migrated (503 otherwise).
  */
 export const getReadiness = <ThrowOnError extends boolean = false>(options?: Options<GetReadinessData, ThrowOnError>): RequestResult<GetReadinessResponses, GetReadinessErrors, ThrowOnError> => (options?.client ?? client).get<GetReadinessResponses, GetReadinessErrors, ThrowOnError>({ url: '/ready', ...options });
+
+/**
+ * Search stations by name or position
+ *
+ * Stations whose name contains ``q`` and within ``radius_m`` of the position.
+ */
+export const searchStations = <ThrowOnError extends boolean = false>(options?: Options<SearchStationsData, ThrowOnError>): RequestResult<SearchStationsResponses, SearchStationsErrors, ThrowOnError> => (options?.client ?? client).get<SearchStationsResponses, SearchStationsErrors, ThrowOnError>({ url: '/api/v1/stations', ...options });
+
+/**
+ * One station
+ *
+ * A station of the catalogue, with the provenance of every value.
+ */
+export const getStation = <ThrowOnError extends boolean = false>(options: Options<GetStationData, ThrowOnError>): RequestResult<GetStationResponses, GetStationErrors, ThrowOnError> => (options.client ?? client).get<GetStationResponses, GetStationErrors, ThrowOnError>({ url: '/api/v1/stations/{station_id}', ...options });
+
+/**
+ * The coverage register
+ *
+ * What RailSpot can and cannot tell, per station and per data dimension.
+ */
+export const getCoverage = <ThrowOnError extends boolean = false>(options?: Options<GetCoverageData, ThrowOnError>): RequestResult<GetCoverageResponses, GetCoverageErrors, ThrowOnError> => (options?.client ?? client).get<GetCoverageResponses, GetCoverageErrors, ThrowOnError>({ url: '/api/v1/coverage', ...options });
+
+/**
+ * Scheduled runs of a train number on a service date
+ *
+ * Every scheduled run with ``number`` on ``service_date`` in the imported timetables.
+ */
+export const findTrainRuns = <ThrowOnError extends boolean = false>(options: Options<FindTrainRunsData, ThrowOnError>): RequestResult<FindTrainRunsResponses, FindTrainRunsErrors, ThrowOnError> => (options.client ?? client).get<FindTrainRunsResponses, FindTrainRunsErrors, ThrowOnError>({ url: '/api/v1/train-runs', ...options });

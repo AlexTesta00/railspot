@@ -32,7 +32,14 @@ def test_operation_ids_are_the_endpoint_function_names(settings: Settings) -> No
         for operation in path_item.values()
     ]
 
-    assert operation_ids == ["get_health", "get_readiness"]
+    assert operation_ids == [
+        "get_health",
+        "get_readiness",
+        "search_stations",
+        "get_station",
+        "get_coverage",
+        "find_train_runs",
+    ]
 
 
 @pytest.mark.usefixtures("restore_logging")

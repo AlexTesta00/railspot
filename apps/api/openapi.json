@@ -59,10 +59,502 @@
           }
         }
       }
+    },
+    "/api/v1/stations": {
+      "get": {
+        "tags": [
+          "stations"
+        ],
+        "summary": "Search stations by name or position",
+        "description": "Stations whose name contains ``q`` and within ``radius_m`` of the position.",
+        "operationId": "search_stations",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of the name; case and accents are ignored.",
+              "title": "Q"
+            },
+            "description": "Part of the name; case and accents are ignored."
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 90,
+                  "minimum": -90
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Latitude (WGS 84).",
+              "title": "Lat"
+            },
+            "description": "Latitude (WGS 84)."
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 180,
+                  "minimum": -180
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Longitude (WGS 84).",
+              "title": "Lon"
+            },
+            "description": "Longitude (WGS 84)."
+          },
+          {
+            "name": "radius_m",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 50000.0,
+              "exclusiveMinimum": 0,
+              "description": "Search radius around lat/lon, in m.",
+              "default": 5000.0,
+              "title": "Radius M"
+            },
+            "description": "Search radius around lat/lon, in m."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The query cannot be answered as asked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stations/{station_id}": {
+      "get": {
+        "tags": [
+          "stations"
+        ],
+        "summary": "One station",
+        "description": "A station of the catalogue, with the provenance of every value.",
+        "operationId": "get_station",
+        "parameters": [
+          {
+            "name": "station_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Station Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/coverage": {
+      "get": {
+        "tags": [
+          "stations"
+        ],
+        "summary": "The coverage register",
+        "description": "What RailSpot can and cannot tell, per station and per data dimension.",
+        "operationId": "get_coverage",
+        "parameters": [
+          {
+            "name": "station",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/train-runs": {
+      "get": {
+        "tags": [
+          "timetable"
+        ],
+        "summary": "Scheduled runs of a train number on a service date",
+        "description": "Every scheduled run with ``number`` on ``service_date`` in the imported timetables.",
+        "operationId": "find_train_runs",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12,
+              "description": "Public number.",
+              "title": "Number"
+            },
+            "description": "Public number."
+          },
+          {
+            "name": "service_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Service date in the operator's time zone (YYYY-MM-DD).",
+              "title": "Service Date"
+            },
+            "description": "Service date in the operator's time zone (YYYY-MM-DD)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainRunList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The query cannot be answered as asked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AttributionModel": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "licence_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "text",
+          "licence",
+          "licence_url"
+        ],
+        "title": "AttributionModel",
+        "description": "Credit required by the licence of a source whose data the response contains."
+      },
+      "CallModel": {
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "stop": {
+            "$ref": "#/components/schemas/StopModel"
+          },
+          "arrival": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival",
+            "description": "Scheduled arrival (UTC); null at the origin."
+          },
+          "departure": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure",
+            "description": "Scheduled departure (UTC); null at the destination."
+          },
+          "platform": {
+            "$ref": "#/components/schemas/SourcedText"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sequence",
+          "stop",
+          "arrival",
+          "departure",
+          "platform"
+        ],
+        "title": "CallModel",
+        "description": "A train run at one stop."
+      },
+      "CoverageEntryModel": {
+        "properties": {
+          "station": {
+            "type": "string",
+            "title": "Station"
+          },
+          "dimension": {
+            "$ref": "#/components/schemas/Dimension"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CoverageStatus",
+            "description": "none, candidate, authorized, integrated or validated."
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "station",
+          "dimension",
+          "status",
+          "sources",
+          "note"
+        ],
+        "title": "CoverageEntryModel",
+        "description": "Coverage of one dimension at one station."
+      },
+      "CoverageModel": {
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageEntryModel"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "as_of",
+          "entries"
+        ],
+        "title": "CoverageModel",
+        "description": "The coverage register: what RailSpot can and cannot tell, per station and dimension."
+      },
+      "CoverageStatus": {
+        "type": "string",
+        "enum": [
+          "none",
+          "candidate",
+          "authorized",
+          "integrated",
+          "validated"
+        ],
+        "title": "CoverageStatus",
+        "description": "How far a dimension is covered at a station, from no source to measured accuracy."
+      },
       "DependencyState": {
         "type": "string",
         "enum": [
@@ -73,6 +565,32 @@
         ],
         "title": "DependencyState",
         "description": "Whether a dependency can serve requests, or why not."
+      },
+      "Dimension": {
+        "type": "string",
+        "enum": [
+          "timetable",
+          "realtime",
+          "platform-assignment",
+          "formation",
+          "platform-geometry",
+          "station-navigation"
+        ],
+        "title": "Dimension",
+        "description": "What a coverage entry is about."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
       },
       "HealthStatus": {
         "properties": {
@@ -95,6 +613,170 @@
         ],
         "title": "HealthStatus",
         "description": "Liveness information about the running API process."
+      },
+      "Mode": {
+        "type": "string",
+        "enum": [
+          "rail",
+          "bus",
+          "other"
+        ],
+        "title": "Mode",
+        "description": "Transport mode of a trip, from the timetable's route type."
+      },
+      "PointModel": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "PointModel",
+        "description": "WGS 84 position in decimal degrees."
+      },
+      "Problem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "status",
+          "detail"
+        ],
+        "title": "Problem",
+        "description": "An error, as RFC 9457 problem details."
+      },
+      "ProvenanceModel": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Id of the source in the source registry."
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At",
+            "description": "When RailSpot obtained the value (UTC)."
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status",
+            "description": "scheduled, observed, inferred or reported."
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until",
+            "description": "After this instant the value is stale."
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Validation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uncertainty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UncertaintyModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "retrieved_at",
+          "status"
+        ],
+        "title": "ProvenanceModel",
+        "description": "Origin, timing and status of a value."
       },
       "ReadinessStatus": {
         "properties": {
@@ -119,6 +801,521 @@
         ],
         "title": "ReadinessStatus",
         "description": "Readiness of the API process and of its database."
+      },
+      "SourcedPoint": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PointModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedPoint",
+        "description": "A position with its provenance, or null with the reason it is unknown."
+      },
+      "SourcedText": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedText",
+        "description": "A text value with its provenance, or null with the reason it is unknown."
+      },
+      "StationDetail": {
+        "properties": {
+          "station": {
+            "$ref": "#/components/schemas/StationModel"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionModel"
+            },
+            "type": "array",
+            "title": "Attributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "station",
+          "attributions"
+        ],
+        "title": "StationDetail",
+        "description": "One station."
+      },
+      "StationIdentifiersModel": {
+        "properties": {
+          "osm": {
+            "$ref": "#/components/schemas/SourcedText",
+            "description": "OpenStreetMap element (type/id)."
+          },
+          "uic": {
+            "$ref": "#/components/schemas/SourcedText",
+            "description": "UIC station code."
+          },
+          "rinf": {
+            "$ref": "#/components/schemas/SourcedText",
+            "description": "EU Register of Infrastructure operational point."
+          }
+        },
+        "type": "object",
+        "required": [
+          "osm",
+          "uic",
+          "rinf"
+        ],
+        "title": "StationIdentifiersModel",
+        "description": "External identifiers of a station."
+      },
+      "StationList": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/StationMatchModel"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionModel"
+            },
+            "type": "array",
+            "title": "Attributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "attributions"
+        ],
+        "title": "StationList",
+        "description": "Result of a station search."
+      },
+      "StationMatchModel": {
+        "properties": {
+          "station": {
+            "$ref": "#/components/schemas/StationModel"
+          },
+          "distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance M",
+            "description": "Great-circle distance from the searched position, in metres."
+          }
+        },
+        "type": "object",
+        "required": [
+          "station",
+          "distance_m"
+        ],
+        "title": "StationMatchModel",
+        "description": "A station found by a search."
+      },
+      "StationModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "pilot": {
+            "type": "boolean",
+            "title": "Pilot",
+            "description": "Whether the station is a pilot station of the roadmap."
+          },
+          "name": {
+            "$ref": "#/components/schemas/SourcedText"
+          },
+          "location": {
+            "$ref": "#/components/schemas/SourcedPoint",
+            "description": "Position of the station, not of any platform."
+          },
+          "identifiers": {
+            "$ref": "#/components/schemas/StationIdentifiersModel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "pilot",
+          "name",
+          "location",
+          "identifiers"
+        ],
+        "title": "StationModel",
+        "description": "A station of the catalogue."
+      },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "observed",
+          "inferred",
+          "reported"
+        ],
+        "title": "Status",
+        "description": "How the source came to state the value."
+      },
+      "StopModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PointModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "location"
+        ],
+        "title": "StopModel",
+        "description": "A stop as published by the timetable."
+      },
+      "TimetableModel": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrieved At"
+          },
+          "first_service_date": {
+            "type": "string",
+            "format": "date",
+            "title": "First Service Date"
+          },
+          "last_service_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Service Date"
+          },
+          "covers_service_date": {
+            "type": "boolean",
+            "title": "Covers Service Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "retrieved_at",
+          "first_service_date",
+          "last_service_date",
+          "covers_service_date"
+        ],
+        "title": "TimetableModel",
+        "description": "An imported timetable and whether it covers the requested date."
+      },
+      "TrainRunList": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "The number searched, in canonical form."
+          },
+          "service_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Service Date"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/TrainRunModel"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "timetables": {
+            "items": {
+              "$ref": "#/components/schemas/TimetableModel"
+            },
+            "type": "array",
+            "title": "Timetables"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionModel"
+            },
+            "type": "array",
+            "title": "Attributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "service_date",
+          "runs",
+          "timetables",
+          "attributions"
+        ],
+        "title": "TrainRunList",
+        "description": "Runs of a public number on a service date.\n\nAn empty list with no timetable covering the date means the date is not covered, not that no\nsuch train exists."
+      },
+      "TrainRunModel": {
+        "properties": {
+          "operator": {
+            "type": "string",
+            "title": "Operator"
+          },
+          "numbers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Numbers",
+            "description": "Public numbers; several when the train changes number."
+          },
+          "service_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Service Date"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "headsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headsign"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/CallModel"
+            },
+            "type": "array",
+            "title": "Calls"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceModel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operator",
+          "numbers",
+          "service_date",
+          "mode",
+          "route",
+          "headsign",
+          "calls",
+          "provenance"
+        ],
+        "title": "TrainRunModel",
+        "description": "A scheduled train run."
+      },
+      "UncertaintyModel": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "range"
+            ],
+            "title": "Kind"
+          },
+          "lower": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower"
+          },
+          "upper": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Unit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "UncertaintyModel",
+        "description": "Uncertainty of a value: unknown, or a range in SI units."
+      },
+      "Unit": {
+        "type": "string",
+        "enum": [
+          "m",
+          "s",
+          "deg"
+        ],
+        "title": "Unit",
+        "description": "SI units an uncertainty range can be expressed in."
+      },
+      "Validation": {
+        "type": "string",
+        "enum": [
+          "unverified",
+          "corroborated",
+          "conflicting",
+          "verified"
+        ],
+        "title": "Validation",
+        "description": "How far the value has been checked against other evidence."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

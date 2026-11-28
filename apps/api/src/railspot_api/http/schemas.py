@@ -1,0 +1,370 @@
+"""Response models of the ``/api/v1`` resources.
+
+Every railway value is sourced: either a value with its provenance, or ``null`` with the reason it
+is unknown (ADR-0009). Responses that contain third-party data list the attributions its licences
+require.
+"""
+
+from datetime import date, datetime
+from typing import Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from railspot_api.domain.coverage import CoverageStatus, Dimension
+from railspot_api.domain.provenance import (
+    Known,
+    Status,
+    UncertaintyRange,
+    Unit,
+    Unknown,
+    UnknownUncertainty,
+    Validation,
+)
+from railspot_api.domain.timetable import Mode
+lazy from railspot_api.application.catalogue import Attribution, StationMatch
+lazy from railspot_api.application.timetable import Timetable, TrainRunAnswer
+lazy from railspot_api.domain.coverage import CoverageRegister
+lazy from railspot_api.domain.geo import GeoPoint
+lazy from railspot_api.domain.provenance import Provenance, Sourced
+lazy from railspot_api.domain.stations import Station
+lazy from railspot_api.domain.timetable import Call, TrainRun
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+
+class UncertaintyModel(_Model):
+    """Uncertainty of a value: unknown, or a range in SI units."""
+
+    kind: Literal["unknown", "range"]
+    lower: float | None = None
+    upper: float | None = None
+    unit: Unit | None = None
+
+
+class ProvenanceModel(_Model):
+    """Origin, timing and status of a value."""
+
+    source: str = Field(description="Id of the source in the source registry.")
+    retrieved_at: datetime = Field(description="When RailSpot obtained the value (UTC).")
+    status: Status = Field(description="scheduled, observed, inferred or reported.")
+    observed_at: datetime | None = None
+    valid_from: datetime | None = None
+    valid_until: datetime | None = Field(
+        default=None, description="After this instant the value is stale."
+    )
+    evidence: str | None = None
+    validation: Validation | None = None
+    uncertainty: UncertaintyModel | None = None
+    note: str | None = None
+
+    @classmethod
+    def of(cls, provenance: Provenance) -> Self:
+        """Render a domain provenance."""
+        uncertainty: UncertaintyModel | None = None
+        match provenance.uncertainty:
+            case UncertaintyRange(lower=lower, upper=upper, unit=unit):
+                uncertainty = UncertaintyModel(kind="range", lower=lower, upper=upper, unit=unit)
+            case UnknownUncertainty():
+                uncertainty = UncertaintyModel(kind="unknown")
+        return cls(
+            source=provenance.source,
+            retrieved_at=provenance.retrieved_at,
+            status=provenance.status,
+            observed_at=provenance.observed_at,
+            valid_from=provenance.valid_from,
+            valid_until=provenance.valid_until,
+            evidence=provenance.evidence,
+            validation=provenance.validation,
+            uncertainty=uncertainty,
+            note=provenance.note,
+        )
+
+
+class PointModel(_Model):
+    """WGS 84 position in decimal degrees."""
+
+    lat: float
+    lon: float
+
+    @classmethod
+    def of(cls, point: GeoPoint) -> Self:
+        """Render a domain point."""
+        return cls(lat=point.lat, lon=point.lon)
+
+
+class SourcedText(_Model):
+    """A text value with its provenance, or null with the reason it is unknown."""
+
+    value: str | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+    @classmethod
+    def of(cls, sourced: Sourced[str]) -> Self:
+        """Render a sourced text."""
+        match sourced:
+            case Known(value=value, provenance=provenance):
+                return cls(value=value, provenance=ProvenanceModel.of(provenance))
+            case Unknown(reason=reason):
+                return cls(value=None, unknown_reason=reason)
+
+
+class SourcedPoint(_Model):
+    """A position with its provenance, or null with the reason it is unknown."""
+
+    value: PointModel | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+    @classmethod
+    def of(cls, sourced: Sourced[GeoPoint]) -> Self:
+        """Render a sourced position."""
+        match sourced:
+            case Known(value=value, provenance=provenance):
+                return cls(value=PointModel.of(value), provenance=ProvenanceModel.of(provenance))
+            case Unknown(reason=reason):
+                return cls(value=None, unknown_reason=reason)
+
+
+class AttributionModel(_Model):
+    """Credit required by the licence of a source whose data the response contains."""
+
+    source: str
+    text: str
+    licence: str
+    licence_url: str | None
+
+    @classmethod
+    def of(cls, attribution: Attribution) -> Self:
+        """Render an attribution."""
+        return cls(
+            source=attribution.source,
+            text=attribution.text,
+            licence=attribution.licence,
+            licence_url=attribution.licence_url,
+        )
+
+
+class StationIdentifiersModel(_Model):
+    """External identifiers of a station."""
+
+    osm: SourcedText = Field(description="OpenStreetMap element (type/id).")
+    uic: SourcedText = Field(description="UIC station code.")
+    rinf: SourcedText = Field(description="EU Register of Infrastructure operational point.")
+
+
+class StationModel(_Model):
+    """A station of the catalogue."""
+
+    id: str
+    pilot: bool = Field(description="Whether the station is a pilot station of the roadmap.")
+    name: SourcedText
+    location: SourcedPoint = Field(description="Position of the station, not of any platform.")
+    identifiers: StationIdentifiersModel
+
+    @classmethod
+    def of(cls, station: Station) -> Self:
+        """Render a station."""
+        identifiers = station.identifiers
+        return cls(
+            id=station.id,
+            pilot=station.pilot,
+            name=SourcedText.of(station.name),
+            location=SourcedPoint.of(station.location),
+            identifiers=StationIdentifiersModel(
+                osm=SourcedText.of(identifiers.osm),
+                uic=SourcedText.of(identifiers.uic),
+                rinf=SourcedText.of(identifiers.rinf),
+            ),
+        )
+
+
+class StationMatchModel(_Model):
+    """A station found by a search."""
+
+    station: StationModel
+    distance_m: float | None = Field(
+        description="Great-circle distance from the searched position, in metres."
+    )
+
+
+class StationList(_Model):
+    """Result of a station search."""
+
+    results: list[StationMatchModel]
+    attributions: list[AttributionModel]
+
+    @classmethod
+    def of(cls, matches: list[StationMatch], attributions: list[Attribution]) -> Self:
+        """Render a search result."""
+        return cls(
+            results=[
+                StationMatchModel(
+                    station=StationModel.of(match.station), distance_m=match.distance_m
+                )
+                for match in matches
+            ],
+            attributions=[AttributionModel.of(attribution) for attribution in attributions],
+        )
+
+
+class StationDetail(_Model):
+    """One station."""
+
+    station: StationModel
+    attributions: list[AttributionModel]
+
+
+class CoverageEntryModel(_Model):
+    """Coverage of one dimension at one station."""
+
+    station: str
+    dimension: Dimension
+    status: CoverageStatus = Field(
+        description="none, candidate, authorized, integrated or validated."
+    )
+    sources: list[str]
+    note: str
+
+
+class CoverageModel(_Model):
+    """The coverage register: what RailSpot can and cannot tell, per station and dimension."""
+
+    as_of: date
+    entries: list[CoverageEntryModel]
+
+    @classmethod
+    def of(cls, register: CoverageRegister) -> Self:
+        """Render the register."""
+        return cls(
+            as_of=register.as_of,
+            entries=[
+                CoverageEntryModel(
+                    station=entry.station,
+                    dimension=entry.dimension,
+                    status=entry.status,
+                    sources=list(entry.sources),
+                    note=entry.note,
+                )
+                for entry in register.entries
+            ],
+        )
+
+
+class StopModel(_Model):
+    """A stop as published by the timetable."""
+
+    id: str
+    name: str
+    location: PointModel | None
+
+
+class CallModel(_Model):
+    """A train run at one stop."""
+
+    sequence: int
+    stop: StopModel
+    arrival: datetime | None = Field(description="Scheduled arrival (UTC); null at the origin.")
+    departure: datetime | None = Field(
+        description="Scheduled departure (UTC); null at the destination."
+    )
+    platform: SourcedText
+
+    @classmethod
+    def of(cls, call: Call) -> Self:
+        """Render a call."""
+        return cls(
+            sequence=call.sequence,
+            stop=StopModel(
+                id=call.stop_id,
+                name=call.stop_name,
+                location=None if call.location is None else PointModel.of(call.location),
+            ),
+            arrival=call.arrival,
+            departure=call.departure,
+            platform=SourcedText.of(call.platform),
+        )
+
+
+class TrainRunModel(_Model):
+    """A scheduled train run."""
+
+    operator: str
+    numbers: list[str] = Field(description="Public numbers; several when the train changes number.")
+    service_date: date
+    mode: Mode
+    route: str | None
+    headsign: str | None
+    calls: list[CallModel]
+    provenance: ProvenanceModel
+
+    @classmethod
+    def of(cls, run: TrainRun) -> Self:
+        """Render a run."""
+        return cls(
+            operator=run.operator,
+            numbers=list(run.numbers),
+            service_date=run.service_date,
+            mode=run.mode,
+            route=run.route,
+            headsign=run.headsign,
+            calls=[CallModel.of(call) for call in run.calls],
+            provenance=ProvenanceModel.of(run.provenance),
+        )
+
+
+class TimetableModel(_Model):
+    """An imported timetable and whether it covers the requested date."""
+
+    source: str
+    retrieved_at: datetime
+    first_service_date: date
+    last_service_date: date
+    covers_service_date: bool
+
+    @classmethod
+    def of(cls, timetable: Timetable, service_date: date) -> Self:
+        """Render a timetable for the requested date."""
+        return cls(
+            source=timetable.source,
+            retrieved_at=timetable.retrieved_at,
+            first_service_date=timetable.first_service_date,
+            last_service_date=timetable.last_service_date,
+            covers_service_date=timetable.covers(service_date),
+        )
+
+
+class TrainRunList(_Model):
+    """Runs of a public number on a service date.
+
+    An empty list with no timetable covering the date means the date is not covered, not that no
+    such train exists.
+    """
+
+    number: str = Field(description="The number searched, in canonical form.")
+    service_date: date
+    runs: list[TrainRunModel]
+    timetables: list[TimetableModel]
+    attributions: list[AttributionModel]
+
+    @classmethod
+    def of(cls, answer: TrainRunAnswer) -> Self:
+        """Render the answer."""
+        return cls(
+            number=answer.number,
+            service_date=answer.service_date,
+            runs=[TrainRunModel.of(run) for run in answer.runs],
+            timetables=[TimetableModel.of(t, answer.service_date) for t in answer.timetables],
+            attributions=[AttributionModel.of(a) for a in answer.attributions],
+        )
+
+
+class Problem(_Model):
+    """An error, as RFC 9457 problem details."""
+
+    type: str = "about:blank"
+    title: str
+    status: int
+    detail: str
