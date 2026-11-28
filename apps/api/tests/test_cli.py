@@ -1,6 +1,7 @@
 from pathlib import Path
+lazy from collections.abc import Callable
 
-lazy import pytest
+import pytest
 
 from railspot_api.cli import main
 
@@ -52,3 +53,61 @@ def test_an_unreachable_database_fails_cleanly(
 
     assert main(["import-reference", "--data-root", str(REPOSITORY_DATA)]) == 1
     assert "database error" in capsys.readouterr().err
+
+
+def test_import_a_timetable(
+    clean_database: str,
+    write_gtfs: Callable[[dict[str, str | None]], Path],
+    gtfs_base: dict[str, str | None],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("RAILSPOT_DATABASE_URL", clean_database)
+    feed = str(write_gtfs(gtfs_base))
+    timetable = ["import-gtfs", "--retrieved-at", "2026-11-28T21:54:00Z", feed]
+    assert main(["migrate"]) == 0
+    assert main(["import-reference", "--data-root", str(REPOSITORY_DATA)]) == 0
+    capsys.readouterr()
+
+    assert main([timetable[0], "--source", "trenord-gtfs", *timetable[1:]]) == 0
+    assert "imported 2 trips, 5 stop times" in (output := capsys.readouterr().out)
+    assert "for 2099-11-30 to 2099-12-12, skipped 1 trips without a public number" in output
+
+    assert main([timetable[0], "--source", "toscana-trenitalia-gtfs", *timetable[1:]]) == 1
+    assert "'toscana-trenitalia-gtfs' is not enabled" in capsys.readouterr().err
+
+
+def test_malformed_timetables_are_refused(
+    clean_database: str,
+    write_gtfs: Callable[[dict[str, str | None]], Path],
+    gtfs_base: dict[str, str | None],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("RAILSPOT_DATABASE_URL", clean_database)
+    feed = str(write_gtfs(gtfs_base | {"stops.txt": None}))
+
+    arguments = [
+        "import-gtfs",
+        "--source",
+        "trenord-gtfs",
+        "--retrieved-at",
+        "2026-11-28T21:54:00Z",
+    ]
+    assert main([*arguments, feed]) == 1
+    assert "stops.txt: missing from the archive" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "retrieved_at", ["2026-11-28T21:54:00", "yesterday", "2999-01-01T00:00:00Z"]
+)
+def test_the_download_time_must_be_a_past_utc_instant(
+    retrieved_at: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as raised:
+        main(
+            ["import-gtfs", "--source", "trenord-gtfs", "--retrieved-at", retrieved_at, "feed.zip"]
+        )
+
+    assert raised.value.code == 2
+    assert "--retrieved-at" in capsys.readouterr().err

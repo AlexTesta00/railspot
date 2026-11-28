@@ -507,6 +507,10 @@ Trenord's regional timetable on the Lombardy open-data portal.
 - **Evidence:** feed catalogues: Mobility Database `mdb-855` (<https://mobilitydatabase.org/>),
   Transitland Atlas `f-u0n-trenord` (<https://github.com/transitland/transitland-atlas>).
 - **Open questions (Trenord):** platform codes; when the next timetable file is published.
+- **Numbering** (observed in the file of 2026-11-21): `trip_short_name` holds
+  `<line> - <train number>` for trains (`RE_80 - 25510`, `R23 - 1012A`) and a bare code for
+  replacement buses (`1001A`). The same number can belong to trips of two lines on one date
+  (2153 on 2026-12-01, lines RE11 and R17), so a lookup by number can return several runs.
 - **RailSpot status:** enabled on 2026-11-29 for the regional timetable importer (Sprint 2): a
   person downloads the file from the portal and imports it; API responses carry the attribution
   recorded in the registry.
@@ -551,6 +555,9 @@ Trenitalia's regional timetable for Tuscany on the Tuscany open-data portal.
 - **Reliability:** official; scheduled data only; the current file expires on 2026-12-12.
 - **Alternatives:** [nap-regional-netex](#nap-regional-netex).
 - **RailSpot needs:** timetable, station identity.
+- **Numbering** (observed in the file of 2026-01-15): numbers are zero-padded (`04042`), and the
+  64 trains that change number on the way are published as two numbers joined by `*`
+  (`18389*18390`).
 - **Evidence:** feed catalogues: Mobility Database `mdb-1319`, Transitland Atlas
   `f-sp-trenitaliaspa`.
 - **Open questions (Regione Toscana):** licence version; publication of the next timetable.

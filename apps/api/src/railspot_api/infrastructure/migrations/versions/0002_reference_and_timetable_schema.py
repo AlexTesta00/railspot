@@ -145,7 +145,6 @@ def upgrade() -> None:
             trip_id text NOT NULL,
             route_id text NOT NULL,
             service_id text NOT NULL,
-            number text NOT NULL,
             published_number text NOT NULL,
             headsign text,
             PRIMARY KEY (feed_id, trip_id),
@@ -153,7 +152,20 @@ def upgrade() -> None:
                 REFERENCES timetable_routes (feed_id, route_id) ON DELETE CASCADE
         )
     """)
-    op.execute("CREATE INDEX timetable_trips_number_idx ON timetable_trips (number, feed_id)")
+    # A train that changes number on the way has several public numbers.
+    op.execute("""
+        CREATE TABLE timetable_trip_numbers (
+            feed_id bigint NOT NULL,
+            trip_id text NOT NULL,
+            number text NOT NULL CHECK (number ~ '^[0-9A-Z]{1,10}$'),
+            PRIMARY KEY (feed_id, trip_id, number),
+            FOREIGN KEY (feed_id, trip_id)
+                REFERENCES timetable_trips (feed_id, trip_id) ON DELETE CASCADE
+        )
+    """)
+    op.execute(
+        "CREATE INDEX timetable_trip_numbers_number_idx ON timetable_trip_numbers (number, feed_id)"
+    )
     op.execute("""
         CREATE TABLE timetable_service_dates (
             feed_id bigint NOT NULL REFERENCES timetable_feeds (id) ON DELETE CASCADE,
@@ -187,6 +199,7 @@ def downgrade() -> None:
     for table in (
         "timetable_stop_times",
         "timetable_service_dates",
+        "timetable_trip_numbers",
         "timetable_trips",
         "timetable_routes",
         "timetable_stops",

@@ -97,7 +97,8 @@ def _enum[E: (Access, Authorization, CommercialReuse, Need, Dimension, CoverageS
         raise JsonShapeError(location=location, problem=f"unknown value {value!r}") from error
 
 
-def _source(value: object, location: str) -> DataSource:
+def source_from_json(value: object, location: str) -> DataSource:
+    """Parse one registry entry (also used for the entries stored in the database)."""
     document = require_object(value, location)
     licence = require_object(document.get("licence"), f"{location}/licence")
     return DataSource(
@@ -234,7 +235,7 @@ def read_reference_data(data_root: Path) -> ReferenceData:
     Raises:
         ReferenceDataError: if a file is missing or malformed, or the files disagree.
     """
-    sources_document, sources = _items(data_root, SOURCES_FILE, "sources", _source)
+    sources_document, sources = _items(data_root, SOURCES_FILE, "sources", source_from_json)
     _, stations = _items(data_root, STATIONS_FILE, "stations", _station)
     coverage_document, entries = _items(data_root, COVERAGE_FILE, "entries", _coverage_entry)
     try:

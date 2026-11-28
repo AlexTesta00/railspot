@@ -3,7 +3,9 @@
 import asyncio
 import logging
 import os
-lazy from collections.abc import AsyncIterator, Iterator
+import zipfile
+lazy from collections.abc import AsyncIterator, Callable, Iterator
+lazy from pathlib import Path
 
 import hypothesis
 import pytest
@@ -121,3 +123,70 @@ async def database_engine(clean_database: str) -> AsyncIterator[AsyncEngine]:
     engine = create_async_engine(clean_database)
     yield engine
     await engine.dispose()
+
+
+GTFS_BASE: dict[str, str] = {
+    "agency.txt": (
+        "agency_id,agency_name,agency_url,agency_timezone\n"
+        "1,Synthetic Rail,https://example.org,Europe/Rome\n"
+    ),
+    "stops.txt": (
+        "stop_id,stop_name,stop_lat,stop_lon\n"
+        "S1,Alpha,45.4858786,9.2042617\n"
+        "S2,Beta,45.5,9.3\n"
+        "S3,Gamma,,\n"
+    ),
+    "routes.txt": (
+        "route_id,agency_id,route_short_name,route_long_name,route_type\n"
+        "R1,1,R1,Alpha - Gamma,2\n"
+        "B1,1,B1,Replacement bus,3\n"
+    ),
+    "trips.txt": (
+        "route_id,service_id,trip_id,trip_headsign,trip_short_name\n"
+        "R1,WEEKDAYS,T1,Gamma,02612\n"
+        "R1,WEEKDAYS,T2,Alpha,\n"
+        "B1,EXTRA,T3,Gamma,1001A\n"
+    ),
+    "stop_times.txt": (
+        "trip_id,arrival_time,departure_time,stop_id,stop_sequence\n"
+        "T1,,23:50:00,S1,1\n"
+        "T1,24:10:00,24:12:00,S2,2\n"
+        "T1,24:40:00,,S3,3\n"
+        "T2,,08:00:00,S3,1\n"
+        "T2,08:30:00,,S1,2\n"
+        "T3,,09:00:00,S1,1\n"
+        "T3,09:45:00,,S3,2\n"
+    ),
+    "calendar.txt": (
+        "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n"
+        "WEEKDAYS,1,1,1,1,1,0,0,20991130,20991213\n"
+    ),
+    "calendar_dates.txt": (
+        "service_id,date,exception_type\n"
+        "WEEKDAYS,20991208,2\n"
+        "WEEKDAYS,20991212,1\n"
+        "EXTRA,20991201,1\n"
+    ),
+}
+"""A small synthetic GTFS feed in 2099, so that it never expires while the tests are in use."""
+
+
+@pytest.fixture
+def gtfs_base() -> dict[str, str]:
+    """The files of the synthetic feed, to be changed by a test."""
+    return dict(GTFS_BASE)
+
+
+@pytest.fixture
+def write_gtfs(tmp_path: Path) -> Callable[[dict[str, str | None]], Path]:
+    """Write a synthetic GTFS archive; ``None`` leaves a file out."""
+
+    def write(files: dict[str, str | None]) -> Path:
+        path = tmp_path / "feed.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            for name, content in files.items():
+                if content is not None:
+                    archive.writestr(name, content)
+        return path
+
+    return write

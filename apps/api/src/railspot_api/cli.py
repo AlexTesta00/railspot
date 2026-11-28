@@ -8,17 +8,25 @@ error.
 import argparse
 import asyncio
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 lazy from collections.abc import Sequence
 
 from alembic import command
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
+from railspot_api.application.timetable_import import (
+    TimetableImportRefusedError,
+    require_importable,
+)
 from railspot_api.infrastructure.database import Database
+from railspot_api.infrastructure.gtfs import GtfsError, read_gtfs
 from railspot_api.infrastructure.migrations import alembic_config
 from railspot_api.infrastructure.reference_files import ReferenceDataError, read_reference_data
 from railspot_api.infrastructure.reference_store import ReferenceStore, ReferenceStoreError
+from railspot_api.infrastructure.timetable_store import SourceReader, TimetableStore
 from railspot_api.settings import Settings
 
 # Imports are long bulk operations; API queries keep the short timeout of the settings.
@@ -38,7 +46,33 @@ def _parser() -> argparse.ArgumentParser:
     reference.add_argument(
         "--data-root", type=Path, default=Path("data"), help="data directory (default: data)"
     )
+    gtfs = commands.add_parser(
+        "import-gtfs", help="replace the timetable of an enabled source with a GTFS file"
+    )
+    gtfs.add_argument("--source", required=True, help="registry id of the source")
+    gtfs.add_argument(
+        "--retrieved-at",
+        required=True,
+        type=_utc_instant,
+        help="when the file was downloaded, as a UTC timestamp (2026-11-28T22:54:00Z)",
+    )
+    gtfs.add_argument("file", type=Path, help="GTFS ZIP file")
     return parser
+
+
+def _utc_instant(text: str) -> datetime:
+    """Parse a past UTC timestamp with a Z suffix."""
+    if not text.endswith("Z"):
+        message = "expected a UTC timestamp with a Z suffix"
+        raise argparse.ArgumentTypeError(message)
+    try:
+        instant = datetime.fromisoformat(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+    if instant > datetime.now(UTC):
+        message = "the download time cannot be in the future"
+        raise argparse.ArgumentTypeError(message)
+    return instant
 
 
 async def _import_reference(url: str, data_root: Path) -> str:
@@ -51,6 +85,28 @@ async def _import_reference(url: str, data_root: Path) -> str:
     return (
         f"imported {summary.sources} sources, {summary.stations} stations and "
         f"{summary.coverage_entries} coverage entries\n"
+    )
+
+
+async def _import_gtfs(url: str, source_id: str, retrieved_at: datetime, path: Path) -> str:
+    feed = read_gtfs(path, source_id)
+    timezone = ZoneInfo(feed.agencies[0].timezone)
+    database = Database.connect(url, statement_timeout_ms=IMPORT_STATEMENT_TIMEOUT_MS)
+    try:
+        source = await SourceReader(database.engine).get(source_id)
+        require_importable(source_id, source, feed.last_service_date, datetime.now(timezone).date())
+        summary = await TimetableStore(database.engine).replace(source_id, feed, retrieved_at)
+    finally:
+        await database.dispose()
+    skipped = (
+        f", skipped {feed.skipped_trips} trips without a public number"
+        if feed.skipped_trips
+        else ""
+    )
+    return (
+        f"imported {summary.trips} trips, {summary.stop_times} stop times and "
+        f"{summary.service_dates} service dates for {feed.first_service_date} to "
+        f"{feed.last_service_date}{skipped}\n"
     )
 
 
@@ -71,12 +127,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_USAGE
     url = settings.database_url.get_secret_value()
     try:
-        if arguments.command == "migrate":
-            command.upgrade(alembic_config(url), "head")
-            report = "database migrated to the latest revision\n"
-        else:
-            report = asyncio.run(_import_reference(url, arguments.data_root))
-    except (ReferenceDataError, ReferenceStoreError) as error:
+        match arguments.command:
+            case "migrate":
+                command.upgrade(alembic_config(url), "head")
+                report = "database migrated to the latest revision\n"
+            case "import-reference":
+                report = asyncio.run(_import_reference(url, arguments.data_root))
+            case _:
+                report = asyncio.run(
+                    _import_gtfs(url, arguments.source, arguments.retrieved_at, arguments.file)
+                )
+    except (
+        ReferenceDataError,
+        ReferenceStoreError,
+        GtfsError,
+        TimetableImportRefusedError,
+    ) as error:
         sys.stderr.write(f"{error}\n")
         return EXIT_FAILURE
     except (SQLAlchemyError, OSError) as error:
