@@ -15,6 +15,8 @@ WORKDIR /src
 # Dependencies first: source changes do not invalidate this layer.
 COPY pyproject.toml uv.lock .python-version ./
 COPY apps/api/pyproject.toml apps/api/pyproject.toml
+# Every workspace member manifest is needed to resolve the workspace; only the API is installed.
+COPY tools/pyproject.toml tools/pyproject.toml
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-workspace --package railspot-api
 COPY apps/api apps/api

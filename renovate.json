@@ -118,7 +118,16 @@
     {
       "groupName": "Python tooling",
       "matchDatasources": ["pypi"],
-      "matchPackageNames": ["ruff", "mypy", "pytest", "pytest-cov", "coverage", "httpx2"]
+      "matchPackageNames": [
+        "ruff",
+        "mypy",
+        "pytest",
+        "pytest-cov",
+        "coverage",
+        "httpx2",
+        "jsonschema",
+        "types-jsonschema"
+      ]
     },
     {
       "groupName": "GitHub Actions",

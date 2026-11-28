@@ -1,0 +1,15 @@
+[project]
+name = "railspot-tools"
+# Not authoritative: released versions come from Git tags (ADR-0005).
+version = "0.0.0"
+description = "Repository tooling for RailSpot (data validation, licence policy). Never deployed."
+readme = "README.md"
+requires-python = "==3.15.*"
+license = "LicenseRef-Proprietary"
+# Prevents any accidental upload: package indexes reject the "Private" classifier.
+classifiers = ["Private :: Do Not Upload"]
+dependencies = ["jsonschema==4.26.0"]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"
