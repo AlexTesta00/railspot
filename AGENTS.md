@@ -11,26 +11,32 @@ RailSpot is a commercial platform for predictive railway navigation: where a tra
 coach will be on the platform, which door to use and how to reach a connecting train. The vision,
 scope and roadmap live in [`docs/product/`](docs/product/).
 
-Current state (Sprint 0 — engineering foundation): a FastAPI service with a liveness probe, a
+Current state (Sprint 1 — data feasibility): a FastAPI service with a liveness probe, a
 versioned OpenAPI contract, a generated TypeScript client, a neutral Vue web application, tests at
-every level, containers, CI/CD, Renovate and semantic-release. **No railway feature exists yet**,
-and no railway data source is integrated.
+every level, containers, CI/CD, Renovate and semantic-release; plus data contracts (JSON Schemas),
+a source registry, the pilot station catalogue, a coverage register and a simulated fixture, all
+validated in CI, and the data-source and licence studies. **No railway feature exists yet**, and
+no railway data source is integrated or enabled.
 
 ## 2. Repository map
 
-| Path                   | Content                                                              |
-| ---------------------- | -------------------------------------------------------------------- |
-| `apps/api/`            | FastAPI application (`railspot_api`), its tests and `openapi.json`   |
-| `apps/web/`            | Vue 3 + TypeScript web application                                   |
-| `packages/api-client/` | TypeScript client generated from `apps/api/openapi.json`             |
-| `tests/e2e/`           | Playwright end-to-end tests against the real API                     |
-| `infra/docker/`        | Container images and the NGINX configuration                         |
-| `.github/workflows/`   | CI (`ci.yml`), security (`security.yml`), release (`release.yml`)    |
-| `docs/architecture/`   | Overview, compatibility matrix, ADRs (`adr/`)                        |
-| `docs/product/`        | Vision, roadmap, acceptance scenarios, sprint plans and reports      |
-| `docs/ai/`             | Handoff, decision log, review protocol for multi-agent collaboration |
-| `docs/design/`         | Brief and handoff for Claude Design                                  |
-| `docs/security/`       | Threat model                                                         |
+| Path                   | Content                                                               |
+| ---------------------- | --------------------------------------------------------------------- |
+| `apps/api/`            | FastAPI application (`railspot_api`), its tests and `openapi.json`    |
+| `apps/web/`            | Vue 3 + TypeScript web application                                    |
+| `packages/api-client/` | TypeScript client generated from `apps/api/openapi.json`              |
+| `tests/e2e/`           | Playwright end-to-end tests against the real API                      |
+| `tools/`               | Repository tooling (`railspot_tools`): data validation, licence check |
+| `data/`                | JSON Schemas, reference data with provenance, simulated fixtures      |
+| `infra/docker/`        | Container images and the NGINX configuration                          |
+| `.github/workflows/`   | CI (`ci.yml`), security (`security.yml`), release (`release.yml`)     |
+| `docs/architecture/`   | Overview, compatibility matrix, ADRs (`adr/`)                         |
+| `docs/product/`        | Vision, roadmap, acceptance scenarios, sprint plans and reports       |
+| `docs/research/`       | Data-source feasibility study and licence register                    |
+| `docs/business/`       | Customer-discovery plan and risk register                             |
+| `docs/ai/`             | Handoff, decision log, review protocol for multi-agent collaboration  |
+| `docs/design/`         | Brief and handoff for Claude Design                                   |
+| `docs/security/`       | Threat model                                                          |
 
 Directories are created only when they hold real content; do not add empty placeholders.
 
@@ -45,6 +51,8 @@ Directories are created only when they hold real content; do not add empty place
 | `pnpm lint:fix`                    | Apply safe lint fixes (ESLint, Ruff)                              |
 | `pnpm test:e2e`                    | Build the web app and run Playwright against the real API         |
 | `pnpm api:generate`                | Regenerate `apps/api/openapi.json` and the TypeScript client      |
+| `pnpm data:validate`               | Validate `data/` against its schemas and cross-file references    |
+| `pnpm licenses:check`              | Check dependency licences against `tools/license-policy.json`     |
 | `pnpm dev:api`                     | API with auto-reload on <http://127.0.0.1:8000>                   |
 | `pnpm dev:web`                     | Web app on <http://127.0.0.1:5173> (proxies `/api` and `/health`) |
 | `docker compose up --build --wait` | Production images on <http://127.0.0.1:8080>                      |

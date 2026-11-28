@@ -4,9 +4,10 @@ Predictive railway navigation for passengers: where your coach will stop, where 
 platform, which door to use and how to reach your connection in time — with honest uncertainty and
 visible data provenance.
 
-> **Status — Sprint 0, engineering foundation.** The repository contains the technical foundation
-> only. No railway feature, data source or prediction is available yet; the web application shows a
-> neutral page and the live status of the API.
+> **Status — Sprint 1, data feasibility.** The repository contains the technical foundation, the
+> data contracts and a study of the railway data sources. No railway feature, live data source or
+> prediction is available yet; the web application shows a neutral page and the live status of the
+> API.
 
 ## What is here
 
@@ -16,8 +17,10 @@ visible data provenance.
 | `apps/web/`            | Vue 3 + TypeScript web application (Italian, accessible, provisional styles) |
 | `packages/api-client/` | TypeScript client generated from the OpenAPI contract                        |
 | `tests/e2e/`           | Playwright end-to-end and accessibility tests                                |
+| `data/`                | Data contracts (JSON Schemas), reference data with provenance, fixtures      |
+| `tools/`               | Repository tooling: data validation, dependency licence check                |
 | `infra/docker/`        | Production container images and NGINX configuration                          |
-| `docs/`                | Product, architecture (ADRs), AI collaboration, design and security docs     |
+| `docs/`                | Product, architecture (ADRs), research, business, AI, design and security    |
 
 ## Quick start
 
