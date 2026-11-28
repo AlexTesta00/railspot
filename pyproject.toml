@@ -6,7 +6,7 @@ name = "railspot-workspace"
 version = "0.0.0"
 description = "RailSpot Python workspace root (not distributed)."
 requires-python = "==3.15.*"
-dependencies = ["railspot-api"]
+dependencies = ["railspot-api", "railspot-tools"]
 
 [dependency-groups]
 dev = [
@@ -16,6 +16,7 @@ dev = [
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "ruff==0.17.6",
+  "types-jsonschema==4.26.0.20261006",
 ]
 
 [tool.uv]
@@ -25,16 +26,17 @@ required-version = ">=0.13.10"
 exclude-newer = "3 days"
 
 [tool.uv.workspace]
-members = ["apps/api"]
+members = ["apps/api", "tools"]
 
 [tool.uv.sources]
 railspot-api = { workspace = true }
+railspot-tools = { workspace = true }
 
 # --- Ruff: linter and formatter --------------------------------------------------------------
 [tool.ruff]
 target-version = "py315"
 line-length = 100
-src = ["apps/api/src", "apps/api/tests"]
+src = ["apps/api/src", "apps/api/tests", "tools/src", "tools/tests"]
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -50,7 +52,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"apps/api/tests/**" = [
+"**/tests/**" = [
   "D100",    # Test modules are described by their file name.
   "D103",    # Test names state the expected behaviour.
   "INP001",  # Tests are collected in importlib mode and are not a package.
@@ -80,8 +82,7 @@ enable_error_code = [
   "redundant-expr",
   "truthy-bool",
 ]
-files = ["apps/api/src", "apps/api/tests"]
-mypy_path = "apps/api/src"
+files = ["apps/api/src", "apps/api/tests", "tools/src", "tools/tests"]
 plugins = ["pydantic.mypy"]
 
 [tool.pydantic-mypy]
@@ -92,7 +93,7 @@ warn_required_dynamic_aliases = true
 # --- pytest and Coverage.py -------------------------------------------------------------------
 [tool.pytest]
 minversion = "9.2"
-testpaths = ["apps/api/tests"]
+testpaths = ["apps/api/tests", "tools/tests"]
 addopts = ["-ra", "--import-mode=importlib"]
 strict = true
 # Warnings are errors: deprecations surface in the pull request that introduces them.
@@ -100,7 +101,7 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-source = ["railspot_api"]
+source = ["railspot_api", "railspot_tools"]
 
 [tool.coverage.report]
 # Initial quality gate for the backend (see docs/architecture/adr/0006-ci-and-quality-gates.md).

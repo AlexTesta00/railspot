@@ -27,6 +27,7 @@ export default {
         "web",
         "api-client",
         "e2e",
+        "tools",
         // Product domains (introduced progressively, see docs/product/ROADMAP.md)
         "domain",
         "prediction",
