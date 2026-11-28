@@ -39,11 +39,13 @@ handoffs remain available in the Git history of this file.
 
 1. **Renovate is not active yet**: the Project Owner must install the Renovate GitHub App on the
    repository (<https://github.com/apps/renovate>); the configuration alone does nothing.
-2. **Branch and tag rulesets** (main: no deletion or force push, linear history, pull requests with
-   rebase merge, resolved conversations, required checks; tags: no deletion or update) are applied
-   right after tagging `0.0.1`, because the bootstrap needs direct pushes until then.
-3. **Release pipeline**: one manual run of `release.yml` after tagging verifies that semantic-release
-   recognises `0.0.1` and publishes nothing.
+2. ~~Branch and tag rulesets~~ — **done after tagging**: ruleset `main` (no deletion or force push,
+   linear history, pull requests with rebase merge only, resolved conversations, seven required
+   checks) and ruleset `release tags` (no deletion or update) are active.
+3. ~~Release pipeline~~ — **verified after tagging**: the manual
+   [Release run](https://github.com/AlexTesta00/railspot/actions/runs/46191519627) passed every
+   quality gate on Linux, macOS and Windows; semantic-release found tag `0.0.1`, zero commits since
+   it, and published nothing.
 4. Human review is not enforced by rules (required approvals: 0) while the Project Owner is the
    only maintainer; reviews follow [`REVIEW_PROTOCOL.md`](REVIEW_PROTOCOL.md).
 5. Decisions awaiting the Project Owner: D-0003 (documentation language), D-0010 (vulnerability
