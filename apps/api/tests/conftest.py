@@ -6,10 +6,16 @@ lazy from collections.abc import Iterator
 
 import hypothesis
 import pytest
+from alembic import command
 from fastapi.testclient import TestClient
 
+from railspot_api.infrastructure.migrations import alembic_config
 from railspot_api.main import create_app
 from railspot_api.settings import Settings
+
+# Read before the autouse fixture below hides every RAILSPOT_* variable from the tests.
+TEST_DATABASE_URL = os.environ.get("RAILSPOT_TEST_DATABASE_URL")
+TEST_DATABASE_REQUIRED = os.environ.get("RAILSPOT_TEST_DATABASE_REQUIRED") == "true"
 
 
 @pytest.fixture(autouse=True)
@@ -53,3 +59,35 @@ def client(settings: Settings) -> Iterator[TestClient]:
 # reproduction blob printed on failure.
 hypothesis.settings.register_profile("railspot", deadline=None, print_blob=True)
 hypothesis.settings.load_profile("railspot")
+
+
+@pytest.fixture(scope="session")
+def anyio_backend() -> str:
+    """Run asynchronous tests on asyncio, the event loop of the production server."""
+    return "asyncio"
+
+
+@pytest.fixture(scope="session")
+def database_url() -> str:
+    """URL of the disposable test database; database tests are skipped without it.
+
+    CI sets ``RAILSPOT_TEST_DATABASE_REQUIRED=true``, which turns the skip into a failure.
+    """
+    if TEST_DATABASE_URL is None:
+        reason = (
+            "database tests need RAILSPOT_TEST_DATABASE_URL "
+            "(start one with: docker compose up --detach --wait db)"
+        )
+        if TEST_DATABASE_REQUIRED:
+            pytest.fail(reason)
+        pytest.skip(reason)
+    return TEST_DATABASE_URL
+
+
+@pytest.fixture(scope="session")
+def migrated_database(database_url: str) -> str:
+    """The test database, emptied and migrated to the head revision once per session."""
+    config = alembic_config(database_url)
+    command.downgrade(config, "base")
+    command.upgrade(config, "head")
+    return database_url

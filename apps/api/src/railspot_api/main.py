@@ -5,11 +5,16 @@ side effects, and tests build isolated applications through :func:`create_app`.
 """
 
 import logging
+from contextlib import asynccontextmanager
+from functools import partial
+lazy from collections.abc import AsyncIterator
 
 from fastapi import FastAPI
 lazy from fastapi.routing import APIRoute
 
 from railspot_api.http.health import build_health_router
+from railspot_api.http.readiness import build_readiness_router
+from railspot_api.infrastructure.database import Database, expected_revision
 from railspot_api.logging_setup import configure_logging
 from railspot_api.settings import Settings
 
@@ -35,6 +40,17 @@ def create_app(settings: Settings) -> FastAPI:
     Returns:
         The configured FastAPI application.
     """
+    database = _database(settings)
+    revision = expected_revision()
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            if database is not None:
+                await database.dispose()
+
     docs_enabled = settings.api_docs_enabled
     app = FastAPI(
         title=API_TITLE,
@@ -44,9 +60,25 @@ def create_app(settings: Settings) -> FastAPI:
         redoc_url=None,
         openapi_url="/openapi.json" if docs_enabled else None,
         generate_unique_id_function=_operation_id,
+        lifespan=lifespan,
     )
     app.include_router(build_health_router(release_version=settings.release_version))
+    app.include_router(
+        build_readiness_router(
+            check=None if database is None else partial(database.state, revision)
+        )
+    )
     return app
+
+
+def _database(settings: Settings) -> Database | None:
+    """The database named by the settings; building it opens no connection."""
+    if settings.database_url is None:
+        return None
+    return Database.connect(
+        settings.database_url.get_secret_value(),
+        statement_timeout_ms=settings.database_statement_timeout_ms,
+    )
 
 
 def app_factory() -> FastAPI:

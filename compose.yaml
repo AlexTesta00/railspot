@@ -1,10 +1,45 @@
 # Local full-stack run of the production images, also used as a smoke test by CI:
 #   docker compose up --build --wait   then open http://127.0.0.1:8080
-# Host ports can be changed with RAILSPOT_WEB_PORT and RAILSPOT_API_PORT.
+# The database alone, for development and the database tests (ADR-0011):
+#   docker compose up --detach --wait db
+# RAILSPOT_DB_PASSWORD must be set (in .env, see .env.example). Host ports can be changed with
+# RAILSPOT_WEB_PORT, RAILSPOT_API_PORT and RAILSPOT_DB_PORT.
 # This is not a deployment definition: the hosting target is still to be decided (ADR pending).
 name: railspot
 
 services:
+  db:
+    image: postgis/postgis:18-3.7@sha256:57e61cca60b05756e56da5979c23f8360c13d3eb18d1cfbd9e44c467c5926c87
+    # Published for amd64 only: Docker Desktop on Apple Silicon runs it under emulation.
+    platform: linux/amd64
+    # The image's own user, so no capability is needed to change file ownership at start-up.
+    user: postgres
+    environment:
+      POSTGRES_DB: railspot
+      POSTGRES_USER: railspot
+      POSTGRES_PASSWORD: ${RAILSPOT_DB_PASSWORD:?set RAILSPOT_DB_PASSWORD, see .env.example}
+    ports:
+      - "127.0.0.1:${RAILSPOT_DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./infra/docker/db/initdb/20-test-database.sql:/docker-entrypoint-initdb.d/20-test-database.sql:ro
+    healthcheck:
+      # Over TCP: during initialisation the entrypoint's temporary server listens on the Unix
+      # socket only, so the database is reported healthy only once initialisation has finished.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=railspot", "--dbname=railspot"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
   api:
     image: railspot-api:${RAILSPOT_IMAGE_TAG:-local}
     build:
@@ -42,3 +77,6 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  db-data:
