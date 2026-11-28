@@ -33,3 +33,39 @@ Values copied from third-party sources keep the licence of their source. Files t
 values list the required attribution in their `attribution` member, and
 [`docs/research/LICENSING.md`](../docs/research/LICENSING.md) records each source's obligations.
 The proprietary licence of the repository does not apply to third-party data.
+
+## How the station catalogue was built
+
+[`reference/stations.json`](reference/stations.json) holds the seven pilot stations, built once on
+2026-11-28 from two queries:
+
+1. OpenStreetMap, public Overpass API, database state of 2026-11-28T22:05:28Z, retrieved at
+   2026-11-28T22:06:26Z. The node ids are the `railway=station` nodes named after each pilot
+   station:
+
+   ```text
+   [out:json][timeout:25];
+   node(id:283986433,12294127310,6067258870,12294207488,251904108,1835203780,9126486961);
+   out meta;
+   ```
+
+2. ERA RINF, public SPARQL endpoint (<https://rinf.data.era.europa.eu/endpoint>), retrieved at
+   2026-11-28T22:07:10Z. `IT13516` was added to test the Rimini `uic_ref` and does not exist:
+
+   ```sparql
+   PREFIX era: <http://data.europa.eu/949/>
+   SELECT ?op ?uopid ?name WHERE {
+     VALUES ?uopid { "IT07101" "IT05071" "IT01700" "IT05043" "IT06421" "IT08409" "IT09218" "IT13516" }
+     ?op a era:OperationalPoint ;
+         era:uopid ?uopid ;
+         era:opName ?name .
+   }
+   ORDER BY ?uopid
+   ```
+
+Field rules: the name is the OpenStreetMap `name`, `corroborated` when it equals the RINF
+operational-point name ignoring case; the location is the position of the station node,
+`unverified` and not the position of any platform; the OpenStreetMap and RINF ids are `verified`
+(each register is authoritative for its own ids); the UIC code is the community-mapped `uic_ref`,
+`unverified` when its last five digits equal those of the RINF id and `conflicting` otherwise
+(Rimini). `observed_at` is the last edit of the OpenStreetMap node.
