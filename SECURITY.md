@@ -7,7 +7,8 @@ security fixes.
 
 ## Reporting a vulnerability
 
-Report suspected vulnerabilities **privately** to the Project Owner, the owner of this repository.
+Report suspected vulnerabilities **privately** through GitHub's private vulnerability reporting:
+[Security → Report a vulnerability](https://github.com/AlexTesta00/railspot/security/advisories/new).
 Never disclose them in a public issue, pull request, discussion or commit message.
 
 Please include the affected component and version (tag or commit SHA), the steps to reproduce, the
@@ -20,9 +21,9 @@ be published before the commercial beta.
 
 ## How the repository protects itself
 
-- Secret scanning of the whole Git history (gitleaks) and vulnerability scanning of both lockfiles
-  (OSV-Scanner) on every pull request, on `main` and weekly — see
-  [`.github/workflows/security.yml`](.github/workflows/security.yml).
+- GitHub secret scanning with push protection, plus secret scanning of the whole Git history
+  (gitleaks) and vulnerability scanning of both lockfiles (OSV-Scanner) on every pull request, on
+  `main` and weekly — see [`.github/workflows/security.yml`](.github/workflows/security.yml).
 - Exact dependency versions, a 3-day minimum release age, a no-downgrade trust policy, denied
   install scripts, actions pinned to commit SHAs and images pinned to digests
   ([ADR-0007](docs/architecture/adr/0007-dependency-and-supply-chain-policy.md)).

@@ -1,7 +1,8 @@
 # ADR-0006: Continuous integration and quality gates
 
-- Status: Accepted, except the cross-platform cadence, which is Proposed pending Project Owner
-  approval
+- Status: Accepted. The cross-platform cadence below (run before releases and on demand) is
+  superseded by [ADR-0008](0008-public-repository-visibility.md): portability checks now run on
+  every pull request and push
 - Date: 2026-11-28
 
 ## Context

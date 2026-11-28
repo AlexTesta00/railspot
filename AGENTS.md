@@ -169,7 +169,7 @@ and summarized in the decision log.
 ## 12. Decisions that need PO approval
 
 Ask before acting on anything that involves: costs or paid services, commercial terms or pricing,
-data licensing, publication of the repository, destructive database migrations, changes to
+data licensing, changes to repository visibility, destructive database migrations, changes to
 released tags, major architectural changes (for example microservices), the visual identity, or
 lowering any quality threshold. Reversible, low-risk technical choices can proceed when documented.
 

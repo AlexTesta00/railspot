@@ -1,6 +1,6 @@
 # Security scanning for pull requests, main and a weekly schedule (docs/security/THREAT_MODEL.md).
-# GitHub-native secret scanning, dependency review and code scanning are not available for
-# user-owned private repositories on the current plan, so open-source scanners run instead (ADR-0007).
+# GitHub's own secret scanning and push protection are enabled on the repository as well (ADR-0008);
+# these portable scanners gate every pull request and keep history scans reproducible (ADR-0007).
 name: Security
 
 on:

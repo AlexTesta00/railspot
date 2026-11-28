@@ -1,7 +1,9 @@
 # ADR-0007: Dependency and supply-chain policy
 
 - Status: Accepted (reversible; adopted by the coding agent and documented). The vulnerability
-  exceptions listed below are Proposed until the Project Owner acknowledges them.
+  exceptions listed below are Proposed until the Project Owner acknowledges them. The statements
+  about unavailable GitHub-native security features are superseded by
+  [ADR-0008](0008-public-repository-visibility.md).
 - Date: 2026-11-28
 
 ## Context

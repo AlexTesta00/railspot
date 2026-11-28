@@ -80,5 +80,6 @@ is something to release, after all quality gates pass
 
 ## Licence
 
-Proprietary — all rights reserved. Not licensed for use, copying or distribution. The legal owner
-and licensing terms are to be defined by the Project Owner.
+Proprietary — all rights reserved. The source code is publicly visible but **not open source**: no
+licence is granted for use, copying, modification or distribution. The legal owner and licensing
+terms are to be defined by the Project Owner.
