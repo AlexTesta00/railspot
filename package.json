@@ -13,6 +13,7 @@
   "scripts": {
     "prepare": "lefthook install",
     "dev:api": "uv run uvicorn railspot_api.main:app_factory --factory --reload --host 127.0.0.1 --port 8000",
+    "api:generate": "uv run python -m railspot_api.openapi apps/api/openapi.json",
     "format": "prettier --write . && uv run ruff format",
     "format:check": "prettier --check . && uv run ruff format --check",
     "lint": "pnpm run lint:py",

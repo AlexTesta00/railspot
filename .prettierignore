@@ -2,3 +2,5 @@
 # generators and verified by dedicated drift checks, so they are never reformatted.
 pnpm-lock.yaml
 uv.lock
+# The OpenAPI contract is rendered by the API itself and checked by its contract test.
+apps/api/openapi.json
