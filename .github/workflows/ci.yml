@@ -69,6 +69,8 @@ jobs:
         run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict
       - name: Validate the Docker Compose file
         run: docker compose config --quiet
+      - name: Check dependency licences
+        run: pnpm licenses:check
 
       - name: Check formatting
         run: pnpm format:check
