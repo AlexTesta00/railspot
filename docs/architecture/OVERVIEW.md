@@ -1,0 +1,93 @@
+# Architecture overview
+
+RailSpot starts as an **API-first modular monolith** in a monorepo
+([ADR-0002](adr/0002-modular-monolith-in-a-monorepo.md)). Every component can later be extracted
+into its own service, but no distributed-system complexity is paid for until a measured need
+exists.
+
+## Components today (Sprint 0)
+
+```text
+                       ┌──────────────────────────────────────────────┐
+  Browser ──HTTPS──►   │ web container: NGINX (unprivileged)          │
+  (Vue SPA)            │  • static Vue build, strict CSP              │
+                       │  • /health, /api/* ──► api:8000 (same origin)│
+                       └───────────────┬──────────────────────────────┘
+                                       │
+                       ┌───────────────▼──────────────────────────────┐
+                       │ api container: uvicorn + FastAPI             │
+                       │  railspot_api (settings, JSON logs, /health) │
+                       └──────────────────────────────────────────────┘
+
+  apps/api ──renders──► apps/api/openapi.json ──generates──► packages/api-client ──► apps/web
+```
+
+| Component               | Technology                                       | Notes                                                                                     |
+| ----------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `apps/api`              | Python 3.15, FastAPI, Pydantic, uvicorn          | Application factory, no import side effects                                               |
+| `apps/api/openapi.json` | OpenAPI 3.1                                      | Contract owned by the API ([ADR-0004](adr/0004-openapi-contract-and-generated-client.md)) |
+| `packages/api-client`   | `@hey-api/openapi-ts` (fetch client, types, SDK) | Generated, no runtime dependency                                                          |
+| `apps/web`              | Vue 3, TypeScript, Vite, Vue Router, vue-i18n    | Neutral provisional UI, Italian                                                           |
+| `tests/e2e`             | Playwright, axe-core                             | Real API + production web build                                                           |
+| `infra/docker`          | Multi-stage images, NGINX                        | Read-only, non-root, digests pinned                                                       |
+
+Not present yet, by design: database, cache, background jobs, authentication, billing, railway data
+providers. Each arrives in the sprint that needs it ([roadmap](../product/ROADMAP.md)).
+
+## Planned module boundaries
+
+The API package will grow inward layers as features arrive. The dependency rule is fixed now:
+
+```text
+http (FastAPI routers) ──► application (use cases) ──► domain (railway model, pure Python)
+                                   │                          ▲
+                                   ▼                          │
+                 infrastructure (PostgreSQL/PostGIS, providers, cache) implements ports
+```
+
+- **Domain** (`railway`, `prediction`, `navigation`, `transfer` modules): pure Python and, for the
+  prediction engine, NumPy/SciPy. It imports nothing from FastAPI, SQLAlchemy or provider clients,
+  so it is testable without a database, a frontend or network access. Units are SI; time is UTC
+  internally with explicit `Europe/Rome` service dates.
+- **Application**: use cases that orchestrate the domain through ports (interfaces) and return
+  results carrying provenance, freshness and uncertainty.
+- **Infrastructure**: adapters for persistence, each railway data source (one adapter per
+  authorized source, individually switchable off), caching and external services.
+- **HTTP**: request validation, versioned resources under `/api/v1`, structured errors.
+
+The rule will be enforced automatically (an import-contract check in CI) together with the first
+domain module in Sprint 2. If the prediction engine needs independent versioning or reuse outside
+the API, it moves to its own workspace package under `packages/` through an ADR.
+
+Authentication, subscriptions and entitlements will be separate modules with the backend as the
+only authority for entitlements; billing integrates an established provider (Stripe is to be
+evaluated), never custom payment processing.
+
+## Contracts and clients
+
+- The OpenAPI document is rendered from the FastAPI application and committed. A contract test
+  fails when it drifts; a second test regenerates the TypeScript client and compares it file by
+  file.
+- Inside `/api/v1` changes must be backward compatible. Breaking-change detection between the base
+  branch and a pull request (for example with `oasdiff`) will be added with the first `/api/v1`
+  resource.
+- A future mobile application (`apps/mobile/`) reuses the API, the contract, the generated clients
+  and the design tokens, not DOM components.
+
+## Cross-cutting concerns
+
+- **Configuration**: environment variables with the `RAILSPOT_` prefix, validated at start-up
+  ([`.env.example`](../../.env.example)).
+- **Logging**: one JSON object per line on stdout; no personal data, no access log.
+- **Observability**: OpenTelemetry is introduced progressively once there are real request paths
+  worth tracing.
+- **Security headers**: set by NGINX (CSP, `nosniff`, referrer and permissions policies); HSTS by
+  the TLS terminator of the future hosting platform.
+- **Versioning**: Git tags, released by semantic-release
+  ([ADR-0005](adr/0005-versioning-and-release-process.md)).
+
+## Deployment
+
+The hosting target is not chosen yet. `compose.yaml` runs the production images locally and in CI
+as a smoke test; staging and production workflows, environments, rollback and database migration
+compatibility will be defined in a dedicated ADR before the first deployment.
