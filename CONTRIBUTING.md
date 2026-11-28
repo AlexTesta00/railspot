@@ -57,14 +57,17 @@ prediction engine boundaries`.
 
 ## 4. Tests and quality gates
 
-| Level            | Where                                       | Command              |
-| ---------------- | ------------------------------------------- | -------------------- |
-| Python unit/API  | `apps/api/tests/`                           | `pnpm test:py`       |
-| OpenAPI contract | `apps/api/tests/test_openapi_contract.py`   | `pnpm test:py`       |
-| Client drift     | `packages/api-client/src/generated.spec.ts` | `pnpm test:js`       |
-| Web unit         | `apps/web/src/**/*.spec.ts`                 | `pnpm test:js`       |
-| End-to-end       | `tests/e2e/specs/`                          | `pnpm test:e2e`      |
-| Coverage gates   | backend 80%, frontend 75%                   | `pnpm test:coverage` |
+| Level            | Where                                       | Command               |
+| ---------------- | ------------------------------------------- | --------------------- |
+| Python unit/API  | `apps/api/tests/`                           | `pnpm test:py`        |
+| Tooling          | `tools/tests/`                              | `pnpm test:py`        |
+| Data contracts   | `data/` against `data/schemas/`             | `pnpm data:validate`  |
+| Licence policy   | `tools/license-policy.json`                 | `pnpm licenses:check` |
+| OpenAPI contract | `apps/api/tests/test_openapi_contract.py`   | `pnpm test:py`        |
+| Client drift     | `packages/api-client/src/generated.spec.ts` | `pnpm test:js`        |
+| Web unit         | `apps/web/src/**/*.spec.ts`                 | `pnpm test:js`        |
+| End-to-end       | `tests/e2e/specs/`                          | `pnpm test:e2e`       |
+| Coverage gates   | backend 80%, frontend 75%                   | `pnpm test:coverage`  |
 
 `pnpm check` reproduces the CI quality-gates job. CI also runs the end-to-end tests, the container
 smoke test, the macOS and Windows portability checks and the security scans.
@@ -90,16 +93,27 @@ docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12
   `uv sync`.
 - A dependency that wants to run install scripts must be reviewed and listed in `allowBuilds`
   (`pnpm-workspace.yaml`).
+- Every third-party licence must be allowed by `tools/license-policy.json` (`pnpm licenses:check`,
+  [licence register](docs/research/LICENSING.md)); an exception needs a waiver with its reason and
+  Project Owner approval.
 - Explain new dependencies in the pull request; prefer the standard library and existing packages.
   Renovate proposes updates every Monday morning; review them like any other change.
 
-## 7. Documentation and decisions
+## 7. Railway data
+
+Data files live in `data/` and follow the conventions of [`data/README.md`](data/README.md): every
+value carries its provenance or the reason it is unknown, and fixtures state their nature. A new
+data source needs a record in the [source study](docs/research/DATA_SOURCES.md), an entry in
+`data/reference/sources.json` and a row in the [licence register](docs/research/LICENSING.md) in
+the same pull request; it stays disabled until its authorization is `not-required` or `obtained`.
+
+## 8. Documentation and decisions
 
 Update the relevant documentation in the same pull request. Significant decisions get an ADR in
 [`docs/architecture/adr/`](docs/architecture/adr/) and an entry in the
 [decision log](docs/ai/DECISIONS.md); sprint work updates [`docs/ai/HANDOFF.md`](docs/ai/HANDOFF.md).
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 - **`ERR_PNPM_UNSUPPORTED_ENGINE` or engine errors**: run `nvm use`; the Node.js version must match
   `.nvmrc` exactly.
