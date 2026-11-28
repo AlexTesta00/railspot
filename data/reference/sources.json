@@ -1,0 +1,724 @@
+{
+  "$schema": "../schemas/data-source.schema.json",
+  "reviewed_on": "2026-11-28",
+  "sources": [
+    {
+      "id": "rfi-live-boards",
+      "name": "RFI Monitor Arrivi/Partenze live boards",
+      "owner": "Rete Ferroviaria Italiana S.p.A. (FS Italiane group)",
+      "urls": [
+        "https://www.rfi.it/it/stazioni/pagine-stazioni/servizi-di-qualita/informazioni-al-pubblico/monitor-arrivi-partenze-live.html",
+        "https://iechub.rfi.it/arrivipartenze"
+      ],
+      "access": "public-web-page",
+      "formats": ["HTML"],
+      "update_frequency": "Real time; RFI states the web boards may lag the station displays by up to three minutes.",
+      "coverage": "2,436 locations, including six pilot stations; Milano Centrale is not listed. Only the next few trains are shown.",
+      "authentication": "None.",
+      "rate_limits": "None published; no robots.txt.",
+      "licence": {
+        "name": "RFI website terms and conditions (all rights reserved)",
+        "spdx": null,
+        "url": "https://www.rfi.it/it/misc/termini-e-condizioni.html"
+      },
+      "commercial_reuse": "not-allowed",
+      "commercial_reuse_basis": "The rfi.it terms forbid reproduction, publication or distribution without RFI's prior express consent and allow extracts only for personal, non-commercial use.",
+      "retention": "No right to store or redistribute is granted.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["realtime", "platform-assignment"],
+      "study": "docs/research/DATA_SOURCES.md#rfi-live-boards",
+      "open_questions": [
+        "Will RFI give written consent, and on what terms, for displaying and caching board data?",
+        "Do the rfi.it terms also govern iechub.rfi.it?",
+        "Why is Milano Centrale not listed?"
+      ]
+    },
+    {
+      "id": "rfi-passenger-information-services",
+      "name": "RFI passenger-information services for railway undertakings (Monitor A/P Live \"Stazione Virtuale\", PICWEB)",
+      "owner": "Rete Ferroviaria Italiana S.p.A.",
+      "urls": [
+        "https://www.rfi.it/content/dam/rfi/offerta/offertaaccessorete/prospetto-informativo-della-rete/pir_2027/giugno-2026/PIR_2027_edizione_giugno_2026.pdf"
+      ],
+      "access": "partner-api",
+      "formats": [],
+      "update_frequency": "Real time (Network Statement 2027, §5.3.1).",
+      "coverage": "The RFI network.",
+      "authentication": "Usage contract with RFI; mechanism not documented publicly.",
+      "rate_limits": "Not documented publicly.",
+      "licence": {
+        "name": "Contract with RFI (terms not public)",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "unclear",
+      "commercial_reuse_basis": "Offered to railway undertakings with a usage contract. Regulation (EU) 2021/782 Art. 10 requires real-time data to be distributed to railway undertakings, ticket vendors, tour operators and station managers, under terms that do not unnecessarily restrict reuse; an information service alone is not a recipient.",
+      "retention": "Unknown.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["realtime", "platform-assignment", "formation"],
+      "study": "docs/research/DATA_SOURCES.md#rfi-passenger-information-services",
+      "open_questions": [
+        "Can a company that is not a railway undertaking subscribe, directly or as a ticket vendor, and at what cost?",
+        "Can the actual train compositions that railway undertakings send to RFI be included?",
+        "Which reuse terms apply?"
+      ]
+    },
+    {
+      "id": "rfi-epir",
+      "name": "RFI Network Statement (PIR) and ePIR station maps",
+      "owner": "Rete Ferroviaria Italiana S.p.A.",
+      "urls": [
+        "https://www.rfi.it/it/Offerta/accesso-alla-rete/prospetto-informativo-della-rete.html",
+        "https://www.rfi.it/content/dam/rfi/offerta/offertaaccessorete/prospetto-informativo-della-rete/pir_2027/giugno-2026/PIR_2027_edizione_giugno_2026.pdf",
+        "https://epir.rfi.it/arcgis/apps/sites/#/epir"
+      ],
+      "access": "registration-download",
+      "formats": ["PDF", "ArcGIS web maps and exports (format not visible without an account)"],
+      "update_frequency": "Yearly Network Statement cycle with extraordinary updates; ePIR 2026-2027 data released on 30 June 2026.",
+      "coverage": "National: usable track and platform lengths, 55 cm platforms, underpasses, accessibility and ticket gates per station (PIR §2.3.3, §7.3.2.3). Pilot-station coverage not verifiable without an account.",
+      "authentication": "ePIR requires an account (ArcGIS login or RFI application-portal credentials), aimed at capacity applicants.",
+      "rate_limits": "Unknown.",
+      "licence": {
+        "name": "None stated; rfi.it terms for the PIR, ePIR terms behind the login",
+        "spdx": null,
+        "url": "https://www.rfi.it/it/misc/termini-e-condizioni.html"
+      },
+      "commercial_reuse": "unclear",
+      "commercial_reuse_basis": "The PIR is published under the rfi.it terms, which require consent for reproduction; ePIR's own terms are not visible without an account.",
+      "retention": "Unknown.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["platform-geometry", "station-navigation"],
+      "study": "docs/research/DATA_SOURCES.md#rfi-epir",
+      "open_questions": [
+        "Can a commercial company that is not a capacity applicant register for ePIR?",
+        "What are the ePIR terms and export format?",
+        "Do station plans with platform sectors or stopping marks exist?"
+      ]
+    },
+    {
+      "id": "rfi-website",
+      "name": "RFI website: station pages, Infomobilità RSS feeds and e-PODweb",
+      "owner": "Rete Ferroviaria Italiana S.p.A.",
+      "urls": [
+        "https://www.rfi.it/it/stazioni/rimini.html",
+        "https://www.rfi.it/it/news-e-media/feed---rss.html",
+        "https://epodweb.rfi.it/",
+        "https://www.rfi.it/it/misc/termini-e-condizioni.html"
+      ],
+      "access": "public-web-page",
+      "formats": ["HTML", "RSS 2.0", "PDF"],
+      "update_frequency": "RSS as disruptions are announced; station pages unknown.",
+      "coverage": "National: number of passenger tracks and per-platform accessibility on station pages; free-text disruption news.",
+      "authentication": "None; e-PODweb shows a click-through terms screen (not accepted).",
+      "rate_limits": "None published.",
+      "licence": {
+        "name": "RFI website terms and conditions; e-PODweb terms (non-commercial use)",
+        "spdx": null,
+        "url": "https://www.rfi.it/it/misc/termini-e-condizioni.html"
+      },
+      "commercial_reuse": "not-allowed",
+      "commercial_reuse_basis": "Same rfi.it terms as the boards; e-PODweb documents may be reproduced only for non-commercial use.",
+      "retention": "e-PODweb asks users to download documents when needed rather than archive them.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["station-navigation", "realtime"],
+      "study": "docs/research/DATA_SOURCES.md#rfi-website",
+      "open_questions": [
+        "Can station accessibility data be licensed?",
+        "Is a machine-readable disruption feed available?"
+      ]
+    },
+    {
+      "id": "rfi-fs-open-data",
+      "name": "RFI and FS Italiane open data",
+      "owner": "Rete Ferroviaria Italiana S.p.A.; Ferrovie dello Stato Italiane S.p.A.",
+      "urls": ["https://www.dati.gov.it/"],
+      "access": "not-available",
+      "formats": [],
+      "update_frequency": "Not applicable.",
+      "coverage": "None: the former RFI open-data page redirects to the home page and dati.gov.it lists no RFI or FS publisher.",
+      "authentication": "Not applicable.",
+      "rate_limits": "Not applicable.",
+      "licence": {
+        "name": "Not applicable (no dataset found)",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "not-applicable",
+      "commercial_reuse_basis": "No RFI or FS open dataset exists.",
+      "retention": "Not applicable.",
+      "authorization": "not-applicable",
+      "enabled": false,
+      "needs": [],
+      "study": "docs/research/DATA_SOURCES.md#rfi-fs-open-data",
+      "open_questions": [
+        "Does the Open Data Directive (EU) 2019/1024 or the Italian Digital Administration Code give a basis for requesting RFI data? (counsel)"
+      ]
+    },
+    {
+      "id": "era-rinf",
+      "name": "ERA Register of Infrastructure (RINF)",
+      "owner": "European Union Agency for Railways (operator); data submitted and owned by the infrastructure managers, RFI for Italy",
+      "urls": [
+        "https://rinf.data.era.europa.eu/",
+        "https://rinf.data.era.europa.eu/endpoint",
+        "https://www.era.europa.eu/domains/registers/rinf_en"
+      ],
+      "access": "documented-public-api",
+      "formats": ["SPARQL results (JSON, CSV)", "RDF (Turtle, N-Triples)"],
+      "update_frequency": "Infrastructure managers submit changes as soon as data are available (Regulation (EU) 2019/777 Art. 4); RFI's latest file was published on 18 November 2026.",
+      "coverage": "EU network; all seven pilot stations as operational points with platform edges (usable length and height). No platform sectors, stopping marks or coach positions.",
+      "authentication": "None for the public SPARQL endpoint.",
+      "rate_limits": "Not published.",
+      "licence": {
+        "name": "RINF Terms of Use v1.0 and ERA copyright notice (reproduction authorised with acknowledgement; data owned by the submitting infrastructure manager)",
+        "spdx": null,
+        "url": "https://www.era.europa.eu/system/files/2022-11/rinf_terms_of_use_en.pdf"
+      },
+      "commercial_reuse": "unclear",
+      "commercial_reuse_basis": "The data are public by law and ERA authorises reproduction with acknowledgement, but they are the intellectual property of RFI, which has stated no reuse terms.",
+      "retention": "No limit stated for users.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["platform-geometry", "station-identity"],
+      "study": "docs/research/DATA_SOURCES.md#era-rinf",
+      "open_questions": [
+        "Is commercial reuse allowed, and with which attribution text? (ERA, RFI)",
+        "What are the endpoint's rate limits and service levels?",
+        "Are the outlier platform lengths correct (Roma Termini 30 m, Rimini 780 m)?"
+      ]
+    },
+    {
+      "id": "era-eratv",
+      "name": "ERA European Register of Authorised Types of Vehicles (ERATV)",
+      "owner": "European Union Agency for Railways",
+      "urls": ["https://eratv.era.europa.eu/"],
+      "access": "public-web-page",
+      "formats": ["HTML"],
+      "update_frequency": "Not examined.",
+      "coverage": "Authorised vehicle types in the EU; content for the Italian fleets not examined.",
+      "authentication": "None observed.",
+      "rate_limits": "No policy found.",
+      "licence": {
+        "name": "ERA copyright notice (reproduction authorised with acknowledgement, save where otherwise stated)",
+        "spdx": null,
+        "url": "https://www.era.europa.eu/content/disclaimer-and-copyright-notice"
+      },
+      "commercial_reuse": "unclear",
+      "commercial_reuse_basis": "ERA's general notice authorises reproduction with acknowledgement; register-specific terms were not checked.",
+      "retention": "Unknown.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["rolling-stock"],
+      "study": "docs/research/DATA_SOURCES.md#era-eratv",
+      "open_questions": [
+        "Which parameters (lengths, door counts and positions) does it publish for the Italian fleets?",
+        "Do register-specific reuse terms exist?"
+      ]
+    },
+    {
+      "id": "viaggiatreno",
+      "name": "ViaggiaTreno",
+      "owner": "Trenitalia S.p.A. (FS Italiane group)",
+      "urls": ["https://www.viaggiatreno.it/"],
+      "access": "public-web-page",
+      "formats": ["HTML"],
+      "update_frequency": "Real time.",
+      "coverage": "Trains on the RFI network; exact operator coverage not checked.",
+      "authentication": "None for visitors; automated clients receive HTTP 403.",
+      "rate_limits": "Not published.",
+      "licence": {
+        "name": "ViaggiaTreno legal notes (seen only as a search excerpt); Trenitalia website terms",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "not-allowed",
+      "commercial_reuse_basis": "The legal notes reserve the content (excerpt) and Trenitalia's website terms allow personal, non-commercial use only; a secondary source reports litigation in 2019 against a third-party app over reuse of train data.",
+      "retention": "No right granted.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["realtime", "platform-assignment"],
+      "study": "docs/research/DATA_SOURCES.md#viaggiatreno",
+      "open_questions": ["Would Trenitalia license real-time data to an information service?"]
+    },
+    {
+      "id": "trenitalia-website",
+      "name": "Trenitalia website: fleet pages and seat maps",
+      "owner": "Trenitalia S.p.A.",
+      "urls": [
+        "https://www.trenitalia.com/it/informazioni/termini-e-condizioni-di-utilizzo-sito-trenitalia.html"
+      ],
+      "access": "public-web-page",
+      "formats": ["HTML"],
+      "update_frequency": "Unknown.",
+      "coverage": "Trenitalia fleets: classes offered by each coach of a train type; seat maps of booked trains inside the booking flow.",
+      "authentication": "None for fleet pages; seat maps only in the booking flow.",
+      "rate_limits": "None published.",
+      "licence": {
+        "name": "Trenitalia website terms of use",
+        "spdx": null,
+        "url": "https://www.trenitalia.com/it/informazioni/termini-e-condizioni-di-utilizzo-sito-trenitalia.html"
+      },
+      "commercial_reuse": "not-allowed",
+      "commercial_reuse_basis": "The terms allow personal, non-commercial use only.",
+      "retention": "No right granted.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["formation", "rolling-stock"],
+      "study": "docs/research/DATA_SOURCES.md#trenitalia-website",
+      "open_questions": ["Would Trenitalia license coach order per run and coach layouts?"]
+    },
+    {
+      "id": "trenitalia-partner-api",
+      "name": "Trenitalia partner-agency programme",
+      "owner": "Trenitalia S.p.A.",
+      "urls": ["https://www.trenitalia.com/it/informazioni/diventa-agenzia-partner.html"],
+      "access": "partner-api",
+      "formats": [],
+      "update_frequency": "Not documented publicly.",
+      "coverage": "Trenitalia services.",
+      "authentication": "Partner contract with a financial guarantee.",
+      "rate_limits": "Not documented publicly.",
+      "licence": {
+        "name": "Partner contract (terms not public)",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "unclear",
+      "commercial_reuse_basis": "Commercial use is the purpose of the programme, but whether it includes coach numbers, seat maps or real-time data, and under which terms, is not public. A ticket vendor is a recipient of real-time data under Regulation (EU) 2021/782 Art. 10.",
+      "retention": "Unknown.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["timetable", "formation"],
+      "study": "docs/research/DATA_SOURCES.md#trenitalia-partner-api",
+      "open_questions": [
+        "What does the programme expose (coach and seat data), at what cost and with which obligations?"
+      ]
+    },
+    {
+      "id": "italo-website",
+      "name": "Italo website: fleet pages and seat maps",
+      "owner": "Italo – Nuovo Trasporto Viaggiatori S.p.A.",
+      "urls": [
+        "https://www.italotreno.com/en/copyright-legal-notes",
+        "https://www.italotreno.com/it/il-treno/scelta-posto-italo",
+        "https://www.italotreno.com/it/il-treno/italo-evo"
+      ],
+      "access": "public-web-page",
+      "formats": ["HTML"],
+      "update_frequency": "Unknown.",
+      "coverage": "Italo fleets: ETR 675 (187 m, seven cars) and AGV 575 (202 m, eleven cars).",
+      "authentication": "None.",
+      "rate_limits": "None published.",
+      "licence": {
+        "name": "Italo copyright and legal notes",
+        "spdx": null,
+        "url": "https://www.italotreno.com/en/copyright-legal-notes"
+      },
+      "commercial_reuse": "not-allowed",
+      "commercial_reuse_basis": "§7 allows personal, non-commercial use only; §13 makes links to the site subject to Italo's consent.",
+      "retention": "No right granted.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["formation", "rolling-stock"],
+      "study": "docs/research/DATA_SOURCES.md#italo-website",
+      "open_questions": [
+        "Would Italo license coach order per run and coach layouts?",
+        "Does Italo allow links to its pages?"
+      ]
+    },
+    {
+      "id": "nap-trenitalia-netex",
+      "name": "Trenitalia NeTEx timetable on the Italian National Access Point",
+      "owner": "Trenitalia S.p.A. (data holder); CCISS for the Ministry of Infrastructure and Transport (access point)",
+      "urls": ["https://www.cciss.it/nap/mmtis/public/en/static/multimodal"],
+      "access": "public-download",
+      "formats": ["NeTEx (XML), Italian profile"],
+      "update_frequency": "Published 2026-11-20, valid until 2027-12-11.",
+      "coverage": "1,940 stop places including all seven pilot stations, each with a single quay at the station centre: no platform-level data.",
+      "authentication": "None.",
+      "rate_limits": "None published.",
+      "licence": {
+        "name": "None stated; the portal footer reads \"CCiSS © 2022 - All rights reserved\"",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "unclear",
+      "commercial_reuse_basis": "No licence is attached. Delegated Regulation (EU) 2017/1926 Art. 8(4) requires licences that restrict reuse as little as possible; whether reuse is allowed meanwhile needs a legal opinion. Art. 52(2) of the Italian Digital Administration Code may make data published by a state-owned operator open by default.",
+      "retention": "Not stated.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["timetable", "station-identity"],
+      "study": "docs/research/DATA_SOURCES.md#nap-trenitalia-netex",
+      "open_questions": [
+        "Which licence applies? (MIT/CCISS, Trenitalia)",
+        "When will dynamic data (SIRI) and platform data be published, as Delegated Regulation (EU) 2024/490 requires?"
+      ]
+    },
+    {
+      "id": "nap-italo-netex",
+      "name": "Italo NeTEx data on the Italian National Access Point",
+      "owner": "Italo – Nuovo Trasporto Viaggiatori S.p.A. (data holder); CCISS (access point)",
+      "urls": ["https://www.cciss.it/nap/mmtis/public/en/static/multimodal"],
+      "access": "public-download",
+      "formats": ["NeTEx (XML), Italian profile"],
+      "update_frequency": "Level of service 1 file valid until 2027-06-12.",
+      "coverage": "Level of service 2 file: 63 stop places, no vehicle elements; Riccione and Rimini not seen.",
+      "authentication": "None.",
+      "rate_limits": "None published.",
+      "licence": {
+        "name": "None stated; the portal footer reads \"CCiSS © 2022 - All rights reserved\"",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "unclear",
+      "commercial_reuse_basis": "No licence is attached. Delegated Regulation (EU) 2017/1926 Art. 8(4) requires licences that restrict reuse as little as possible; whether reuse is allowed meanwhile needs a legal opinion.",
+      "retention": "Not stated.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["timetable", "station-identity"],
+      "study": "docs/research/DATA_SOURCES.md#nap-italo-netex",
+      "open_questions": [
+        "Which licence applies? (MIT/CCISS, Italo)",
+        "Will vehicle and accessibility data be published?"
+      ]
+    },
+    {
+      "id": "nap-regional-netex",
+      "name": "Regional NeTEx files on the Italian National Access Point",
+      "owner": "Regions and operators (data holders); CCISS (access point)",
+      "urls": ["https://www.cciss.it/nap/mmtis/public/en/static/multimodal"],
+      "access": "public-download",
+      "formats": ["NeTEx (XML), Italian profile"],
+      "update_frequency": "Files seen valid until 2026-12-12, the end of the current timetable period.",
+      "coverage": "Emilia-Romagna (Trenitalia regional services, including Riccione, Rimini and Bologna Centrale), Lombardy, Campania and Tuscany files; no rail file for Lazio.",
+      "authentication": "None.",
+      "rate_limits": "None published.",
+      "licence": {
+        "name": "None stated; the portal footer reads \"CCiSS © 2022 - All rights reserved\"",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "unclear",
+      "commercial_reuse_basis": "No licence is attached. Delegated Regulation (EU) 2017/1926 Art. 8(4) requires licences that restrict reuse as little as possible; whether reuse is allowed meanwhile needs a legal opinion.",
+      "retention": "Not stated.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["timetable", "station-identity"],
+      "study": "docs/research/DATA_SOURCES.md#nap-regional-netex",
+      "open_questions": [
+        "Which licence applies? (MIT/CCISS, regions)",
+        "When will the timetable starting on 2026-12-13 be published?"
+      ]
+    },
+    {
+      "id": "trenord-gtfs",
+      "name": "Trenord regional timetable (GTFS) on the Lombardy open-data portal",
+      "owner": "Trenord S.r.l., published by Regione Lombardia",
+      "urls": [
+        "https://www.dati.lombardia.it/Mobilit-e-trasporti/Orario-Ferroviario-Regionale-Gtfs/3z4k-mxz9",
+        "https://www.dati.lombardia.it/download/3z4k-mxz9/application%2Fzip"
+      ],
+      "access": "open-data-download",
+      "formats": ["GTFS"],
+      "update_frequency": "Last modified 2026-11-21; the file covers 2026-07-26 to 2026-12-12.",
+      "coverage": "566 stops of the Trenord network, including Milano Centrale (stop S01700); no platform codes.",
+      "authentication": "None.",
+      "rate_limits": "None published.",
+      "licence": {
+        "name": "Creative Commons Attribution 4.0 International",
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "commercial_reuse": "allowed-with-conditions",
+      "commercial_reuse_basis": "CC BY 4.0 allows commercial reuse with attribution (\"Trenord\"), a link to the licence and an indication of changes.",
+      "retention": "No limit.",
+      "authorization": "not-required",
+      "enabled": false,
+      "needs": ["timetable", "station-identity"],
+      "study": "docs/research/DATA_SOURCES.md#trenord-gtfs",
+      "open_questions": [
+        "Will platform codes be published?",
+        "When is the next timetable file published?"
+      ]
+    },
+    {
+      "id": "trenord-e015",
+      "name": "Trenord real-time feed (GTFS-Realtime) through the E015 ecosystem",
+      "owner": "Trenord S.r.l.; E015 digital ecosystem of Regione Lombardia",
+      "urls": ["https://www.e015.regione.lombardia.it/site/api-detail?id=347"],
+      "access": "partner-api",
+      "formats": ["GTFS-Realtime"],
+      "update_frequency": "Real time.",
+      "coverage": "Trenord network.",
+      "authentication": "E015 adhesion contract and credentials.",
+      "rate_limits": "Not checked.",
+      "licence": {
+        "name": "E015 adhesion terms (seen only as a search excerpt)",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "unclear",
+      "commercial_reuse_basis": "The terms (excerpt) forbid modifying the data, require the Trenord logo and limit use to E015-certified services.",
+      "retention": "Unknown.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["realtime"],
+      "study": "docs/research/DATA_SOURCES.md#trenord-e015",
+      "open_questions": [
+        "What are the full terms and the certification process?",
+        "Does derived information, such as a connection margin, count as modification?"
+      ]
+    },
+    {
+      "id": "toscana-trenitalia-gtfs",
+      "name": "Trenitalia Tuscany regional timetable (GTFS) on the Tuscany open-data portal",
+      "owner": "Trenitalia S.p.A., published by Regione Toscana",
+      "urls": ["https://dati.toscana.it/dataset/8bb8f8fe-fe7d-41d0-90dc-49f2456180d1"],
+      "access": "open-data-download",
+      "formats": ["GTFS"],
+      "update_frequency": "Last modified 2026-01-15; valid until 2026-12-12.",
+      "coverage": "313 stops of Trenitalia's regional services in Tuscany, including Firenze Santa Maria Novella.",
+      "authentication": "None.",
+      "rate_limits": "None published.",
+      "licence": {
+        "name": "Creative Commons Attribution (version not stated)",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "allowed-with-conditions",
+      "commercial_reuse_basis": "The portal labels the dataset CC-BY, which allows commercial reuse with attribution; the version and the attribution text are to be confirmed.",
+      "retention": "No limit stated.",
+      "authorization": "not-required",
+      "enabled": false,
+      "needs": ["timetable", "station-identity"],
+      "study": "docs/research/DATA_SOURCES.md#toscana-trenitalia-gtfs",
+      "open_questions": [
+        "Which CC BY version applies? (Regione Toscana)",
+        "When is the next timetable file published?"
+      ]
+    },
+    {
+      "id": "busone-community-feeds",
+      "name": "BusOne community GTFS and GTFS-Realtime feeds for Trenitalia and Italo",
+      "owner": "BusOne, a community project not affiliated with the operators",
+      "urls": [
+        "https://proxy.busone.app/trenitalia/readme",
+        "https://proxy.busone.app/italo/readme"
+      ],
+      "access": "public-download",
+      "formats": ["GTFS", "GTFS-Realtime"],
+      "update_frequency": "Real time for the trip updates.",
+      "coverage": "National Trenitalia and Italo services.",
+      "authentication": "None.",
+      "rate_limits": "About one request per minute.",
+      "licence": {
+        "name": "Non-commercial use (Trenitalia feed); upstream rights not documented",
+        "spdx": null,
+        "url": "https://proxy.busone.app/trenitalia/readme"
+      },
+      "commercial_reuse": "not-allowed",
+      "commercial_reuse_basis": "The Trenitalia feed is offered for non-commercial use, and neither feed documents the rights it derives from.",
+      "retention": "Not stated.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": [],
+      "study": "docs/research/DATA_SOURCES.md#busone-community-feeds",
+      "open_questions": []
+    },
+    {
+      "id": "openstreetmap",
+      "name": "OpenStreetMap",
+      "owner": "OpenStreetMap contributors (OpenStreetMap Foundation)",
+      "urls": [
+        "https://www.openstreetmap.org/copyright",
+        "https://download.geofabrik.de/europe/italy.html",
+        "https://wiki.openstreetmap.org/wiki/Overpass_API"
+      ],
+      "access": "open-data-download",
+      "formats": ["OSM PBF", "OSM XML", "Overpass JSON"],
+      "update_frequency": "Continuous edits; the Geofabrik Italy extract is rebuilt daily.",
+      "coverage": "All seven pilot stations with platforms; platform references, platform edges, elevators and indoor features mapped unevenly.",
+      "authentication": "None.",
+      "rate_limits": "Public Overpass instances: about 10,000 requests a day, commercial users should run their own instance; Nominatim: one request per second, no bulk geocoding; standard tiles may be withdrawn.",
+      "licence": {
+        "name": "Open Data Commons Open Database License 1.0",
+        "spdx": "ODbL-1.0",
+        "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+      },
+      "commercial_reuse": "allowed-with-conditions",
+      "commercial_reuse_basis": "Attribution \"© OpenStreetMap contributors\" with a link to the copyright page; a derivative database used publicly must be offered under ODbL.",
+      "retention": "No limit.",
+      "authorization": "not-required",
+      "enabled": false,
+      "needs": ["station-identity", "platform-geometry", "station-navigation"],
+      "study": "docs/research/DATA_SOURCES.md#openstreetmap",
+      "open_questions": [
+        "How should OpenStreetMap-derived navigation data be kept separate from proprietary data? (counsel)"
+      ]
+    },
+    {
+      "id": "wikidata",
+      "name": "Wikidata",
+      "owner": "Wikidata contributors (Wikimedia Foundation)",
+      "urls": ["https://www.wikidata.org/wiki/Wikidata:Licensing"],
+      "access": "documented-public-api",
+      "formats": ["JSON", "RDF"],
+      "update_frequency": "Continuous.",
+      "coverage": "Items for the seven pilot stations (linked from OpenStreetMap); rolling-stock items not examined in detail.",
+      "authentication": "None.",
+      "rate_limits": "Wikimedia query-service policy (not examined).",
+      "licence": {
+        "name": "Creative Commons CC0 1.0",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "commercial_reuse": "allowed",
+      "commercial_reuse_basis": "Structured data are released under CC0.",
+      "retention": "No limit.",
+      "authorization": "not-required",
+      "enabled": false,
+      "needs": ["station-identity", "rolling-stock"],
+      "study": "docs/research/DATA_SOURCES.md#wikidata",
+      "open_questions": []
+    },
+    {
+      "id": "wikipedia",
+      "name": "Wikipedia articles on Italian rolling stock",
+      "owner": "Wikipedia contributors (Wikimedia Foundation)",
+      "urls": ["https://en.wikipedia.org/wiki/Wikipedia:Copyrights"],
+      "access": "public-web-page",
+      "formats": ["HTML", "wikitext"],
+      "update_frequency": "Continuous.",
+      "coverage": "Coach lengths of some types; secondary source.",
+      "authentication": "None.",
+      "rate_limits": "API etiquette applies.",
+      "licence": {
+        "name": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "spdx": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "commercial_reuse": "allowed-with-conditions",
+      "commercial_reuse_basis": "Attribution and share-alike; whether share-alike reaches a database of figures taken from articles needs a legal opinion.",
+      "retention": "No limit.",
+      "authorization": "not-required",
+      "enabled": false,
+      "needs": ["rolling-stock"],
+      "study": "docs/research/DATA_SOURCES.md#wikipedia",
+      "open_questions": [
+        "Does share-alike reach a database of figures taken from articles? (counsel)"
+      ]
+    },
+    {
+      "id": "rolling-stock-manufacturers",
+      "name": "Manufacturer and operator technical documents on rolling stock",
+      "owner": "Manufacturers (Alstom, Hitachi Rail) and operators (Trenitalia, Italo, FS Italiane, SBB)",
+      "urls": [
+        "https://www.cifi.it/UplDocumenti/AV_Freccia1000/BOMBARDIER%20ETR1000.pdf",
+        "https://www.alstom.com/legal-notice"
+      ],
+      "access": "public-web-page",
+      "formats": ["HTML", "PDF"],
+      "update_frequency": "Irregular.",
+      "coverage": "Overall lengths and car counts for most fleets; per-car lengths from a primary source only for the ETR 1000; door positions for no model.",
+      "authentication": "None.",
+      "rate_limits": "None published.",
+      "licence": {
+        "name": "All rights reserved (per publisher)",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "unclear",
+      "commercial_reuse_basis": "The documents are protected; whether isolated technical figures may be recorded as facts with their source needs a legal opinion.",
+      "retention": "Not stated.",
+      "authorization": "required-not-obtained",
+      "enabled": false,
+      "needs": ["rolling-stock"],
+      "study": "docs/research/DATA_SOURCES.md#rolling-stock-manufacturers",
+      "open_questions": [
+        "Where are the doors along each car?",
+        "Which coach numbering and orientation conventions apply?"
+      ]
+    },
+    {
+      "id": "swiss-formation-open-data",
+      "name": "Swiss train formation open data",
+      "owner": "Swiss open-data platform for mobility (opendata.swiss)",
+      "urls": ["https://opendata.swiss/en/dataset/formationsdaten"],
+      "access": "open-data-download",
+      "formats": [],
+      "update_frequency": "Not examined.",
+      "coverage": "Swiss network; cross-border trains to Italy not checked.",
+      "authentication": "Not examined.",
+      "rate_limits": "Not examined.",
+      "licence": {
+        "name": "opendata.swiss terms: open use, commercial use allowed",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "allowed-with-conditions",
+      "commercial_reuse_basis": "The dataset terms allow commercial use; attribution requirements to be confirmed.",
+      "retention": "Not examined.",
+      "authorization": "not-required",
+      "enabled": false,
+      "needs": ["formation"],
+      "study": "docs/research/DATA_SOURCES.md#swiss-formation-open-data",
+      "open_questions": ["Does it cover cross-border trains serving Milano Centrale?"]
+    },
+    {
+      "id": "passenger-observations",
+      "name": "Passenger observations (future, with consent)",
+      "owner": "RailSpot users, under future terms of service",
+      "urls": [],
+      "access": "internal",
+      "formats": [],
+      "update_frequency": "Not applicable until the feature exists.",
+      "coverage": "None yet.",
+      "authentication": "Not applicable.",
+      "rate_limits": "Not applicable.",
+      "licence": {
+        "name": "Terms of service and consent (not drafted)",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "not-applicable",
+      "commercial_reuse_basis": "RailSpot's own data under terms and consent that do not exist yet; GDPR applies.",
+      "retention": "To be defined by a privacy assessment.",
+      "authorization": "not-applicable",
+      "enabled": false,
+      "needs": ["formation", "platform-assignment", "platform-geometry", "station-navigation"],
+      "study": "docs/research/DATA_SOURCES.md#passenger-observations",
+      "open_questions": [
+        "Which consent, retention and validation rules apply? (privacy assessment, Sprint 9)"
+      ]
+    },
+    {
+      "id": "railspot-project-owner",
+      "name": "Facts reported by the Project Owner",
+      "owner": "RailSpot Project Owner",
+      "urls": [],
+      "access": "internal",
+      "formats": ["Text"],
+      "update_frequency": "Once (master development brief).",
+      "coverage": "One trip, acceptance scenario AS-001.",
+      "authentication": "Not applicable.",
+      "rate_limits": "Not applicable.",
+      "licence": {
+        "name": "Internal",
+        "spdx": null,
+        "url": null
+      },
+      "commercial_reuse": "not-applicable",
+      "commercial_reuse_basis": "Internal information supplied for the acceptance scenarios.",
+      "retention": "Kept as a simulated fixture in the repository.",
+      "authorization": "not-applicable",
+      "enabled": false,
+      "needs": [],
+      "study": "docs/research/DATA_SOURCES.md#railspot-project-owner",
+      "open_questions": []
+    }
+  ]
+}
