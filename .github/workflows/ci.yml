@@ -7,17 +7,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      cross-platform:
-        description: Also run the portability checks on macOS and Windows
-        type: boolean
-        default: false
   workflow_call:
-    inputs:
-      cross-platform:
-        description: Also run the portability checks on macOS and Windows
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -215,9 +205,7 @@ jobs:
 
   portability:
     name: Portability (${{ matrix.os }})
-    # macOS and Windows minutes are billed at a multiple of Linux minutes on private repositories:
-    # these checks run on demand and before every release instead of on each push (ADR-0006).
-    if: inputs.cross-platform
+    # Runs on every event: standard hosted runners are free for public repositories (ADR-0008).
     strategy:
       fail-fast: false
       matrix:

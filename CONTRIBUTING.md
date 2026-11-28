@@ -67,8 +67,7 @@ prediction engine boundaries`.
 | Coverage gates   | backend 80%, frontend 75%                   | `pnpm test:coverage` |
 
 `pnpm check` reproduces the CI quality-gates job. CI also runs the end-to-end tests, the container
-smoke test and the security scans; macOS and Windows checks run before each release or on demand
-(Actions → CI → Run workflow → cross-platform).
+smoke test, the macOS and Windows portability checks and the security scans.
 
 Validate workflow files locally with the same actionlint image as CI:
 
