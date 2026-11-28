@@ -102,7 +102,9 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-source = ["railspot_api", "railspot_tools"]
+# Directories rather than package names: Alembic loads the migration scripts under module names
+# of its own, which package-based matching would not measure.
+source = ["apps/api/src/railspot_api", "tools/src/railspot_tools"]
 
 [tool.coverage.report]
 # Initial quality gate for the backend (see docs/architecture/adr/0006-ci-and-quality-gates.md).

@@ -1,15 +1,19 @@
 """Shared fixtures for the RailSpot API test suite."""
 
+import asyncio
 import logging
 import os
-lazy from collections.abc import Iterator
+lazy from collections.abc import AsyncIterator, Iterator
 
 import hypothesis
 import pytest
 from alembic import command
 from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from railspot_api.infrastructure.migrations import alembic_config
+from railspot_api.infrastructure.schema import metadata
 from railspot_api.main import create_app
 from railspot_api.settings import Settings
 
@@ -91,3 +95,29 @@ def migrated_database(database_url: str) -> str:
     command.downgrade(config, "base")
     command.upgrade(config, "head")
     return database_url
+
+
+async def _truncate(url: str) -> None:
+    engine = create_async_engine(url)
+    try:
+        async with engine.begin() as connection:
+            tables = ", ".join(table.name for table in metadata.sorted_tables)
+            await connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+    finally:
+        await engine.dispose()
+
+
+@pytest.fixture
+def clean_database(migrated_database: str) -> Iterator[str]:
+    """The migrated test database, with every application table empty before and after."""
+    asyncio.run(_truncate(migrated_database))
+    yield migrated_database
+    asyncio.run(_truncate(migrated_database))
+
+
+@pytest.fixture
+async def database_engine(clean_database: str) -> AsyncIterator[AsyncEngine]:
+    """An engine on the clean test database, disposed after the test."""
+    engine = create_async_engine(clean_database)
+    yield engine
+    await engine.dispose()
