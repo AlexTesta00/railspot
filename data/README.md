@@ -69,3 +69,13 @@ operational-point name ignoring case; the location is the position of the statio
 (each register is authoritative for its own ids); the UIC code is the community-mapped `uic_ref`,
 `unverified` when its last five digits equal those of the RINF id and `conflicting` otherwise
 (Rimini). `observed_at` is the last edit of the OpenStreetMap node.
+
+## How the coverage register is kept
+
+[`reference/coverage.json`](reference/coverage.json) has one entry per pilot station and
+dimension. `sources` lists the candidate sources whose terms could allow commercial use (allowed,
+allowed with conditions, or unclear) and whose coverage of the station is known or network-wide;
+sources whose terms forbid reuse are left out and discussed in the
+[source study](../docs/research/DATA_SOURCES.md). A status moves above `candidate` only with
+evidence: `authorized` needs the source's registry entry to allow use for the whole dimension,
+`integrated` needs an importer or adapter in the code, and `validated` needs measured accuracy.
