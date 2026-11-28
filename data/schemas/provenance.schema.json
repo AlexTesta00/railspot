@@ -34,8 +34,16 @@
       "description": "The page, document or query result the value was read from.",
       "$ref": "common.schema.json#/$defs/https_url"
     },
-    "uncertainty": { "$ref": "#/$defs/uncertainty" },
-    "note": { "$ref": "common.schema.json#/$defs/text" }
+    "validation": {
+      "description": "unverified: a single source states it; corroborated: an independent source agrees; conflicting: an independent source disagrees (explain in note); verified: confirmed by an authoritative source or an on-site survey.",
+      "enum": ["unverified", "corroborated", "conflicting", "verified"]
+    },
+    "uncertainty": {
+      "$ref": "#/$defs/uncertainty"
+    },
+    "note": {
+      "$ref": "common.schema.json#/$defs/text"
+    }
   },
   "$defs": {
     "uncertainty": {
@@ -45,17 +53,29 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["kind"],
-          "properties": { "kind": { "const": "unknown" } }
+          "properties": {
+            "kind": {
+              "const": "unknown"
+            }
+          }
         },
         {
           "type": "object",
           "additionalProperties": false,
           "required": ["kind", "lower", "upper", "unit"],
           "properties": {
-            "kind": { "const": "range" },
-            "lower": { "type": "number" },
-            "upper": { "type": "number" },
-            "unit": { "enum": ["m", "s", "deg"] }
+            "kind": {
+              "const": "range"
+            },
+            "lower": {
+              "type": "number"
+            },
+            "upper": {
+              "type": "number"
+            },
+            "unit": {
+              "enum": ["m", "s", "deg"]
+            }
           }
         }
       ]
@@ -68,8 +88,14 @@
           "additionalProperties": false,
           "required": ["value", "provenance"],
           "properties": {
-            "value": { "not": { "type": "null" } },
-            "provenance": { "$ref": "#" }
+            "value": {
+              "not": {
+                "type": "null"
+              }
+            },
+            "provenance": {
+              "$ref": "#"
+            }
           }
         },
         {
@@ -77,11 +103,30 @@
           "additionalProperties": false,
           "required": ["value", "unknown_reason"],
           "properties": {
-            "value": { "type": "null" },
-            "unknown_reason": { "$ref": "common.schema.json#/$defs/text" }
+            "value": {
+              "type": "null"
+            },
+            "unknown_reason": {
+              "$ref": "common.schema.json#/$defs/text"
+            }
           }
         }
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "validation": {
+            "const": "conflicting"
+          }
+        },
+        "required": ["validation"]
+      },
+      "then": {
+        "required": ["note"]
+      }
+    }
+  ]
 }

@@ -138,6 +138,17 @@ def test_schema_violations_report_the_json_pointer(data_root: Path) -> None:
     )
 
 
+def test_conflicting_values_must_explain_the_conflict(data_root: Path) -> None:
+    station = json.loads(json.dumps(STATION))
+    station["identifiers"]["osm"]["provenance"] = PROVENANCE | {"validation": "conflicting"}
+    _write(
+        data_root / "reference/stations.json",
+        {"$schema": "../schemas/station.schema.json", "attribution": [], "stations": [station]},
+    )
+
+    assert any("/stations/0/identifiers/osm" in message for message in _messages(data_root))
+
+
 def test_values_without_provenance_are_rejected(data_root: Path) -> None:
     station = json.loads(json.dumps(STATION))
     station["name"] = {"value": "Example"}
