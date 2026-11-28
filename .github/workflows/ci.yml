@@ -28,6 +28,22 @@ jobs:
     name: Quality gates
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    services:
+      postgis:
+        # Same image and digest as compose.yaml; Renovate updates both together (ADR-0011).
+        image: postgis/postgis:18-3.7@sha256:57e61cca60b05756e56da5979c23f8360c13d3eb18d1cfbd9e44c467c5926c87
+        env:
+          POSTGRES_DB: railspot_test
+          POSTGRES_USER: railspot
+          # Disposable database reachable only from this job, so it needs no password.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready --host=127.0.0.1 --username=railspot --dbname=railspot_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 60
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,7 +84,8 @@ jobs:
       - name: Validate the Renovate configuration
         run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict
       - name: Validate the Docker Compose file
-        run: docker compose config --quiet
+        # Compose requires a database password; a throw-away one is enough to validate the file.
+        run: RAILSPOT_DB_PASSWORD="$(openssl rand -hex 24)" docker compose config --quiet
       - name: Check dependency licences
         run: pnpm licenses:check
 
@@ -78,7 +95,11 @@ jobs:
         run: pnpm lint
       - name: Type-check
         run: pnpm typecheck
-      - name: Run unit and contract tests with coverage
+      - name: Run unit, contract and database tests with coverage
+        env:
+          RAILSPOT_TEST_DATABASE_URL: postgresql+asyncpg://railspot@127.0.0.1:5432/railspot_test
+          # Database tests must not be skipped here (they are skipped where no database exists).
+          RAILSPOT_TEST_DATABASE_REQUIRED: "true"
         run: pnpm test:coverage
       - name: Build
         run: pnpm build
@@ -162,6 +183,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Generate a throw-away database password
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::${password}"
+          echo "RAILSPOT_DB_PASSWORD=${password}" >> "$GITHUB_ENV"
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build the API image
