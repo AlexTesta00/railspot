@@ -39,6 +39,8 @@ POLICY = Policy(
         ("Apache-2.0 WITH LLVM-exception", True),
         ("Apache-2.0 WITH Classpath-exception-2.0", False),
         ("((BSD-2-Clause))", True),
+        ("BSD 2-Clause License", True),
+        ("BSD 3-Clause License", False),
         ("GPL-2.0-or-later", False),
         ("LicenseRef-Proprietary", False),
         ("", False),
