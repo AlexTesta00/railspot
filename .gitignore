@@ -10,6 +10,8 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .hypothesis/
+# import-linter dependency graph cache
+.import_linter_cache/
 .coverage
 .coverage.*
 htmlcov/
