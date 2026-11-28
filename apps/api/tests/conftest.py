@@ -4,6 +4,7 @@ import logging
 import os
 lazy from collections.abc import Iterator
 
+import hypothesis
 import pytest
 from fastapi.testclient import TestClient
 
@@ -46,3 +47,9 @@ def client(settings: Settings) -> Iterator[TestClient]:
     """HTTP client bound to an application built from :func:`settings`."""
     with TestClient(create_app(settings)) as test_client:
         yield test_client
+
+
+# Property-based tests: no per-example deadline (shared CI runners are slow and noisy), and a
+# reproduction blob printed on failure.
+hypothesis.settings.register_profile("railspot", deadline=None, print_blob=True)
+hypothesis.settings.load_profile("railspot")
