@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Station catalogue",
+  "description": "Stations known to RailSpot. Every value carries its provenance or the reason it is unknown.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "attribution", "stations"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "attribution": {
+      "description": "Attribution required by the licences of third-party data in this file.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "text", "licence"],
+        "properties": {
+          "source": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "text": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "licence": {
+            "$ref": "common.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "stations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/station"
+      }
+    }
+  },
+  "$defs": {
+    "sourced_text": {
+      "allOf": [
+        {
+          "$ref": "provenance.schema.json#/$defs/sourced"
+        },
+        {
+          "properties": {
+            "value": {
+              "type": ["string", "null"],
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "station": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "pilot", "name", "location", "identifiers"],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/slug"
+        },
+        "pilot": {
+          "description": "Whether the station is one of the pilot stations of the roadmap.",
+          "type": "boolean"
+        },
+        "name": {
+          "$ref": "#/$defs/sourced_text"
+        },
+        "location": {
+          "description": "WGS 84 position of the station as mapped by the source (not of any platform).",
+          "allOf": [
+            {
+              "$ref": "provenance.schema.json#/$defs/sourced"
+            },
+            {
+              "properties": {
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["lat", "lon"],
+                      "properties": {
+                        "lat": {
+                          "type": "number",
+                          "minimum": -90,
+                          "maximum": 90
+                        },
+                        "lon": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "identifiers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["osm", "uic", "rinf"],
+          "properties": {
+            "osm": {
+              "description": "OpenStreetMap element, as type/id.",
+              "allOf": [
+                {
+                  "$ref": "provenance.schema.json#/$defs/sourced"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^(node|way|relation)/[0-9]+$"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "uic": {
+              "description": "UIC station code (seven digits, country code 83 for Italy).",
+              "allOf": [
+                {
+                  "$ref": "provenance.schema.json#/$defs/sourced"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^83[0-9]{5}$"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "rinf": {
+              "description": "Operational point identifier in the EU Register of Infrastructure (RINF).",
+              "allOf": [
+                {
+                  "$ref": "provenance.schema.json#/$defs/sourced"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

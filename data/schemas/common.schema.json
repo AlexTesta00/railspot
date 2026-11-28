@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RailSpot common definitions",
+  "description": "Shared definitions referenced by the other RailSpot data schemas.",
+  "$defs": {
+    "slug": {
+      "description": "Lower-case kebab-case identifier assigned by RailSpot.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "utc_timestamp": {
+      "description": "RFC 3339 timestamp in UTC, with the Z suffix.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "date": {
+      "description": "Calendar date (YYYY-MM-DD). Service dates are dates in Europe/Rome.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "https_url": {
+      "description": "Absolute HTTPS URL.",
+      "type": "string",
+      "pattern": "^https://[^\\s]+$"
+    },
+    "text": {
+      "description": "Non-empty human-readable text.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
