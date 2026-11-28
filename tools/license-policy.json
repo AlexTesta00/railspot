@@ -1,0 +1,36 @@
+{
+  "description": "Licence policy for third-party dependencies, enforced by `pnpm licenses:check` (docs/research/LICENSING.md). Changes need Project Owner approval.",
+  "allowed": [
+    "0BSD",
+    "Apache-2.0",
+    "BlueOak-1.0.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "MPL-2.0",
+    "PSF-2.0",
+    "Python-2.0",
+    "Unlicense",
+    "Zlib"
+  ],
+  "allowed_exceptions": ["LLVM-exception"],
+  "waivers": [
+    {
+      "ecosystem": "npm",
+      "name": "npm",
+      "licence": "Artistic-2.0",
+      "reason": "Development only: installed by semantic-release for its npm plugin, which RailSpot does not use. Never modified or distributed.",
+      "reviewed_on": "2026-11-28"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "spdx-exceptions",
+      "licence": "CC-BY-3.0",
+      "reason": "Development only: a list of SPDX licence exceptions used by semantic-release's package metadata tooling. Never distributed.",
+      "reviewed_on": "2026-11-28"
+    }
+  ]
+}
