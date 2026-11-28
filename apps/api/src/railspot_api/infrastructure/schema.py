@@ -207,7 +207,6 @@ timetable_trips = Table(
     Column("trip_id", Text, primary_key=True),
     Column("route_id", Text, nullable=False),
     Column("service_id", Text, nullable=False),
-    Column("number", Text, nullable=False),
     Column("published_number", Text, nullable=False),
     Column("headsign", Text),
     ForeignKeyConstraint(
@@ -215,7 +214,20 @@ timetable_trips = Table(
         ["timetable_routes.feed_id", "timetable_routes.route_id"],
         ondelete="CASCADE",
     ),
-    Index("timetable_trips_number_idx", "number", "feed_id"),
+)
+
+timetable_trip_numbers = Table(
+    "timetable_trip_numbers",
+    metadata,
+    Column("feed_id", BigInteger, primary_key=True),
+    Column("trip_id", Text, primary_key=True),
+    Column("number", Text, primary_key=True),
+    ForeignKeyConstraint(
+        ["feed_id", "trip_id"],
+        ["timetable_trips.feed_id", "timetable_trips.trip_id"],
+        ondelete="CASCADE",
+    ),
+    Index("timetable_trip_numbers_number_idx", "number", "feed_id"),
 )
 
 timetable_service_dates = Table(

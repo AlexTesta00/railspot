@@ -50,11 +50,11 @@ def _stop(sequence: int, arrival: str | None, departure: str | None) -> Schedule
     )
 
 
-def _trip(*stops: ScheduledStop, number: str = "02612") -> ScheduledTrip:
+def _trip(*stops: ScheduledStop, numbers: tuple[str, ...] = ("02612",)) -> ScheduledTrip:
     return ScheduledTrip(
         trip_id="2612-2026",
         operator="Trenord",
-        number=number,
+        numbers=numbers,
         mode=Mode.RAIL,
         route="R4",
         headsign="Milano Centrale",
@@ -121,7 +121,7 @@ def test_runs_have_utc_instants_after_midnight_and_no_platform() -> None:
     run = run_on(_trip(), date(2026, 12, 1), ROME, TIMETABLE)
 
     first, second, last = run.calls
-    assert run.number == "2612"
+    assert run.numbers == ("2612",)
     assert first.arrival is None
     assert first.departure == datetime(2026, 12, 1, 22, 50, tzinfo=UTC)
     assert second.arrival == datetime(2026, 12, 1, 23, 10, tzinfo=UTC)
@@ -139,7 +139,7 @@ def test_runs_come_from_scheduled_data() -> None:
     with pytest.raises(DomainError, match="status 'scheduled'"):
         TrainRun(
             operator=run.operator,
-            number=run.number,
+            numbers=run.numbers,
             service_date=run.service_date,
             mode=run.mode,
             route=run.route,
@@ -193,7 +193,7 @@ def test_trip_identity_fields_are_required() -> None:
         ScheduledTrip(
             trip_id="",
             operator="Trenord",
-            number="1",
+            numbers=("1",),
             mode=Mode.RAIL,
             route=None,
             headsign=None,
@@ -203,9 +203,17 @@ def test_trip_identity_fields_are_required() -> None:
         ScheduledTrip(
             trip_id="t",
             operator="",
-            number="1",
+            numbers=("1",),
             mode=Mode.RAIL,
             route=None,
             headsign=None,
             stops=stops,
         )
+
+
+def test_trips_keep_every_public_number_once() -> None:
+    stops = (_stop(1, None, "08:00:00"), _stop(2, "08:10:00", None))
+
+    assert _trip(*stops, numbers=("18389", "018389", "18390")).numbers == ("18389", "18390")
+    with pytest.raises(DomainError, match="no public number"):
+        _trip(*stops, numbers=())

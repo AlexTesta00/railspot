@@ -81,11 +81,14 @@ class ScheduledStop:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ScheduledTrip:
-    """A published trip: a train number and its ordered stops."""
+    """A published trip: its public numbers and its ordered stops.
+
+    A train that changes number on the way has several public numbers, all of which identify it.
+    """
 
     trip_id: str
     operator: str
-    number: str
+    numbers: tuple[str, ...]
     mode: Mode
     route: str | None
     headsign: str | None
@@ -95,7 +98,11 @@ class ScheduledTrip:
         """Validate the stop order and the time order along the trip."""
         require_text(self.trip_id, "trip id")
         require_text(self.operator, f"operator of trip {self.trip_id!r}")
-        object.__setattr__(self, "number", normalise_train_number(self.number))
+        numbers = tuple(dict.fromkeys(normalise_train_number(number) for number in self.numbers))
+        if not numbers:
+            message = f"trip {self.trip_id!r} has no public number"
+            raise DomainError(message)
+        object.__setattr__(self, "numbers", numbers)
         if len(self.stops) < 2:  # noqa: PLR2004 # A trip joins at least two stops.
             message = f"trip {self.trip_id!r} has fewer than two stops"
             raise DomainError(message)
@@ -135,7 +142,7 @@ class TrainRun:
     """A trip on one service date: what a passenger rides."""
 
     operator: str
-    number: str
+    numbers: tuple[str, ...]
     service_date: date
     mode: Mode
     route: str | None
@@ -176,7 +183,7 @@ def run_on(
     )
     return TrainRun(
         operator=trip.operator,
-        number=trip.number,
+        numbers=trip.numbers,
         service_date=service_date,
         mode=trip.mode,
         route=trip.route,
