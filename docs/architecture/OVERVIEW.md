@@ -5,7 +5,7 @@ RailSpot starts as an **API-first modular monolith** in a monorepo
 into its own service, but no distributed-system complexity is paid for until a measured need
 exists.
 
-## Components today (Sprint 0)
+## Components today (Sprint 1)
 
 ```text
                        ┌──────────────────────────────────────────────┐
@@ -31,8 +31,15 @@ exists.
 | `tests/e2e`             | Playwright, axe-core                             | Real API + production web build                                                           |
 | `infra/docker`          | Multi-stage images, NGINX                        | Read-only, non-root, digests pinned                                                       |
 
+Data contracts and curated data live outside the services, in `data/`: JSON Schemas, the source
+registry, the pilot station catalogue, the coverage register and fixtures, validated in CI by the
+`railspot-tools` workspace member ([ADR-0009](adr/0009-data-contracts-and-reference-data.md)).
+Future adapters follow the [provider contract](PROVIDER_CONTRACT.md).
+
 Not present yet, by design: database, cache, background jobs, authentication, billing, railway data
-providers. Each arrives in the sprint that needs it ([roadmap](../product/ROADMAP.md)).
+providers. Each arrives in the sprint that needs it ([roadmap](../product/ROADMAP.md)); live
+providers wait for authorized sources ([ADR-0010](adr/0010-data-source-strategy-for-the-pilot.md),
+proposed).
 
 ## Planned module boundaries
 
