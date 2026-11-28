@@ -10,7 +10,7 @@ Rules are defined in [`AGENTS.md`](AGENTS.md); this guide explains how to apply 
 | pnpm    | `packageManager` (12.23.0)     | Node.js 26 has no Corepack: `npm install --global pnpm@12.23.0` |
 | uv      | ≥ 0.13.10                      | for example `brew install uv`                                   |
 | Python  | `.python-version` (3.15.2)     | installed or reused automatically by uv                         |
-| Docker  | recent Docker Engine / Desktop | only for container images and local actionlint                  |
+| Docker  | recent Docker Engine / Desktop | database for the full test suite, container images, actionlint  |
 
 ```bash
 pnpm install
@@ -24,6 +24,25 @@ uv sync
 files before each commit, and commitlint checks the message. Never bypass them with `--no-verify`.
 Install the Playwright browser once with `pnpm --filter @railspot/e2e exec playwright install
 --only-shell chromium`.
+
+### Database for the tests
+
+Copy `.env.example` to `.env`, set `RAILSPOT_DB_PASSWORD` (letters and digits only, for example
+the output of `openssl rand -hex 24`), then start PostgreSQL/PostGIS:
+
+```bash
+docker compose up --detach --wait db
+```
+
+and point the tests at its disposable `railspot_test` database, in the shell that runs them:
+
+```bash
+export RAILSPOT_TEST_DATABASE_URL="postgresql+asyncpg://railspot:$RAILSPOT_DB_PASSWORD@127.0.0.1:5432/railspot_test"
+```
+
+Without it the database tests are skipped with their reason, and the coverage gate may fail: CI
+always runs them. The tests empty and migrate `railspot_test`; never point them at `railspot`. On
+Apple Silicon the PostGIS image runs under emulation, which is slower but works.
 
 ## 2. Daily workflow
 
@@ -57,17 +76,19 @@ prediction engine boundaries`.
 
 ## 4. Tests and quality gates
 
-| Level            | Where                                       | Command               |
-| ---------------- | ------------------------------------------- | --------------------- |
-| Python unit/API  | `apps/api/tests/`                           | `pnpm test:py`        |
-| Tooling          | `tools/tests/`                              | `pnpm test:py`        |
-| Data contracts   | `data/` against `data/schemas/`             | `pnpm data:validate`  |
-| Licence policy   | `tools/license-policy.json`                 | `pnpm licenses:check` |
-| OpenAPI contract | `apps/api/tests/test_openapi_contract.py`   | `pnpm test:py`        |
-| Client drift     | `packages/api-client/src/generated.spec.ts` | `pnpm test:js`        |
-| Web unit         | `apps/web/src/**/*.spec.ts`                 | `pnpm test:js`        |
-| End-to-end       | `tests/e2e/specs/`                          | `pnpm test:e2e`       |
-| Coverage gates   | backend 80%, frontend 75%                   | `pnpm test:coverage`  |
+| Level             | Where                                       | Command               |
+| ----------------- | ------------------------------------------- | --------------------- |
+| Python unit/API   | `apps/api/tests/`                           | `pnpm test:py`        |
+| Database          | `apps/api/tests/` against PostGIS           | `pnpm test:py`        |
+| Tooling           | `tools/tests/`                              | `pnpm test:py`        |
+| Data contracts    | `data/` against `data/schemas/`             | `pnpm data:validate`  |
+| Licence policy    | `tools/license-policy.json`                 | `pnpm licenses:check` |
+| Module boundaries | `[tool.importlinter]` in `pyproject.toml`   | `pnpm lint`           |
+| OpenAPI contract  | `apps/api/tests/test_openapi_contract.py`   | `pnpm test:py`        |
+| Client drift      | `packages/api-client/src/generated.spec.ts` | `pnpm test:js`        |
+| Web unit          | `apps/web/src/**/*.spec.ts`                 | `pnpm test:js`        |
+| End-to-end        | `tests/e2e/specs/`                          | `pnpm test:e2e`       |
+| Coverage gates    | backend 80%, frontend 75%                   | `pnpm test:coverage`  |
 
 `pnpm check` reproduces the CI quality-gates job. CI also runs the end-to-end tests, the container
 smoke test, the macOS and Windows portability checks and the security scans.
@@ -102,7 +123,25 @@ docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12
 ## 7. Railway data
 
 Data files live in `data/` and follow the conventions of [`data/README.md`](data/README.md): every
-value carries its provenance or the reason it is unknown, and fixtures state their nature. A new
+value carries its provenance or the reason it is unknown, and fixtures state their nature. Load
+them into a database with the API's command line (`RAILSPOT_DATABASE_URL` must be set):
+
+```bash
+uv run railspot-api migrate
+```
+
+```bash
+uv run railspot-api import-reference
+```
+
+A timetable of an enabled source (today only `trenord-gtfs`) is imported from a file a person
+downloaded from the source, stating when it was downloaded (UTC):
+
+```bash
+uv run railspot-api import-gtfs --source trenord-gtfs --retrieved-at 2026-11-28T21:54:00Z trenord.zip
+```
+
+Expired timetables, disabled sources and malformed files are refused with the reason. A new
 data source needs a record in the [source study](docs/research/DATA_SOURCES.md), an entry in
 `data/reference/sources.json` and a row in the [licence register](docs/research/LICENSING.md) in
 the same pull request; it stays disabled until its authorization is `not-required` or `obtained`.
