@@ -1,0 +1,18 @@
+# Workspace members and pnpm settings. Since pnpm 11 every non-auth setting lives here
+# (`.npmrc` is read only for registry and authentication).
+packages:
+  - apps/*
+  - packages/*
+  - tests/e2e
+
+# Supply-chain policy (ADR-0007): never resolve versions published less than 3 days ago.
+# Setting it explicitly also enables minimumReleaseAgeStrict, so resolution fails instead of
+# silently falling back to a younger version.
+minimumReleaseAge: 4320
+# Fail when a package's publishing trust level (trusted publisher, provenance) decreases.
+trustPolicy: no-downgrade
+
+# Reproducibility: exact versions in manifests, strict engine and peer dependency checks.
+saveExact: true
+engineStrict: true
+strictPeerDependencies: true

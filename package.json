@@ -1,0 +1,14 @@
+{
+  "name": "railspot",
+  "version": "0.0.0-development",
+  "private": true,
+  "description": "RailSpot: predictive railway navigation platform (monorepo root).",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
+  "engines": {
+    "node": ">=26.13.1 <27",
+    "pnpm": ">=12.23.0 <13"
+  },
+  "scripts": {}
+}
