@@ -21,3 +21,9 @@ strictPeerDependencies: true
 allowBuilds:
   # Its postinstall only runs `lefthook install`; the root `prepare` script does that explicitly.
   lefthook: false
+
+# Security overrides. Each entry names its advisory and the condition for removing it.
+overrides:
+  # GHSA-2883-xcg3-v3hh, GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj: @hey-api/json-schema-ref-parser
+  # pins js-yaml 4.2.0 exactly; 4.3.2 is the compatible fix. Remove once the generator ships it.
+  "@hey-api/json-schema-ref-parser>js-yaml": 4.3.2

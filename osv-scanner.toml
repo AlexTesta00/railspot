@@ -1,0 +1,19 @@
+# Time-boxed vulnerability exceptions for OSV-Scanner (security workflow).
+# Every entry needs a reason, an expiry date and a removal condition; review them in the
+# weekly dependency triage. An expired exception fails the scan again automatically.
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+effectiveUntil = 2027-01-31T00:00:00Z
+reason = """glob 13.0.7 is reached only through js-beautify 2.0.3 (HTML pretty-printing inside \
+@vue/test-utils), a development dependency that never ships in the web build and never expands \
+untrusted patterns. The fix exists only in glob 14, which js-beautify does not accept yet. Remove \
+when Renovate brings a js-beautify release depending on glob >= 14.0.2."""
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+effectiveUntil = 2027-01-31T00:00:00Z
+reason = """minimatch 10.2.6 is reached only through js-beautify 2.0.3 (editorconfig 3 and glob 13) \
+inside @vue/test-utils, a development dependency that never ships in the web build and never \
+matches untrusted patterns. The fix exists only in minimatch 11, which those packages do not accept \
+yet. Remove when Renovate brings a js-beautify release depending on minimatch >= 11.0.1."""
