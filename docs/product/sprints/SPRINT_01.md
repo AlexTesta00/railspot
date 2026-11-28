@@ -5,7 +5,7 @@
   terms, and lay down the data contracts and reference data the next sprints build on. **No live
   integration and no railway feature** are in scope.
 - Branch: `feat/s01-data-feasibility`, merged into `main` through one pull request.
-- Status: **in progress.**
+- Status: **completed — awaiting Project Owner approval of the data gate before Sprint 2.**
 
 ## Rules for this sprint
 
@@ -133,3 +133,96 @@
 - Files: this document (report section), `docs/ai/HANDOFF.md`, `docs/ai/DECISIONS.md`.
 - Acceptance: all quality gates green on the pull request; handoff complete.
 - Commit: `docs(ai): add the sprint 1 report and handoff`.
+
+## Plan and outcome
+
+| ID      | Task                                           | Outcome                                                                                       | Commits                                               |
+| ------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| S01-C01 | Close the Sprint 0 handoff                     | Rulesets and the verified Release run recorded                                                | `7f83969`                                             |
+| S01-C02 | Plan the sprint                                | This plan; roadmap updated                                                                    | `9edeede`                                             |
+| S01-C03 | Data-source feasibility study                  | 25 records, legal framework, questions by owner, recommendations                              | `26316ec`                                             |
+| S01-C04 | Licence register and dependency licence policy | Policy check in CI: 479 packages, 2 waivers, 0 violations; dataset licence register           | `9791d98`, `c7800ad`, `078a515`                       |
+| S01-C05 | Data contracts and validation                  | Six schemas; validator for schemas, documents, cross-file references and document links       | `ae78fd5`, `362e618`, `8f9c64f`, `1848e68`, `89842ef` |
+| S01-C06 | Data source registry                           | 25 entries, all disabled: 6 need no authorization, 16 need one, 3 are internal or absent      | `935e936`                                             |
+| S01-C07 | Pilot station catalogue                        | Seven stations, every value with provenance; the Rimini UIC code is marked as conflicting     | `9125833`                                             |
+| S01-C08 | Coverage register                              | 42 station-dimension entries, all `candidate`: nothing is authorized, integrated or validated | `1f6409e`                                             |
+| S01-C09 | Simulated fixture for AS-001                   | Only the reported facts, eight explicit unknowns, no invented date, time or formation         | `17dbd73`                                             |
+| S01-C10 | Provider contract                              | Contract for future adapters and ADR-0009                                                     | `e65c641`                                             |
+| S01-C11 | Business track                                 | Discovery plan (no fieldwork yet); risk register extended to R-17                             | `f26b858`, `97cdd81`                                  |
+| S01-C12 | Data gate, report and handoff                  | ADR-0010 (proposed), guides, this report, the handoff and the pull request                    | `c28a16f`, `43602ff` and the report commit            |
+
+### Deviations from the plan
+
+- The tooling commits use `chore(tools)` instead of `feat(tools)`: repository tooling is not a
+  product feature and must not trigger a release. The workspace package was added together with the
+  validator (`362e618`) instead of in a commit of its own.
+- The package uses the `src` layout: `tools/src/railspot_tools/`.
+- Added during the sprint: the `validation` status of sourced values (`8f9c64f`), the
+  document-link check that keeps the registry consistent with the study (`1848e68`), and the
+  `public-download` access value, so that files without an open licence are not presented as open
+  data.
+
+## Data gate (S01-C12)
+
+Evidence: [source study](../../research/DATA_SOURCES.md),
+[licence register](../../research/LICENSING.md),
+[coverage register](../../../data/reference/coverage.json).
+
+| Dimension           | Lawful source today                                                     | Gate                                                  |
+| ------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
+| Station identity    | OpenStreetMap (ODbL), RINF identifiers with attribution                 | **Go**                                                |
+| Timetable           | Regional CC BY feeds only (Trenord, Tuscany); national files unlicensed | **Go** for importers and tests; national data on hold |
+| Platform geometry   | OpenStreetMap; RINF lengths and heights with reuse to confirm           | **Go** for development; RINF not shown to users       |
+| Station navigation  | OpenStreetMap, unevenly mapped                                          | **Go** for modelling; surveys needed for guidance     |
+| Real-time status    | None                                                                    | **No-go**                                             |
+| Platform assignment | None                                                                    | **No-go**                                             |
+| Train formation     | None                                                                    | **No-go**                                             |
+
+**Recommendation: GO for Sprint 2** (railway domain, PostgreSQL/PostGIS, station and train-run
+search) **with static data only; NO-GO** for real-time, platform-assignment and formation features,
+and for showing RINF or National Access Point data to users, until written terms exist
+([ADR-0010](../../architecture/adr/0010-data-source-strategy-for-the-pilot.md), proposed). The
+regional timetables expire on 2026-12-12, so Sprint 2 importers must record validity from the start.
+
+Decisions requested from the Project Owner:
+
+1. Approve the data gate and ADR-0010 (D-0024).
+2. Decide the data-acquisition track (D-0025): which organisations to contact, in what order, and
+   whether to commission a legal opinion (a cost). The coding agent can draft the requests; nothing
+   has been sent.
+3. Consider whether RailSpot should become, or partner with, a ticket vendor or tour operator, the
+   recipients of real-time data under Regulation (EU) 2021/782 Art. 10.
+4. Approve the dependency licence policy and its two waivers (D-0022).
+5. Still open from Sprint 0: D-0003, D-0010, D-0015, D-0016, and the Renovate installation.
+
+## Problems found and solved during the sprint
+
+| Problem                                                                          | Resolution                                                                     |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| mypy had no type information for `jsonschema`                                    | `types-jsonschema` pinned in the development group                             |
+| The `referencing` retrieval hook did not type-check under mypy strict            | Schemas registered up front with `with_resources`, keyed by file URI           |
+| EUR-Lex served empty pages to automated clients                                  | Official texts read from the EU Publications Office (Cellar)                   |
+| `data-interop.era.europa.eu`, cited by RFI, no longer resolves                   | RINF queried through the ERA knowledge-graph endpoint                          |
+| Several terms pages refused automated access (HTTP 403)                          | Excerpts labelled as such; one browser reading per page disclosed in the study |
+| The Rimini `uic_ref` in OpenStreetMap disagrees with the RINF identifier pattern | Recorded as `conflicting`, with the explanation, never as fact                 |
+| National Access Point files would have been labelled as open data                | New `public-download` access value                                             |
+| Shipping real reference files left a validator branch untested (99% coverage)    | Dedicated test; Python coverage back to 100%                                   |
+
+## Report
+
+The quality-gate results, the repository state, the open problems and the review requests at
+hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
+
+### Proposed Sprint 2 — railway domain (not started)
+
+| ID      | Task                                                                                                                                                           |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S02-C01 | Domain model (pure Python): stations, operational points, platform edges, train runs identified by operator, number and service date, provenance value objects |
+| S02-C02 | PostgreSQL and PostGIS in Compose and CI, pinned by digest; `GET /ready` checks the database (D-0011, D-0012)                                                  |
+| S02-C03 | Persistence with SQLAlchemy and reversible Alembic migrations, through an ADR                                                                                  |
+| S02-C04 | Importers from `data/reference/` into the database, keeping provenance and validity                                                                            |
+| S02-C05 | Importer for the CC BY regional GTFS feeds, tested on a small attributed or synthetic fixture; expired data refused                                            |
+| S02-C06 | `GET /api/v1/stations`, `GET /api/v1/stations/{id}` and `GET /api/v1/coverage`, with provenance; contract and client regenerated                               |
+| S02-C07 | Import-contract check of the module boundaries in CI                                                                                                           |
+| S02-C08 | Integration tests against PostgreSQL/PostGIS; property-based tests for time zones and service dates                                                            |
+| S02-C09 | Report and handoff                                                                                                                                             |
