@@ -116,6 +116,23 @@
       "matchPackageNames": ["fastapi", "pydantic", "pydantic-settings", "uvicorn"]
     },
     {
+      "groupName": "Persistence stack",
+      "matchDatasources": ["pypi"],
+      "matchPackageNames": ["sqlalchemy", "asyncpg", "alembic"]
+    },
+    {
+      "description": "PostgreSQL/PostGIS image: Compose and the CI service move together (ADR-0011).",
+      "matchDepNames": ["postgis/postgis"],
+      "groupName": "PostGIS image",
+      "addLabels": ["runtime"]
+    },
+    {
+      "description": "A new PostgreSQL major line needs a data migration of existing volumes, so it is approved explicitly.",
+      "matchDepNames": ["postgis/postgis"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
       "groupName": "Python tooling",
       "matchDatasources": ["pypi"],
       "matchPackageNames": [
@@ -126,7 +143,8 @@
         "coverage",
         "httpx2",
         "jsonschema",
-        "types-jsonschema"
+        "types-jsonschema",
+        "hypothesis"
       ]
     },
     {

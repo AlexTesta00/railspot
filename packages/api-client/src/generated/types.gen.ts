@@ -5,6 +5,13 @@ export type ClientOptions = {
 };
 
 /**
+ * DependencyState
+ *
+ * Whether a dependency can serve requests, or why not.
+ */
+export type DependencyState = 'ready' | 'not-configured' | 'unreachable' | 'not-migrated';
+
+/**
  * HealthStatus
  *
  * Liveness information about the running API process.
@@ -24,6 +31,24 @@ export type HealthStatus = {
     version: string;
 };
 
+/**
+ * ReadinessStatus
+ *
+ * Readiness of the API process and of its database.
+ */
+export type ReadinessStatus = {
+    /**
+     * Status
+     *
+     * `ready` when every dependency can serve requests.
+     */
+    status: 'ready' | 'unavailable';
+    /**
+     * State of the database.
+     */
+    database: DependencyState;
+};
+
 export type GetHealthData = {
     body?: never;
     path?: never;
@@ -39,3 +64,28 @@ export type GetHealthResponses = {
 };
 
 export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
+
+export type GetReadinessData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/ready';
+};
+
+export type GetReadinessErrors = {
+    /**
+     * Service Unavailable
+     */
+    503: ReadinessStatus;
+};
+
+export type GetReadinessError = GetReadinessErrors[keyof GetReadinessErrors];
+
+export type GetReadinessResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReadinessStatus;
+};
+
+export type GetReadinessResponse = GetReadinessResponses[keyof GetReadinessResponses];

@@ -27,10 +27,53 @@
           }
         }
       }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "operations"
+        ],
+        "summary": "Readiness probe",
+        "description": "Report whether the database is configured, reachable and migrated (503 otherwise).",
+        "operationId": "get_readiness",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessStatus"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessStatus"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "DependencyState": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "not-configured",
+          "unreachable",
+          "not-migrated"
+        ],
+        "title": "DependencyState",
+        "description": "Whether a dependency can serve requests, or why not."
+      },
       "HealthStatus": {
         "properties": {
           "status": {
@@ -52,6 +95,30 @@
         ],
         "title": "HealthStatus",
         "description": "Liveness information about the running API process."
+      },
+      "ReadinessStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "unavailable"
+            ],
+            "title": "Status",
+            "description": "`ready` when every dependency can serve requests."
+          },
+          "database": {
+            "$ref": "#/components/schemas/DependencyState",
+            "description": "State of the database."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database"
+        ],
+        "title": "ReadinessStatus",
+        "description": "Readiness of the API process and of its database."
       }
     }
   }
