@@ -1,0 +1,84 @@
+# RailSpot
+
+Predictive railway navigation for passengers: where your coach will stop, where to wait on the
+platform, which door to use and how to reach your connection in time — with honest uncertainty and
+visible data provenance.
+
+> **Status — Sprint 0, engineering foundation.** The repository contains the technical foundation
+> only. No railway feature, data source or prediction is available yet; the web application shows a
+> neutral page and the live status of the API.
+
+## What is here
+
+| Path                   | Content                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `apps/api/`            | FastAPI service: settings, structured logs, `GET /health`, OpenAPI contract  |
+| `apps/web/`            | Vue 3 + TypeScript web application (Italian, accessible, provisional styles) |
+| `packages/api-client/` | TypeScript client generated from the OpenAPI contract                        |
+| `tests/e2e/`           | Playwright end-to-end and accessibility tests                                |
+| `infra/docker/`        | Production container images and NGINX configuration                          |
+| `docs/`                | Product, architecture (ADRs), AI collaboration, design and security docs     |
+
+## Quick start
+
+Prerequisites: [nvm](https://github.com/nvm-sh/nvm) (or another Node.js version manager),
+[uv](https://docs.astral.sh/uv/) 0.13 and, optionally, Docker. Python is installed by uv.
+
+```bash
+nvm install && nvm use
+```
+
+```bash
+npm install --global pnpm@12.23.0
+```
+
+```bash
+pnpm install && uv sync
+```
+
+```bash
+pnpm check
+```
+
+Then run the API and the web application in two terminals (`pnpm dev:api`, `pnpm dev:web`) and open
+<http://127.0.0.1:5173>, or run the production images:
+
+```bash
+docker compose up --build --wait
+```
+
+and open <http://127.0.0.1:8080>. Full setup, workflow and troubleshooting:
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Main commands
+
+| Command             | What it does                                                |
+| ------------------- | ----------------------------------------------------------- |
+| `pnpm check`        | Format check, lint, type-check, tests with coverage, build  |
+| `pnpm test:e2e`     | Builds the web app and runs Playwright against the real API |
+| `pnpm api:generate` | Regenerates the OpenAPI contract and the TypeScript client  |
+| `pnpm format`       | Formats the code (Prettier, Ruff)                           |
+
+## Documentation
+
+- Operating rules for humans and AI agents: [`AGENTS.md`](AGENTS.md) (Claude: [`CLAUDE.md`](CLAUDE.md))
+- Product: [vision](docs/product/VISION.md), [roadmap](docs/product/ROADMAP.md),
+  [acceptance scenarios](docs/product/ACCEPTANCE_SCENARIOS.md), [sprints](docs/product/sprints/)
+- Architecture: [overview](docs/architecture/OVERVIEW.md),
+  [compatibility matrix](docs/architecture/COMPATIBILITY_MATRIX.md), [ADRs](docs/architecture/adr/)
+- Collaboration: [handoff](docs/ai/HANDOFF.md), [decisions](docs/ai/DECISIONS.md),
+  [review protocol](docs/ai/REVIEW_PROTOCOL.md)
+- Design: [Claude Design brief](docs/design/DESIGN_HANDOFF.md)
+- Security: [policy](SECURITY.md), [threat model](docs/security/THREAT_MODEL.md)
+
+## Versions and releases
+
+Released versions are Git tags without a `v` prefix, starting at `0.0.1`. semantic-release
+publishes GitHub Releases from Conventional Commits every Sunday at 18:17 (Europe/Rome) when there
+is something to release, after all quality gates pass
+([ADR-0005](docs/architecture/adr/0005-versioning-and-release-process.md)).
+
+## Licence
+
+Proprietary — all rights reserved. Not licensed for use, copying or distribution. The legal owner
+and licensing terms are to be defined by the Project Owner.

@@ -1,0 +1,111 @@
+# Contributing to RailSpot
+
+Rules are defined in [`AGENTS.md`](AGENTS.md); this guide explains how to apply them day to day.
+
+## 1. Set up
+
+| Tool    | Version                        | How                                                             |
+| ------- | ------------------------------ | --------------------------------------------------------------- |
+| Node.js | exactly `.nvmrc` (26.13.1)     | `nvm install && nvm use`                                        |
+| pnpm    | `packageManager` (12.23.0)     | Node.js 26 has no Corepack: `npm install --global pnpm@12.23.0` |
+| uv      | ≥ 0.13.10                      | for example `brew install uv`                                   |
+| Python  | `.python-version` (3.15.2)     | installed or reused automatically by uv                         |
+| Docker  | recent Docker Engine / Desktop | only for container images and local actionlint                  |
+
+```bash
+pnpm install
+```
+
+```bash
+uv sync
+```
+
+`pnpm install` also installs the Git hooks (lefthook): Prettier, ESLint and Ruff check the staged
+files before each commit, and commitlint checks the message. Never bypass them with `--no-verify`.
+Install the Playwright browser once with `pnpm --filter @railspot/e2e exec playwright install
+--only-shell chromium`.
+
+## 2. Daily workflow
+
+1. Update main and create a branch: `feat/…`, `fix/…`, `refactor/…`, `docs/…`, `test/…`,
+   `chore/…`, `ci/…` or `perf/…`.
+2. Make small, atomic commits with their tests.
+3. Run `pnpm check` (and `pnpm test:e2e` when the change affects the user interface or the API).
+4. Open a pull request using the template; all checks must be green and every conversation
+   resolved. Pull requests are merged with **rebase and merge** only.
+
+Useful servers: `pnpm dev:api` (<http://127.0.0.1:8000>, docs at `/docs`) and `pnpm dev:web`
+(<http://127.0.0.1:5173>, proxies `/api` and `/health` to the API).
+
+## 3. Commit messages
+
+Format: `type(scope): description` ([Conventional Commits](https://www.conventionalcommits.org/)),
+imperative, lower case, no final period, header ≤ 100 characters. The scope is mandatory and comes
+from [`commitlint.config.mjs`](commitlint.config.mjs); add a new scope in the pull request that
+introduces the new area.
+
+| Type                                                                  | Release effect (from 0.0.1) |
+| --------------------------------------------------------------------- | --------------------------- |
+| `fix`, `perf`                                                         | patch (0.0.2)               |
+| `feat`                                                                | minor (0.1.0)               |
+| any type with `BREAKING CHANGE:` footer or `!`                        | major (1.0.0)               |
+| `docs`, `test`, `refactor`, `chore`, `ci`, `build`, `style`, `revert` | none                        |
+
+Examples: `feat(prediction): implement coach position calculation`,
+`fix(routing): prevent inaccessible platform transitions`, `docs(architecture): document
+prediction engine boundaries`.
+
+## 4. Tests and quality gates
+
+| Level            | Where                                       | Command              |
+| ---------------- | ------------------------------------------- | -------------------- |
+| Python unit/API  | `apps/api/tests/`                           | `pnpm test:py`       |
+| OpenAPI contract | `apps/api/tests/test_openapi_contract.py`   | `pnpm test:py`       |
+| Client drift     | `packages/api-client/src/generated.spec.ts` | `pnpm test:js`       |
+| Web unit         | `apps/web/src/**/*.spec.ts`                 | `pnpm test:js`       |
+| End-to-end       | `tests/e2e/specs/`                          | `pnpm test:e2e`      |
+| Coverage gates   | backend 80%, frontend 75%                   | `pnpm test:coverage` |
+
+`pnpm check` reproduces the CI quality-gates job. CI also runs the end-to-end tests, the container
+smoke test and the security scans; macOS and Windows checks run before each release or on demand
+(Actions → CI → Run workflow → cross-platform).
+
+Validate workflow files locally with the same actionlint image as CI:
+
+```bash
+docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12
+```
+
+## 5. Changing the API contract
+
+1. Change the FastAPI endpoint or model in `apps/api`.
+2. Run `pnpm api:generate`: it rewrites `apps/api/openapi.json` and `packages/api-client/src/generated/`.
+3. Commit the source change together with both generated outputs. Inside `/api/v1`, changes must be
+   backward compatible.
+
+## 6. Dependencies
+
+- JavaScript: `pnpm add --filter @railspot/web <package>@<version>` (or `--workspace-root` for
+  tooling). Versions are saved exactly; packages younger than 3 days are refused by design.
+- Python: add an exact pin (`name==x.y.z`) to the relevant `pyproject.toml`, then `uv lock` and
+  `uv sync`.
+- A dependency that wants to run install scripts must be reviewed and listed in `allowBuilds`
+  (`pnpm-workspace.yaml`).
+- Explain new dependencies in the pull request; prefer the standard library and existing packages.
+  Renovate proposes updates every Monday morning; review them like any other change.
+
+## 7. Documentation and decisions
+
+Update the relevant documentation in the same pull request. Significant decisions get an ADR in
+[`docs/architecture/adr/`](docs/architecture/adr/) and an entry in the
+[decision log](docs/ai/DECISIONS.md); sprint work updates [`docs/ai/HANDOFF.md`](docs/ai/HANDOFF.md).
+
+## 8. Troubleshooting
+
+- **`ERR_PNPM_UNSUPPORTED_ENGINE` or engine errors**: run `nvm use`; the Node.js version must match
+  `.nvmrc` exactly.
+- **A just-released version cannot be installed**: expected; the 3-day minimum release age applies.
+- **Ports already in use**: Playwright reuses running servers on ports 8000 and 4173 locally; for
+  Compose set `RAILSPOT_WEB_PORT` and `RAILSPOT_API_PORT`.
+- **`CERTIFICATE_VERIFY_FAILED` from Python tools on macOS** with the python.org installer: run its
+  `Install Certificates.command`.
