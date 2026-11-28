@@ -14,7 +14,7 @@
     "prepare": "lefthook install",
     "dev:api": "uv run uvicorn railspot_api.main:app_factory --factory --reload --host 127.0.0.1 --port 8000",
     "dev:web": "pnpm --filter @railspot/web dev",
-    "api:generate": "uv run python -m railspot_api.openapi apps/api/openapi.json",
+    "api:generate": "uv run python -m railspot_api.openapi apps/api/openapi.json && pnpm --filter @railspot/api-client run generate",
     "format": "prettier --write . && uv run ruff format",
     "format:check": "prettier --check . && uv run ruff format --check",
     "lint": "pnpm run lint:js && pnpm run lint:py",

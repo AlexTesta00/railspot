@@ -1,0 +1,23 @@
+{
+  "name": "@railspot/api-client",
+  "version": "0.0.0-development",
+  "private": true,
+  "description": "TypeScript client for the RailSpot HTTP API, generated from apps/api/openapi.json.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-ts",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "@types/node": "26.6.10",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

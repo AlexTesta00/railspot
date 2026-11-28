@@ -16,3 +16,4 @@
 # Generated files: collapsed in GitHub diffs, verified by lockfile and drift checks instead.
 pnpm-lock.yaml linguist-generated=true
 uv.lock linguist-generated=true
+packages/api-client/src/generated/** linguist-generated=true

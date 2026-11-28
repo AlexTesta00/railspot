@@ -19,6 +19,8 @@ export default withVueTs(
     "**/test-results/",
     ".venv/",
     "apps/api/",
+    // Generated from the OpenAPI contract; verified by its drift test instead.
+    "packages/api-client/src/generated/",
   ]),
   pluginVue.configs["flat/recommended"],
   vueTsConfigs.strictTypeChecked,

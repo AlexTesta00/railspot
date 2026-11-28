@@ -4,3 +4,5 @@ pnpm-lock.yaml
 uv.lock
 # The OpenAPI contract is rendered by the API itself and checked by its contract test.
 apps/api/openapi.json
+# Generated TypeScript client, verified by its drift test (packages/api-client).
+packages/api-client/src/generated/
