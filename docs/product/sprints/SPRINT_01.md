@@ -5,7 +5,10 @@
   terms, and lay down the data contracts and reference data the next sprints build on. **No live
   integration and no railway feature** are in scope.
 - Branch: `feat/s01-data-feasibility`, merged into `main` through one pull request.
-- Status: **completed — awaiting Project Owner approval of the data gate before Sprint 2.**
+- Status: **completed and approved by the Project Owner on 2026-11-28, together with the data
+  gate**; merged into `main` through pull request
+  [AlexTesta00/railspot#1](https://github.com/AlexTesta00/railspot/pull/1). Commit references
+  are those on `main` after the rebase merge.
 
 ## Rules for this sprint
 
@@ -138,27 +141,27 @@
 
 | ID      | Task                                           | Outcome                                                                                       | Commits                                               |
 | ------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| S01-C01 | Close the Sprint 0 handoff                     | Rulesets and the verified Release run recorded                                                | `7f83969`                                             |
-| S01-C02 | Plan the sprint                                | This plan; roadmap updated                                                                    | `9edeede`                                             |
-| S01-C03 | Data-source feasibility study                  | 25 records, legal framework, questions by owner, recommendations                              | `26316ec`                                             |
-| S01-C04 | Licence register and dependency licence policy | Policy check in CI: 479 packages, 2 waivers, 0 violations; dataset licence register           | `9791d98`, `c7800ad`, `078a515`                       |
-| S01-C05 | Data contracts and validation                  | Six schemas; validator for schemas, documents, cross-file references and document links       | `ae78fd5`, `362e618`, `8f9c64f`, `1848e68`, `89842ef` |
-| S01-C06 | Data source registry                           | 25 entries, all disabled: 6 need no authorization, 16 need one, 3 are internal or absent      | `935e936`                                             |
-| S01-C07 | Pilot station catalogue                        | Seven stations, every value with provenance; the Rimini UIC code is marked as conflicting     | `9125833`                                             |
-| S01-C08 | Coverage register                              | 42 station-dimension entries, all `candidate`: nothing is authorized, integrated or validated | `1f6409e`                                             |
-| S01-C09 | Simulated fixture for AS-001                   | Only the reported facts, eight explicit unknowns, no invented date, time or formation         | `17dbd73`                                             |
-| S01-C10 | Provider contract                              | Contract for future adapters and ADR-0009                                                     | `e65c641`                                             |
-| S01-C11 | Business track                                 | Discovery plan (no fieldwork yet); risk register extended to R-17                             | `f26b858`, `97cdd81`                                  |
-| S01-C12 | Data gate, report and handoff                  | ADR-0010 (proposed), guides, this report, the handoff and the pull request                    | `c28a16f`, `43602ff` and the report commit            |
+| S01-C01 | Close the Sprint 0 handoff                     | Rulesets and the verified Release run recorded                                                | `9ece318`                                             |
+| S01-C02 | Plan the sprint                                | This plan; roadmap updated                                                                    | `bc39cc6`                                             |
+| S01-C03 | Data-source feasibility study                  | 25 records, legal framework, questions by owner, recommendations                              | `990d5e6`                                             |
+| S01-C04 | Licence register and dependency licence policy | Policy check in CI: 479 packages, 2 waivers, 0 violations; dataset licence register           | `e5bdc30`, `e708597`, `fee4113`                       |
+| S01-C05 | Data contracts and validation                  | Six schemas; validator for schemas, documents, cross-file references and document links       | `ac94b59`, `9a08ec6`, `2733451`, `c018743`, `4ae75c2` |
+| S01-C06 | Data source registry                           | 25 entries, all disabled: 6 need no authorization, 16 need one, 3 are internal or absent      | `6c21f06`                                             |
+| S01-C07 | Pilot station catalogue                        | Seven stations, every value with provenance; the Rimini UIC code is marked as conflicting     | `ab2543e`                                             |
+| S01-C08 | Coverage register                              | 42 station-dimension entries, all `candidate`: nothing is authorized, integrated or validated | `c918800`                                             |
+| S01-C09 | Simulated fixture for AS-001                   | Only the reported facts, eight explicit unknowns, no invented date, time or formation         | `4e04e21`                                             |
+| S01-C10 | Provider contract                              | Contract for future adapters and ADR-0009                                                     | `35512b1`                                             |
+| S01-C11 | Business track                                 | Discovery plan (no fieldwork yet); risk register extended to R-17                             | `45317a5`, `5ab2c58`                                  |
+| S01-C12 | Data gate, report and handoff                  | ADR-0010 (proposed), guides, this report, the handoff and the pull request                    | `fcd0c33`, `e1891b9` and the report commit            |
 
 ### Deviations from the plan
 
 - The tooling commits use `chore(tools)` instead of `feat(tools)`: repository tooling is not a
   product feature and must not trigger a release. The workspace package was added together with the
-  validator (`362e618`) instead of in a commit of its own.
+  validator (`9a08ec6`) instead of in a commit of its own.
 - The package uses the `src` layout: `tools/src/railspot_tools/`.
-- Added during the sprint: the `validation` status of sourced values (`8f9c64f`), the
-  document-link check that keeps the registry consistent with the study (`1848e68`), and the
+- Added during the sprint: the `validation` status of sourced values (`2733451`), the
+  document-link check that keeps the registry consistent with the study (`c018743`), and the
   `public-download` access value, so that files without an open licence are not presented as open
   data.
 
