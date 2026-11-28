@@ -5,11 +5,126 @@ export type ClientOptions = {
 };
 
 /**
+ * AttributionModel
+ *
+ * Credit required by the licence of a source whose data the response contains.
+ */
+export type AttributionModel = {
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Licence
+     */
+    licence: string;
+    /**
+     * Licence Url
+     */
+    licence_url: string | null;
+};
+
+/**
+ * CallModel
+ *
+ * A train run at one stop.
+ */
+export type CallModel = {
+    /**
+     * Sequence
+     */
+    sequence: number;
+    stop: StopModel;
+    /**
+     * Arrival
+     *
+     * Scheduled arrival (UTC); null at the origin.
+     */
+    arrival: string | null;
+    /**
+     * Departure
+     *
+     * Scheduled departure (UTC); null at the destination.
+     */
+    departure: string | null;
+    platform: SourcedText;
+};
+
+/**
+ * CoverageEntryModel
+ *
+ * Coverage of one dimension at one station.
+ */
+export type CoverageEntryModel = {
+    /**
+     * Station
+     */
+    station: string;
+    dimension: Dimension;
+    /**
+     * none, candidate, authorized, integrated or validated.
+     */
+    status: CoverageStatus;
+    /**
+     * Sources
+     */
+    sources: Array<string>;
+    /**
+     * Note
+     */
+    note: string;
+};
+
+/**
+ * CoverageModel
+ *
+ * The coverage register: what RailSpot can and cannot tell, per station and dimension.
+ */
+export type CoverageModel = {
+    /**
+     * As Of
+     */
+    as_of: string;
+    /**
+     * Entries
+     */
+    entries: Array<CoverageEntryModel>;
+};
+
+/**
+ * CoverageStatus
+ *
+ * How far a dimension is covered at a station, from no source to measured accuracy.
+ */
+export type CoverageStatus = 'none' | 'candidate' | 'authorized' | 'integrated' | 'validated';
+
+/**
  * DependencyState
  *
  * Whether a dependency can serve requests, or why not.
  */
 export type DependencyState = 'ready' | 'not-configured' | 'unreachable' | 'not-migrated';
+
+/**
+ * Dimension
+ *
+ * What a coverage entry is about.
+ */
+export type Dimension = 'timetable' | 'realtime' | 'platform-assignment' | 'formation' | 'platform-geometry' | 'station-navigation';
+
+/**
+ * HTTPValidationError
+ */
+export type HttpValidationError = {
+    /**
+     * Detail
+     */
+    detail?: Array<ValidationError>;
+};
 
 /**
  * HealthStatus
@@ -32,6 +147,101 @@ export type HealthStatus = {
 };
 
 /**
+ * Mode
+ *
+ * Transport mode of a trip, from the timetable's route type.
+ */
+export type Mode = 'rail' | 'bus' | 'other';
+
+/**
+ * PointModel
+ *
+ * WGS 84 position in decimal degrees.
+ */
+export type PointModel = {
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+};
+
+/**
+ * Problem
+ *
+ * An error, as RFC 9457 problem details.
+ */
+export type Problem = {
+    /**
+     * Type
+     */
+    type?: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Status
+     */
+    status: number;
+    /**
+     * Detail
+     */
+    detail: string;
+};
+
+/**
+ * ProvenanceModel
+ *
+ * Origin, timing and status of a value.
+ */
+export type ProvenanceModel = {
+    /**
+     * Source
+     *
+     * Id of the source in the source registry.
+     */
+    source: string;
+    /**
+     * Retrieved At
+     *
+     * When RailSpot obtained the value (UTC).
+     */
+    retrieved_at: string;
+    /**
+     * scheduled, observed, inferred or reported.
+     */
+    status: Status;
+    /**
+     * Observed At
+     */
+    observed_at?: string | null;
+    /**
+     * Valid From
+     */
+    valid_from?: string | null;
+    /**
+     * Valid Until
+     *
+     * After this instant the value is stale.
+     */
+    valid_until?: string | null;
+    /**
+     * Evidence
+     */
+    evidence?: string | null;
+    validation?: Validation | null;
+    uncertainty?: UncertaintyModel | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
  * ReadinessStatus
  *
  * Readiness of the API process and of its database.
@@ -47,6 +257,309 @@ export type ReadinessStatus = {
      * State of the database.
      */
     database: DependencyState;
+};
+
+/**
+ * SourcedPoint
+ *
+ * A position with its provenance, or null with the reason it is unknown.
+ */
+export type SourcedPoint = {
+    value: PointModel | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
+ * SourcedText
+ *
+ * A text value with its provenance, or null with the reason it is unknown.
+ */
+export type SourcedText = {
+    /**
+     * Value
+     */
+    value: string | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
+ * StationDetail
+ *
+ * One station.
+ */
+export type StationDetail = {
+    station: StationModel;
+    /**
+     * Attributions
+     */
+    attributions: Array<AttributionModel>;
+};
+
+/**
+ * StationIdentifiersModel
+ *
+ * External identifiers of a station.
+ */
+export type StationIdentifiersModel = {
+    /**
+     * OpenStreetMap element (type/id).
+     */
+    osm: SourcedText;
+    /**
+     * UIC station code.
+     */
+    uic: SourcedText;
+    /**
+     * EU Register of Infrastructure operational point.
+     */
+    rinf: SourcedText;
+};
+
+/**
+ * StationList
+ *
+ * Result of a station search.
+ */
+export type StationList = {
+    /**
+     * Results
+     */
+    results: Array<StationMatchModel>;
+    /**
+     * Attributions
+     */
+    attributions: Array<AttributionModel>;
+};
+
+/**
+ * StationMatchModel
+ *
+ * A station found by a search.
+ */
+export type StationMatchModel = {
+    station: StationModel;
+    /**
+     * Distance M
+     *
+     * Great-circle distance from the searched position, in metres.
+     */
+    distance_m: number | null;
+};
+
+/**
+ * StationModel
+ *
+ * A station of the catalogue.
+ */
+export type StationModel = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Pilot
+     *
+     * Whether the station is a pilot station of the roadmap.
+     */
+    pilot: boolean;
+    name: SourcedText;
+    /**
+     * Position of the station, not of any platform.
+     */
+    location: SourcedPoint;
+    identifiers: StationIdentifiersModel;
+};
+
+/**
+ * Status
+ *
+ * How the source came to state the value.
+ */
+export type Status = 'scheduled' | 'observed' | 'inferred' | 'reported';
+
+/**
+ * StopModel
+ *
+ * A stop as published by the timetable.
+ */
+export type StopModel = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    location: PointModel | null;
+};
+
+/**
+ * TimetableModel
+ *
+ * An imported timetable and whether it covers the requested date.
+ */
+export type TimetableModel = {
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Retrieved At
+     */
+    retrieved_at: string;
+    /**
+     * First Service Date
+     */
+    first_service_date: string;
+    /**
+     * Last Service Date
+     */
+    last_service_date: string;
+    /**
+     * Covers Service Date
+     */
+    covers_service_date: boolean;
+};
+
+/**
+ * TrainRunList
+ *
+ * Runs of a public number on a service date.
+ *
+ * An empty list with no timetable covering the date means the date is not covered, not that no
+ * such train exists.
+ */
+export type TrainRunList = {
+    /**
+     * Number
+     *
+     * The number searched, in canonical form.
+     */
+    number: string;
+    /**
+     * Service Date
+     */
+    service_date: string;
+    /**
+     * Runs
+     */
+    runs: Array<TrainRunModel>;
+    /**
+     * Timetables
+     */
+    timetables: Array<TimetableModel>;
+    /**
+     * Attributions
+     */
+    attributions: Array<AttributionModel>;
+};
+
+/**
+ * TrainRunModel
+ *
+ * A scheduled train run.
+ */
+export type TrainRunModel = {
+    /**
+     * Operator
+     */
+    operator: string;
+    /**
+     * Numbers
+     *
+     * Public numbers; several when the train changes number.
+     */
+    numbers: Array<string>;
+    /**
+     * Service Date
+     */
+    service_date: string;
+    mode: Mode;
+    /**
+     * Route
+     */
+    route: string | null;
+    /**
+     * Headsign
+     */
+    headsign: string | null;
+    /**
+     * Calls
+     */
+    calls: Array<CallModel>;
+    provenance: ProvenanceModel;
+};
+
+/**
+ * UncertaintyModel
+ *
+ * Uncertainty of a value: unknown, or a range in SI units.
+ */
+export type UncertaintyModel = {
+    /**
+     * Kind
+     */
+    kind: 'unknown' | 'range';
+    /**
+     * Lower
+     */
+    lower?: number | null;
+    /**
+     * Upper
+     */
+    upper?: number | null;
+    unit?: Unit | null;
+};
+
+/**
+ * Unit
+ *
+ * SI units an uncertainty range can be expressed in.
+ */
+export type Unit = 'm' | 's' | 'deg';
+
+/**
+ * Validation
+ *
+ * How far the value has been checked against other evidence.
+ */
+export type Validation = 'unverified' | 'corroborated' | 'conflicting' | 'verified';
+
+/**
+ * ValidationError
+ */
+export type ValidationError = {
+    /**
+     * Location
+     */
+    loc: Array<string | number>;
+    /**
+     * Message
+     */
+    msg: string;
+    /**
+     * Error Type
+     */
+    type: string;
+    /**
+     * Input
+     */
+    input?: unknown;
+    /**
+     * Context
+     */
+    ctx?: {
+        [key: string]: unknown;
+    };
 };
 
 export type GetHealthData = {
@@ -89,3 +602,179 @@ export type GetReadinessResponses = {
 };
 
 export type GetReadinessResponse = GetReadinessResponses[keyof GetReadinessResponses];
+
+export type SearchStationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Q
+         *
+         * Part of the name; case and accents are ignored.
+         */
+        q?: string | null;
+        /**
+         * Lat
+         *
+         * Latitude (WGS 84).
+         */
+        lat?: number | null;
+        /**
+         * Lon
+         *
+         * Longitude (WGS 84).
+         */
+        lon?: number | null;
+        /**
+         * Radius M
+         *
+         * Search radius around lat/lon, in m.
+         */
+        radius_m?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/stations';
+};
+
+export type SearchStationsErrors = {
+    /**
+     * The query cannot be answered as asked
+     */
+    422: Problem;
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type SearchStationsError = SearchStationsErrors[keyof SearchStationsErrors];
+
+export type SearchStationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: StationList;
+};
+
+export type SearchStationsResponse = SearchStationsResponses[keyof SearchStationsResponses];
+
+export type GetStationData = {
+    body?: never;
+    path: {
+        /**
+         * Station Id
+         */
+        station_id: string;
+    };
+    query?: never;
+    url: '/api/v1/stations/{station_id}';
+};
+
+export type GetStationErrors = {
+    /**
+     * Not found
+     */
+    404: Problem;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type GetStationError = GetStationErrors[keyof GetStationErrors];
+
+export type GetStationResponses = {
+    /**
+     * Successful Response
+     */
+    200: StationDetail;
+};
+
+export type GetStationResponse = GetStationResponses[keyof GetStationResponses];
+
+export type GetCoverageData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Station
+         */
+        station?: string | null;
+    };
+    url: '/api/v1/coverage';
+};
+
+export type GetCoverageErrors = {
+    /**
+     * Not found
+     */
+    404: Problem;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type GetCoverageError = GetCoverageErrors[keyof GetCoverageErrors];
+
+export type GetCoverageResponses = {
+    /**
+     * Successful Response
+     */
+    200: CoverageModel;
+};
+
+export type GetCoverageResponse = GetCoverageResponses[keyof GetCoverageResponses];
+
+export type FindTrainRunsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Number
+         *
+         * Public number.
+         */
+        number: string;
+        /**
+         * Service Date
+         *
+         * Service date in the operator's time zone (YYYY-MM-DD).
+         */
+        service_date: string;
+    };
+    url: '/api/v1/train-runs';
+};
+
+export type FindTrainRunsErrors = {
+    /**
+     * The query cannot be answered as asked
+     */
+    422: Problem;
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type FindTrainRunsError = FindTrainRunsErrors[keyof FindTrainRunsErrors];
+
+export type FindTrainRunsResponses = {
+    /**
+     * Successful Response
+     */
+    200: TrainRunList;
+};
+
+export type FindTrainRunsResponse = FindTrainRunsResponses[keyof FindTrainRunsResponses];

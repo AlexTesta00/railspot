@@ -1,0 +1,14 @@
+"""The use cases the HTTP layer serves, assembled by the composition root."""
+
+from dataclasses import dataclass
+
+lazy from railspot_api.application.catalogue import Catalogue
+lazy from railspot_api.application.timetable import TimetableQueries
+
+
+@dataclass(frozen=True, slots=True)
+class Services:
+    """Use cases of one application instance."""
+
+    catalogue: Catalogue
+    timetable: TimetableQueries

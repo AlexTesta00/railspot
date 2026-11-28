@@ -12,9 +12,22 @@ lazy from collections.abc import AsyncIterator
 from fastapi import FastAPI
 lazy from fastapi.routing import APIRoute
 
+from railspot_api.application.catalogue import Catalogue
+from railspot_api.application.services import Services
+from railspot_api.application.timetable import TimetableQueries
+from railspot_api.http.errors import install_error_handlers
 from railspot_api.http.health import build_health_router
 from railspot_api.http.readiness import build_readiness_router
+from railspot_api.http.stations import build_station_router
+from railspot_api.http.train_runs import build_train_run_router
 from railspot_api.infrastructure.database import Database, expected_revision
+from railspot_api.infrastructure.repositories import (
+    SqlAttributionRepository,
+    SqlCoverageRepository,
+    SqlStationRepository,
+    SqlTimetableRepository,
+    UnconfiguredDatabase,
+)
 from railspot_api.logging_setup import configure_logging
 from railspot_api.settings import Settings
 
@@ -31,16 +44,19 @@ def _operation_id(route: APIRoute) -> str:
     return route.name
 
 
-def create_app(settings: Settings) -> FastAPI:
+def create_app(settings: Settings, *, services: Services | None = None) -> FastAPI:
     """Build a FastAPI application from explicit settings.
 
     Args:
         settings: Configuration of the application instance.
+        services: Use cases to serve; built on the configured database when omitted (tests pass
+            their own).
 
     Returns:
         The configured FastAPI application.
     """
     database = _database(settings)
+    served = services or _services(database)
     revision = expected_revision()
 
     @asynccontextmanager
@@ -68,7 +84,28 @@ def create_app(settings: Settings) -> FastAPI:
             check=None if database is None else partial(database.state, revision)
         )
     )
+    app.include_router(build_station_router(served.catalogue))
+    app.include_router(build_train_run_router(served.timetable))
+    install_error_handlers(app)
     return app
+
+
+def _services(database: Database | None) -> Services:
+    """The use cases over the database, or over a stand-in that reports it missing."""
+    if database is None:
+        missing = UnconfiguredDatabase()
+        return Services(
+            catalogue=Catalogue(missing, missing, missing),
+            timetable=TimetableQueries(missing, missing),
+        )
+    engine = database.engine
+    attributions = SqlAttributionRepository(engine)
+    return Services(
+        catalogue=Catalogue(
+            SqlStationRepository(engine), SqlCoverageRepository(engine), attributions
+        ),
+        timetable=TimetableQueries(SqlTimetableRepository(engine), attributions),
+    )
 
 
 def _database(settings: Settings) -> Database | None:
