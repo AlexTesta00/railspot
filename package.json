@@ -13,18 +13,23 @@
   "scripts": {
     "prepare": "lefthook install",
     "dev:api": "uv run uvicorn railspot_api.main:app_factory --factory --reload --host 127.0.0.1 --port 8000",
+    "dev:web": "pnpm --filter @railspot/web dev",
     "api:generate": "uv run python -m railspot_api.openapi apps/api/openapi.json",
     "format": "prettier --write . && uv run ruff format",
     "format:check": "prettier --check . && uv run ruff format --check",
     "lint": "pnpm run lint:py",
     "lint:fix": "uv run ruff check --fix",
     "lint:py": "uv run ruff check",
-    "typecheck": "pnpm run typecheck:py",
+    "typecheck": "pnpm run typecheck:js && pnpm run typecheck:py",
+    "typecheck:js": "pnpm --recursive run typecheck",
     "typecheck:py": "uv run mypy",
-    "test": "pnpm run test:py",
+    "test": "pnpm run test:js && pnpm run test:py",
+    "test:js": "pnpm --recursive run test",
     "test:py": "uv run pytest",
-    "test:coverage": "pnpm run test:coverage:py",
-    "test:coverage:py": "uv run pytest --cov --cov-report=term-missing --cov-report=xml"
+    "test:coverage": "pnpm run test:coverage:js && pnpm run test:coverage:py",
+    "test:coverage:js": "pnpm --recursive run test:coverage",
+    "test:coverage:py": "uv run pytest --cov --cov-report=term-missing --cov-report=xml",
+    "build": "pnpm --recursive run build"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",

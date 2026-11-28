@@ -1,0 +1,21 @@
+{
+  "app": {
+    "name": "RailSpot",
+    "skipToContent": "Vai al contenuto principale",
+    "homeLink": "RailSpot, pagina iniziale",
+    "developmentNotice": "Prototipo tecnico in sviluppo: le indicazioni ferroviarie non sono ancora disponibili."
+  },
+  "pageTitle": {
+    "home": "RailSpot",
+    "notFound": "Pagina non trovata · RailSpot"
+  },
+  "home": {
+    "heading": "RailSpot",
+    "tagline": "RailSpot ti aiuterà a sapere dove attendere il treno sul marciapiede e come raggiungere la coincidenza."
+  },
+  "notFound": {
+    "heading": "Pagina non trovata",
+    "description": "L'indirizzo richiesto non esiste.",
+    "backHome": "Torna alla pagina iniziale"
+  }
+}
