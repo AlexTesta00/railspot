@@ -6,7 +6,7 @@ moving towards the commercial beta. Sprint numbers are unrelated to release vers
 
 | Sprint | Theme                  | Main outcomes                                                                                                                             | Status    |
 | ------ | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 0      | Engineering foundation | Monorepo, minimal API and web app, toolchain, quality gates, CI, Renovate, semantic-release, governance docs, tag 0.0.1                   | In review |
+| 0      | Engineering foundation | Monorepo, minimal API and web app, toolchain, quality gates, CI, Renovate, semantic-release, governance docs, tag 0.0.1                   | Completed |
 | 1      | Data feasibility       | Source study (access, licence, commercial reuse, rate limits), initial station catalogue, provider contracts, fixtures, coverage register | Proposed  |
 | 2      | Railway domain         | Entities, PostgreSQL/PostGIS, Alembic migrations, station and train-run search, import-contract checks                                    | Planned   |
 | 3      | Train digital twin     | Rolling-stock catalogue, formations, orientation, coaches, doors                                                                          | Planned   |
