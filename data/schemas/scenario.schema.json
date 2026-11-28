@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reference scenario",
+  "description": "A machine-readable acceptance scenario (docs/product/ACCEPTANCE_SCENARIOS.md). It holds only reported facts and explicit unknowns; it never represents current or live data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "title",
+    "nature",
+    "description",
+    "documentation",
+    "provenance",
+    "legs",
+    "interchanges",
+    "unknowns",
+    "expected_outputs"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^as-[0-9]{3}$" },
+    "title": { "$ref": "common.schema.json#/$defs/text" },
+    "nature": {
+      "description": "simulated: modelled on a real trip, not to be read as current information; historical: a dated past observation; synthetic: invented for testing.",
+      "enum": ["simulated", "historical", "synthetic"]
+    },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "documentation": {
+      "type": "string",
+      "pattern": "^docs/product/ACCEPTANCE_SCENARIOS\\.md#[a-z0-9-]+$"
+    },
+    "provenance": { "$ref": "provenance.schema.json" },
+    "legs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/leg" }
+    },
+    "interchanges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["station", "theoretical_transfer_minutes"],
+        "properties": {
+          "station": { "$ref": "common.schema.json#/$defs/slug" },
+          "theoretical_transfer_minutes": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/text" }
+    },
+    "expected_outputs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "arrival-coach-position",
+          "door-recommendation",
+          "station-path",
+          "departure-coach-position",
+          "walking-distance",
+          "walking-time",
+          "transfer-margin",
+          "provenance",
+          "reliability",
+          "missing-information"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "stop": {
+      "oneOf": [
+        {
+          "description": "A station of the catalogue.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["station"],
+          "properties": { "station": { "$ref": "common.schema.json#/$defs/slug" } }
+        },
+        {
+          "description": "A station not in the catalogue yet, by name only.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": { "name": { "$ref": "common.schema.json#/$defs/text" } }
+        }
+      ]
+    },
+    "leg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "train",
+        "coach",
+        "from",
+        "to",
+        "service_date",
+        "scheduled_departure",
+        "scheduled_arrival",
+        "platforms"
+      ],
+      "properties": {
+        "sequence": { "type": "integer", "minimum": 1 },
+        "train": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["category", "number"],
+          "properties": {
+            "category": { "$ref": "common.schema.json#/$defs/text" },
+            "number": { "type": "string", "pattern": "^[0-9]{1,5}$" }
+          }
+        },
+        "coach": { "type": ["string", "null"], "minLength": 1 },
+        "from": { "$ref": "#/$defs/stop" },
+        "to": { "$ref": "#/$defs/stop" },
+        "service_date": {
+          "anyOf": [{ "$ref": "common.schema.json#/$defs/date" }, { "type": "null" }]
+        },
+        "scheduled_departure": {
+          "anyOf": [{ "$ref": "common.schema.json#/$defs/utc_timestamp" }, { "type": "null" }]
+        },
+        "scheduled_arrival": {
+          "anyOf": [{ "$ref": "common.schema.json#/$defs/utc_timestamp" }, { "type": "null" }]
+        },
+        "platforms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["departure", "arrival"],
+          "properties": {
+            "departure": { "type": ["string", "null"], "minLength": 1 },
+            "arrival": { "type": ["string", "null"], "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

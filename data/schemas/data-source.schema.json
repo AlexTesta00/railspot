@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Data source registry",
+  "description": "Every source RailSpot has studied, with its access terms and RailSpot's authorization status. Details and evidence: docs/research/DATA_SOURCES.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "reviewed_on", "sources"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "reviewed_on": { "$ref": "common.schema.json#/$defs/date" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/source" }
+    }
+  },
+  "$defs": {
+    "need": {
+      "enum": [
+        "timetable",
+        "realtime",
+        "platform-assignment",
+        "formation",
+        "platform-geometry",
+        "station-navigation",
+        "station-identity",
+        "rolling-stock"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "owner",
+        "urls",
+        "access",
+        "formats",
+        "update_frequency",
+        "coverage",
+        "authentication",
+        "rate_limits",
+        "licence",
+        "commercial_reuse",
+        "commercial_reuse_basis",
+        "retention",
+        "authorization",
+        "enabled",
+        "needs",
+        "study",
+        "open_questions"
+      ],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/slug" },
+        "name": { "$ref": "common.schema.json#/$defs/text" },
+        "owner": { "$ref": "common.schema.json#/$defs/text" },
+        "urls": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/https_url" }
+        },
+        "access": {
+          "enum": [
+            "public-web-page",
+            "documented-public-api",
+            "open-data-download",
+            "registration-download",
+            "partner-api",
+            "internal",
+            "not-available"
+          ]
+        },
+        "formats": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/text" }
+        },
+        "update_frequency": { "$ref": "common.schema.json#/$defs/text" },
+        "coverage": { "$ref": "common.schema.json#/$defs/text" },
+        "authentication": { "$ref": "common.schema.json#/$defs/text" },
+        "rate_limits": { "$ref": "common.schema.json#/$defs/text" },
+        "licence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "spdx", "url"],
+          "properties": {
+            "name": { "$ref": "common.schema.json#/$defs/text" },
+            "spdx": {
+              "description": "SPDX identifier when the licence has one.",
+              "type": ["string", "null"]
+            },
+            "url": {
+              "anyOf": [{ "$ref": "common.schema.json#/$defs/https_url" }, { "type": "null" }]
+            }
+          }
+        },
+        "commercial_reuse": {
+          "enum": ["allowed", "allowed-with-conditions", "not-allowed", "unclear", "not-applicable"]
+        },
+        "commercial_reuse_basis": { "$ref": "common.schema.json#/$defs/text" },
+        "retention": { "$ref": "common.schema.json#/$defs/text" },
+        "authorization": {
+          "description": "RailSpot's legal basis for using the source: not-required (the published licence suffices), required-not-obtained, obtained (written authorization on file), not-applicable (internal sources).",
+          "enum": ["not-required", "required-not-obtained", "obtained", "not-applicable"]
+        },
+        "enabled": {
+          "description": "Whether adapters may read from the source.",
+          "type": "boolean"
+        },
+        "needs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/need" }
+        },
+        "study": {
+          "description": "Anchor of the source's record in the feasibility study.",
+          "type": "string",
+          "pattern": "^docs/research/DATA_SOURCES\\.md#[a-z0-9-]+$"
+        },
+        "open_questions": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/text" }
+        }
+      },
+      "if": { "properties": { "enabled": { "const": true } } },
+      "then": { "properties": { "authorization": { "enum": ["not-required", "obtained"] } } }
+    }
+  }
+}

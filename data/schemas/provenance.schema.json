@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Provenance",
+  "description": "Origin, timing and status of a datum. Every railway datum RailSpot records carries one (AGENTS.md, data integrity rules).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source", "retrieved_at", "status"],
+  "properties": {
+    "source": {
+      "description": "Id of the source in data/reference/sources.json.",
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "retrieved_at": {
+      "description": "When RailSpot obtained the datum.",
+      "$ref": "common.schema.json#/$defs/utc_timestamp"
+    },
+    "observed_at": {
+      "description": "When the source observed, published or last edited the datum, if it says so.",
+      "$ref": "common.schema.json#/$defs/utc_timestamp"
+    },
+    "valid_from": {
+      "description": "Start of the validity period stated by the source.",
+      "$ref": "common.schema.json#/$defs/utc_timestamp"
+    },
+    "valid_until": {
+      "description": "End of the validity period; afterwards the datum is stale and must not be shown as current.",
+      "$ref": "common.schema.json#/$defs/utc_timestamp"
+    },
+    "status": {
+      "description": "scheduled: planned by the operator; observed: measured or published as a fact by the source; inferred: computed by RailSpot; reported: stated by a person and not independently verified.",
+      "enum": ["scheduled", "observed", "inferred", "reported"]
+    },
+    "evidence": {
+      "description": "The page, document or query result the value was read from.",
+      "$ref": "common.schema.json#/$defs/https_url"
+    },
+    "uncertainty": { "$ref": "#/$defs/uncertainty" },
+    "note": { "$ref": "common.schema.json#/$defs/text" }
+  },
+  "$defs": {
+    "uncertainty": {
+      "description": "Uncertainty of the value. A range is only recorded when the source or a validated model states it.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": { "kind": { "const": "unknown" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "lower", "upper", "unit"],
+          "properties": {
+            "kind": { "const": "range" },
+            "lower": { "type": "number" },
+            "upper": { "type": "number" },
+            "unit": { "enum": ["m", "s", "deg"] }
+          }
+        }
+      ]
+    },
+    "sourced": {
+      "description": "A value with its provenance, or an explicit null with the reason it is unknown. Combine with allOf to constrain the value type.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "provenance"],
+          "properties": {
+            "value": { "not": { "type": "null" } },
+            "provenance": { "$ref": "#" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "unknown_reason"],
+          "properties": {
+            "value": { "type": "null" },
+            "unknown_reason": { "$ref": "common.schema.json#/$defs/text" }
+          }
+        }
+      ]
+    }
+  }
+}

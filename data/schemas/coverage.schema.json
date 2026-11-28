@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Coverage register",
+  "description": "What RailSpot can and cannot tell for each station, per data dimension. Timetable, real-time, platform, formation, geometry and navigation coverage are always reported separately.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "as_of", "entries"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "as_of": { "$ref": "common.schema.json#/$defs/date" },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["station", "dimension", "status", "sources", "note"],
+      "properties": {
+        "station": { "$ref": "common.schema.json#/$defs/slug" },
+        "dimension": {
+          "enum": [
+            "timetable",
+            "realtime",
+            "platform-assignment",
+            "formation",
+            "platform-geometry",
+            "station-navigation"
+          ]
+        },
+        "status": {
+          "description": "none: no candidate source; candidate: a source exists but is not authorized or not integrated; authorized: lawful access confirmed; integrated: ingested by RailSpot; validated: accuracy measured and accepted.",
+          "enum": ["none", "candidate", "authorized", "integrated", "validated"]
+        },
+        "sources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/slug" }
+        },
+        "note": { "$ref": "common.schema.json#/$defs/text" }
+      },
+      "if": { "properties": { "status": { "const": "none" } } },
+      "then": { "properties": { "sources": { "maxItems": 0 } } },
+      "else": { "properties": { "sources": { "minItems": 1 } } }
+    }
+  }
+}
