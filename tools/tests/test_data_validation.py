@@ -199,6 +199,20 @@ def test_unknown_station_references_are_reported(data_root: Path) -> None:
     ]
 
 
+def test_references_without_reference_files_are_reported(data_root: Path) -> None:
+    (data_root / "reference/sources.json").unlink()
+    (data_root / "reference/stations.json").unlink()
+    _write(data_root / "reference/coverage.json", _coverage("example-station"))
+
+    unknown_station = "unknown station 'example-station' (not in reference/stations.json)"
+    unknown_source = "unknown source 'example-source' (not in reference/sources.json)"
+
+    assert _messages(data_root) == [
+        f"reference/coverage.json: {unknown_station}",
+        f"reference/coverage.json: {unknown_source}",
+    ]
+
+
 def test_duplicate_ids_are_reported(data_root: Path) -> None:
     _write_sources(data_root, SOURCE, SOURCE)
 
