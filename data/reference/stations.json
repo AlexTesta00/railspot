@@ -1,0 +1,486 @@
+{
+  "$schema": "../schemas/station.schema.json",
+  "attribution": [
+    {
+      "source": "openstreetmap",
+      "text": "© OpenStreetMap contributors",
+      "licence": "ODbL 1.0 (https://www.openstreetmap.org/copyright). Insubstantial extract: seven features, extracted once on 2026-11-28."
+    },
+    {
+      "source": "era-rinf",
+      "text": "Source: European Union Agency for Railways, Register of Infrastructure (RINF); data submitted by Rete Ferroviaria Italiana.",
+      "licence": "Reproduction authorised provided the source is acknowledged (ERA copyright notice); the data belong to the submitting infrastructure manager, and commercial reuse is to be confirmed with ERA and RFI."
+    }
+  ],
+  "stations": [
+    {
+      "id": "riccione",
+      "pilot": true,
+      "name": {
+        "value": "Riccione",
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:31Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/283986433",
+          "validation": "corroborated",
+          "note": "Matches the RINF operational point name 'RICCIONE'."
+        }
+      },
+      "location": {
+        "value": {
+          "lat": 43.9989786,
+          "lon": 12.6587388
+        },
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:31Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/283986433",
+          "validation": "unverified",
+          "note": "Position of the station node as mapped in OpenStreetMap, not of any platform."
+        }
+      },
+      "identifiers": {
+        "osm": {
+          "value": "node/283986433",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:31Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/283986433",
+            "validation": "verified"
+          }
+        },
+        "uic": {
+          "value": "8307101",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:31Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/283986433",
+            "validation": "unverified",
+            "note": "Community-mapped uic_ref. Its last five digits equal those of the RINF operational point IT07101; RINF does not publish UIC codes, so this is a consistency check, not a confirmation."
+          }
+        },
+        "rinf": {
+          "value": "IT07101",
+          "provenance": {
+            "source": "era-rinf",
+            "retrieved_at": "2026-11-28T22:07:10Z",
+            "status": "observed",
+            "evidence": "https://rinf.data.era.europa.eu/endpoint",
+            "validation": "verified",
+            "note": "Operational point http://data.europa.eu/949/operationalPoint/6f959672a8."
+          }
+        }
+      }
+    },
+    {
+      "id": "rimini",
+      "pilot": true,
+      "name": {
+        "value": "Rimini",
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:03Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/12294127310",
+          "validation": "corroborated",
+          "note": "Matches the RINF operational point name 'RIMINI'."
+        }
+      },
+      "location": {
+        "value": {
+          "lat": 44.0639662,
+          "lon": 12.5738207
+        },
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:03Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/12294127310",
+          "validation": "unverified",
+          "note": "Position of the station node as mapped in OpenStreetMap, not of any platform."
+        }
+      },
+      "identifiers": {
+        "osm": {
+          "value": "node/12294127310",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:03Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/12294127310",
+            "validation": "verified"
+          }
+        },
+        "uic": {
+          "value": "8313516",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:03Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/12294127310",
+            "validation": "conflicting",
+            "note": "Community-mapped uic_ref. For the other pilot stations the last five digits equal those of their RINF operational point, but this station's RINF id is IT05071. Confirm with an authoritative source before use."
+          }
+        },
+        "rinf": {
+          "value": "IT05071",
+          "provenance": {
+            "source": "era-rinf",
+            "retrieved_at": "2026-11-28T22:07:10Z",
+            "status": "observed",
+            "evidence": "https://rinf.data.era.europa.eu/endpoint",
+            "validation": "verified",
+            "note": "Operational point http://data.europa.eu/949/operationalPoint/c32b4f3021."
+          }
+        }
+      }
+    },
+    {
+      "id": "milano-centrale",
+      "pilot": true,
+      "name": {
+        "value": "Milano Centrale",
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:20Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/6067258870",
+          "validation": "corroborated",
+          "note": "Matches the RINF operational point name 'MILANO CENTRALE'."
+        }
+      },
+      "location": {
+        "value": {
+          "lat": 45.4858786,
+          "lon": 9.2042617
+        },
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:20Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/6067258870",
+          "validation": "unverified",
+          "note": "Position of the station node as mapped in OpenStreetMap, not of any platform."
+        }
+      },
+      "identifiers": {
+        "osm": {
+          "value": "node/6067258870",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:20Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/6067258870",
+            "validation": "verified"
+          }
+        },
+        "uic": {
+          "value": "8301700",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:20Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/6067258870",
+            "validation": "unverified",
+            "note": "Community-mapped uic_ref. Its last five digits equal those of the RINF operational point IT01700; RINF does not publish UIC codes, so this is a consistency check, not a confirmation."
+          }
+        },
+        "rinf": {
+          "value": "IT01700",
+          "provenance": {
+            "source": "era-rinf",
+            "retrieved_at": "2026-11-28T22:07:10Z",
+            "status": "observed",
+            "evidence": "https://rinf.data.era.europa.eu/endpoint",
+            "validation": "verified",
+            "note": "Operational point http://data.europa.eu/949/operationalPoint/3ec1d6e8b7."
+          }
+        }
+      }
+    },
+    {
+      "id": "bologna-centrale",
+      "pilot": true,
+      "name": {
+        "value": "Bologna Centrale",
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-07-01T15:29:44Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/12294207488",
+          "validation": "corroborated",
+          "note": "Matches the RINF operational point name 'BOLOGNA CENTRALE'."
+        }
+      },
+      "location": {
+        "value": {
+          "lat": 44.5058779,
+          "lon": 11.3433433
+        },
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-07-01T15:29:44Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/12294207488",
+          "validation": "unverified",
+          "note": "Position of the station node as mapped in OpenStreetMap, not of any platform."
+        }
+      },
+      "identifiers": {
+        "osm": {
+          "value": "node/12294207488",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-07-01T15:29:44Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/12294207488",
+            "validation": "verified"
+          }
+        },
+        "uic": {
+          "value": "8305043",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-07-01T15:29:44Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/12294207488",
+            "validation": "unverified",
+            "note": "Community-mapped uic_ref. Its last five digits equal those of the RINF operational point IT05043; RINF does not publish UIC codes, so this is a consistency check, not a confirmation."
+          }
+        },
+        "rinf": {
+          "value": "IT05043",
+          "provenance": {
+            "source": "era-rinf",
+            "retrieved_at": "2026-11-28T22:07:10Z",
+            "status": "observed",
+            "evidence": "https://rinf.data.era.europa.eu/endpoint",
+            "validation": "verified",
+            "note": "Operational point http://data.europa.eu/949/operationalPoint/c261f41555. The underground high-speed station is a separate operational point (IT05046)."
+          }
+        }
+      }
+    },
+    {
+      "id": "roma-termini",
+      "pilot": true,
+      "name": {
+        "value": "Roma Termini",
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:05Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/251904108",
+          "validation": "corroborated",
+          "note": "Matches the RINF operational point name 'ROMA TERMINI'."
+        }
+      },
+      "location": {
+        "value": {
+          "lat": 41.9005815,
+          "lon": 12.5025272
+        },
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:05Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/251904108",
+          "validation": "unverified",
+          "note": "Position of the station node as mapped in OpenStreetMap, not of any platform."
+        }
+      },
+      "identifiers": {
+        "osm": {
+          "value": "node/251904108",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:05Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/251904108",
+            "validation": "verified"
+          }
+        },
+        "uic": {
+          "value": "8308409",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:05Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/251904108",
+            "validation": "unverified",
+            "note": "Community-mapped uic_ref. Its last five digits equal those of the RINF operational point IT08409; RINF does not publish UIC codes, so this is a consistency check, not a confirmation."
+          }
+        },
+        "rinf": {
+          "value": "IT08409",
+          "provenance": {
+            "source": "era-rinf",
+            "retrieved_at": "2026-11-28T22:07:10Z",
+            "status": "observed",
+            "evidence": "https://rinf.data.era.europa.eu/endpoint",
+            "validation": "verified",
+            "note": "Operational point http://data.europa.eu/949/operationalPoint/2cc77c90f5."
+          }
+        }
+      }
+    },
+    {
+      "id": "firenze-santa-maria-novella",
+      "pilot": true,
+      "name": {
+        "value": "Firenze Santa Maria Novella",
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:23Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/1835203780",
+          "validation": "corroborated",
+          "note": "Matches the RINF operational point name 'FIRENZE SANTA MARIA NOVELLA'."
+        }
+      },
+      "location": {
+        "value": {
+          "lat": 43.7775719,
+          "lon": 11.2474177
+        },
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:23Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/1835203780",
+          "validation": "unverified",
+          "note": "Position of the station node as mapped in OpenStreetMap, not of any platform."
+        }
+      },
+      "identifiers": {
+        "osm": {
+          "value": "node/1835203780",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:23Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/1835203780",
+            "validation": "verified"
+          }
+        },
+        "uic": {
+          "value": "8306421",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:23Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/1835203780",
+            "validation": "unverified",
+            "note": "Community-mapped uic_ref. Its last five digits equal those of the RINF operational point IT06421; RINF does not publish UIC codes, so this is a consistency check, not a confirmation."
+          }
+        },
+        "rinf": {
+          "value": "IT06421",
+          "provenance": {
+            "source": "era-rinf",
+            "retrieved_at": "2026-11-28T22:07:10Z",
+            "status": "observed",
+            "evidence": "https://rinf.data.era.europa.eu/endpoint",
+            "validation": "verified",
+            "note": "Operational point http://data.europa.eu/949/operationalPoint/ff0df73886."
+          }
+        }
+      }
+    },
+    {
+      "id": "napoli-centrale",
+      "pilot": true,
+      "name": {
+        "value": "Napoli Centrale",
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:24Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/9126486961",
+          "validation": "corroborated",
+          "note": "Matches the RINF operational point name 'NAPOLI CENTRALE'."
+        }
+      },
+      "location": {
+        "value": {
+          "lat": 40.8530238,
+          "lon": 14.2731399
+        },
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-28T22:06:26Z",
+          "observed_at": "2026-09-28T22:56:24Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/9126486961",
+          "validation": "unverified",
+          "note": "Position of the station node as mapped in OpenStreetMap, not of any platform."
+        }
+      },
+      "identifiers": {
+        "osm": {
+          "value": "node/9126486961",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:24Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/9126486961",
+            "validation": "verified"
+          }
+        },
+        "uic": {
+          "value": "8309218",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-28T22:06:26Z",
+            "observed_at": "2026-09-28T22:56:24Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/9126486961",
+            "validation": "unverified",
+            "note": "Community-mapped uic_ref. Its last five digits equal those of the RINF operational point IT09218; RINF does not publish UIC codes, so this is a consistency check, not a confirmation."
+          }
+        },
+        "rinf": {
+          "value": "IT09218",
+          "provenance": {
+            "source": "era-rinf",
+            "retrieved_at": "2026-11-28T22:07:10Z",
+            "status": "observed",
+            "evidence": "https://rinf.data.era.europa.eu/endpoint",
+            "validation": "verified",
+            "note": "Operational point http://data.europa.eu/949/operationalPoint/a03598c164."
+          }
+        }
+      }
+    }
+  ]
+}
