@@ -7,8 +7,8 @@ Project Owner and must never be treated as permanent or current information.
 ## AS-001 — Riccione → Milano Centrale → Brescia, with a connection
 
 Status: **not implementable yet** (needs the train digital twin, the station digital twin, the
-transfer engine and authorized data — Sprints 3 to 7). A machine-readable fixture marked as
-simulated will be defined with the data contracts in Sprint 1.
+transfer engine and authorized data — Sprints 3 to 7). Machine-readable fixture, marked as
+simulated: [`data/fixtures/scenarios/as-001.json`](../../data/fixtures/scenarios/as-001.json).
 
 ### Given
 
