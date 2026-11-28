@@ -13,6 +13,7 @@ dev = [
   "coverage==7.17.5",
   "httpx2==2.16.2",
   "hypothesis==6.170.17",
+  "import-linter==2.17",
   "mypy==2.4.1",
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
@@ -70,6 +71,52 @@ ban-relative-imports = "all"
 [tool.ruff.lint.flake8-type-checking]
 # Pydantic resolves field annotations at runtime: never move those imports under TYPE_CHECKING.
 runtime-evaluated-base-classes = ["pydantic.BaseModel", "pydantic_settings.BaseSettings"]
+
+# --- import-linter: module boundaries (docs/architecture/OVERVIEW.md) -------------------------
+[tool.importlinter]
+root_packages = ["railspot_api"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers: entry points, then HTTP or infrastructure, then use cases, then the domain"
+type = "layers"
+layers = [
+  "railspot_api.main | railspot_api.cli",
+  "railspot_api.http | railspot_api.infrastructure",
+  "railspot_api.application",
+  "railspot_api.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "The domain is pure Python: no framework, ORM, driver or HTTP client"
+type = "forbidden"
+source_modules = ["railspot_api.domain"]
+forbidden_modules = [
+  "alembic",
+  "asyncpg",
+  "fastapi",
+  "httpx",
+  "httpx2",
+  "pydantic",
+  "pydantic_settings",
+  "sqlalchemy",
+  "starlette",
+  "uvicorn",
+]
+
+[[tool.importlinter.contracts]]
+name = "The use cases know no web framework, ORM or driver"
+type = "forbidden"
+source_modules = ["railspot_api.application"]
+forbidden_modules = [
+  "alembic",
+  "asyncpg",
+  "fastapi",
+  "pydantic",
+  "sqlalchemy",
+  "starlette",
+  "uvicorn",
+]
 
 # --- mypy: static type checking ------------------------------------------------------------
 [tool.mypy]

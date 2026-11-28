@@ -23,7 +23,7 @@
     "lint": "pnpm run lint:js && pnpm run lint:py",
     "lint:fix": "eslint --fix . && uv run ruff check --fix",
     "lint:js": "eslint --max-warnings=0 .",
-    "lint:py": "uv run ruff check",
+    "lint:py": "uv run ruff check && uv run lint-imports",
     "typecheck": "pnpm run typecheck:js && pnpm run typecheck:py",
     "typecheck:js": "pnpm --recursive run typecheck",
     "typecheck:py": "uv run mypy",

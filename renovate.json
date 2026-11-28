@@ -144,7 +144,8 @@
         "httpx2",
         "jsonschema",
         "types-jsonschema",
-        "hypothesis"
+        "hypothesis",
+        "import-linter"
       ]
     },
     {
