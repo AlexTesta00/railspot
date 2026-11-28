@@ -79,3 +79,10 @@ sources whose terms forbid reuse are left out and discussed in the
 [source study](../docs/research/DATA_SOURCES.md). A status moves above `candidate` only with
 evidence: `authorized` needs the source's registry entry to allow use for the whole dimension,
 `integrated` needs an importer or adapter in the code, and `validated` needs measured accuracy.
+
+## Loading into the database
+
+The API's command line loads these files: `railspot-api import-reference` replaces the source
+registry, the station catalogue and the coverage register in one transaction, after checking them
+again ([CONTRIBUTING](../CONTRIBUTING.md#7-railway-data)). The API image ships `reference/` with the
+code of each release, and the Compose `migrate` job imports it before the API starts.

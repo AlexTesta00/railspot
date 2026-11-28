@@ -11,12 +11,14 @@ RailSpot is a commercial platform for predictive railway navigation: where a tra
 coach will be on the platform, which door to use and how to reach a connecting train. The vision,
 scope and roadmap live in [`docs/product/`](docs/product/).
 
-Current state (Sprint 1 — data feasibility): a FastAPI service with a liveness probe, a
-versioned OpenAPI contract, a generated TypeScript client, a neutral Vue web application, tests at
-every level, containers, CI/CD, Renovate and semantic-release; plus data contracts (JSON Schemas),
-a source registry, the pilot station catalogue, a coverage register and a simulated fixture, all
-validated in CI, and the data-source and licence studies. **No railway feature exists yet**, and
-no railway data source is integrated or enabled.
+Current state (Sprint 2 — railway domain): a FastAPI service with a pure railway domain model,
+PostgreSQL/PostGIS persistence with reversible migrations, importers for the reviewed reference
+data and for openly licensed GTFS timetables, and read-only `/api/v1` resources (station search,
+coverage, scheduled train runs) with provenance and attributions; plus the data contracts, the
+source registry, the station catalogue, the coverage register, the data-source and licence
+studies, a generated TypeScript client, a neutral Vue web application, tests at every level,
+containers, CI/CD, Renovate and semantic-release. **No live data, platform assignment, train
+formation or prediction exists yet**; only the Trenord timetable source is enabled.
 
 ## 2. Repository map
 
@@ -42,20 +44,22 @@ Directories are created only when they hold real content; do not add empty place
 
 ## 3. Commands (run from the repository root)
 
-| Command                            | Purpose                                                           |
-| ---------------------------------- | ----------------------------------------------------------------- |
-| `pnpm install`                     | Install JavaScript dependencies and the Git hooks                 |
-| `uv sync`                          | Install the Python workspace                                      |
-| `pnpm check`                       | Format check, lint, type-check, tests with coverage, build        |
-| `pnpm format`                      | Apply Prettier and Ruff formatting                                |
-| `pnpm lint:fix`                    | Apply safe lint fixes (ESLint, Ruff)                              |
-| `pnpm test:e2e`                    | Build the web app and run Playwright against the real API         |
-| `pnpm api:generate`                | Regenerate `apps/api/openapi.json` and the TypeScript client      |
-| `pnpm data:validate`               | Validate `data/` against its schemas and cross-file references    |
-| `pnpm licenses:check`              | Check dependency licences against `tools/license-policy.json`     |
-| `pnpm dev:api`                     | API with auto-reload on <http://127.0.0.1:8000>                   |
-| `pnpm dev:web`                     | Web app on <http://127.0.0.1:5173> (proxies `/api` and `/health`) |
-| `docker compose up --build --wait` | Production images on <http://127.0.0.1:8080>                      |
+| Command                                | Purpose                                                                    |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| `pnpm install`                         | Install JavaScript dependencies and the Git hooks                          |
+| `uv sync`                              | Install the Python workspace                                               |
+| `pnpm check`                           | Format check, lint, type-check, tests with coverage, build                 |
+| `pnpm format`                          | Apply Prettier and Ruff formatting                                         |
+| `pnpm lint:fix`                        | Apply safe lint fixes (ESLint, Ruff)                                       |
+| `pnpm test:e2e`                        | Build the web app and run Playwright against the real API                  |
+| `pnpm api:generate`                    | Regenerate `apps/api/openapi.json` and the TypeScript client               |
+| `pnpm data:validate`                   | Validate `data/` against its schemas and cross-file references             |
+| `docker compose up --detach --wait db` | PostgreSQL/PostGIS for development and the database tests                  |
+| `uv run railspot-api --help`           | Migrations and data imports (`migrate`, `import-reference`, `import-gtfs`) |
+| `pnpm licenses:check`                  | Check dependency licences against `tools/license-policy.json`              |
+| `pnpm dev:api`                         | API with auto-reload on <http://127.0.0.1:8000>                            |
+| `pnpm dev:web`                         | Web app on <http://127.0.0.1:5173> (proxies `/api` and `/health`)          |
+| `docker compose up --build --wait`     | Production images on <http://127.0.0.1:8080>                               |
 
 Details and troubleshooting: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

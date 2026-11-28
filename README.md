@@ -4,16 +4,16 @@ Predictive railway navigation for passengers: where your coach will stop, where 
 platform, which door to use and how to reach your connection in time — with honest uncertainty and
 visible data provenance.
 
-> **Status — Sprint 1, data feasibility.** The repository contains the technical foundation, the
-> data contracts and a study of the railway data sources. No railway feature, live data source or
-> prediction is available yet; the web application shows a neutral page and the live status of the
-> API.
+> **Status — Sprint 2, railway domain.** The API serves station search, the coverage register and
+> scheduled train runs from openly licensed regional timetables, with the provenance of every value,
+> over PostgreSQL/PostGIS. No live data, platform, formation or prediction is available yet, and the
+> web application still shows a neutral page and the live status of the API.
 
 ## What is here
 
 | Path                   | Content                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------- |
-| `apps/api/`            | FastAPI service: settings, structured logs, `GET /health`, OpenAPI contract  |
+| `apps/api/`            | FastAPI service: domain, `/api/v1` resources, migrations, importers, CLI     |
 | `apps/web/`            | Vue 3 + TypeScript web application (Italian, accessible, provisional styles) |
 | `packages/api-client/` | TypeScript client generated from the OpenAPI contract                        |
 | `tests/e2e/`           | Playwright end-to-end and accessibility tests                                |
@@ -50,7 +50,9 @@ Then run the API and the web application in two terminals (`pnpm dev:api`, `pnpm
 docker compose up --build --wait
 ```
 
-and open <http://127.0.0.1:8080>. Full setup, workflow and troubleshooting:
+(with `RAILSPOT_DB_PASSWORD` set in `.env`, see [`.env.example`](.env.example)) and open
+<http://127.0.0.1:8080>; <http://127.0.0.1:8080/api/v1/stations?q=milano> searches the station
+catalogue. Full setup, workflow and troubleshooting:
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Main commands
