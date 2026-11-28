@@ -1,0 +1,6 @@
+# Local Git hooks (https://lefthook.dev), installed by the root `prepare` script on `pnpm install`.
+# They give fast feedback before a commit is recorded; CI remains the authoritative quality gate.
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}

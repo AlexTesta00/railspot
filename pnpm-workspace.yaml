@@ -16,3 +16,8 @@ trustPolicy: no-downgrade
 saveExact: true
 engineStrict: true
 strictPeerDependencies: true
+
+# Dependency install scripts are denied unless reviewed and listed here (strictDepBuilds).
+allowBuilds:
+  # Its postinstall only runs `lefthook install`; the root `prepare` script does that explicitly.
+  lefthook: false
