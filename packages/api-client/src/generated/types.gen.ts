@@ -71,6 +71,127 @@ export type CarModel = {
 };
 
 /**
+ * CarPlacementModel
+ *
+ * A car along the platform.
+ */
+export type CarPlacementModel = {
+    /**
+     * Unit Index
+     */
+    unit_index: number;
+    /**
+     * Car Index
+     *
+     * Index of the car in its unit, from end A.
+     */
+    car_index: number;
+    /**
+     * Coach Number
+     *
+     * Public coach number; null for a car without one, such as a locomotive.
+     */
+    coach_number: string | null;
+    /**
+     * Every position the car may occupy.
+     */
+    possible: IntervalModel;
+    /**
+     * Positions the car occupies wherever the train stops in the range; null when there are none.
+     */
+    certain: IntervalModel | null;
+    reach: Reach;
+    /**
+     * Sectors
+     *
+     * Sectors the car may occupy.
+     */
+    sectors: Array<string>;
+    /**
+     * Doors
+     *
+     * Doors from the front of the train.
+     */
+    doors: Array<DoorPlacementModel>;
+};
+
+/**
+ * CoachPositionList
+ *
+ * Coach positions of the runs of a number at a stop.
+ *
+ * Runs that do not call at the stop have no result; the timetables tell whether an empty list
+ * means "no such run" or "not covered".
+ */
+export type CoachPositionList = {
+    /**
+     * Number
+     *
+     * The number searched, in canonical form.
+     */
+    number: string;
+    /**
+     * Service Date
+     */
+    service_date: string;
+    /**
+     * Stop Id
+     */
+    stop_id: string;
+    /**
+     * Results
+     */
+    results: Array<CoachPositionResult>;
+    /**
+     * Timetables
+     */
+    timetables: Array<TimetableModel>;
+    /**
+     * Attributions
+     */
+    attributions: Array<AttributionModel>;
+};
+
+/**
+ * CoachPositionResult
+ *
+ * A run at the requested stop, and where its coaches will be.
+ */
+export type CoachPositionResult = {
+    run: TrainRunSummaryModel;
+    call: CallModel;
+    coach_positions: SourcedPlacement;
+};
+
+/**
+ * CoachPositionsModel
+ *
+ * Where a coach may be, and certainly is, over all hypotheses; no probability is implied.
+ */
+export type CoachPositionsModel = {
+    /**
+     * Coach Number
+     */
+    coach_number: string;
+    /**
+     * Possible
+     *
+     * Positions the coach may occupy under some hypothesis, ordered and disjoint.
+     */
+    possible: Array<IntervalModel>;
+    /**
+     * Positions the coach occupies under every hypothesis wherever the train stops; null when there are none.
+     */
+    certain: IntervalModel | null;
+    /**
+     * Hypotheses
+     *
+     * Hypotheses in which the coach is part of the train.
+     */
+    hypotheses: Array<string>;
+};
+
+/**
  * CoverageEntryModel
  *
  * Coverage of one dimension at one station.
@@ -133,6 +254,13 @@ export type DependencyState = 'ready' | 'not-configured' | 'unreachable' | 'not-
 export type Dimension = 'timetable' | 'realtime' | 'platform-assignment' | 'formation' | 'platform-geometry' | 'station-navigation';
 
 /**
+ * Direction
+ *
+ * Direction of travel along the platform axis.
+ */
+export type Direction = 'increasing' | 'decreasing';
+
+/**
  * DoorModel
  *
  * A door: centre line from end A of its car, clear width and sides (seen from end A).
@@ -150,6 +278,38 @@ export type DoorModel = {
      * Sides
      */
     sides: Array<Side>;
+};
+
+/**
+ * DoorPlacementModel
+ *
+ * A door along the platform.
+ */
+export type DoorPlacementModel = {
+    /**
+     * Positions the door's centre line may have.
+     */
+    centre: IntervalModel;
+    /**
+     * Width M
+     */
+    width_m: number;
+    /**
+     * Sides
+     *
+     * Sides it opens on, relative to the direction of travel.
+     */
+    sides: Array<Side>;
+    /**
+     * Whether the door is on the platform wherever the train stops.
+     */
+    reach: Reach;
+    /**
+     * Sectors
+     *
+     * Sectors its centre line may be in.
+     */
+    sectors: Array<string>;
 };
 
 /**
@@ -195,11 +355,79 @@ export type HealthStatus = {
 };
 
 /**
+ * HypothesisPlacementModel
+ *
+ * Every car of one hypothesis (a formation with a stopping position).
+ */
+export type HypothesisPlacementModel = {
+    /**
+     * Label
+     */
+    label: string;
+    stopping_position: StoppingPositionModel;
+    /**
+     * Cars
+     *
+     * Cars from the front of the train.
+     */
+    cars: Array<CarPlacementModel>;
+};
+
+/**
+ * IntervalModel
+ *
+ * A closed interval of positions along the platform, in metres from its start.
+ */
+export type IntervalModel = {
+    /**
+     * Start M
+     */
+    start_m: number;
+    /**
+     * End M
+     */
+    end_m: number;
+};
+
+/**
  * Mode
  *
  * Transport mode of a trip, from the timetable's route type.
  */
 export type Mode = 'rail' | 'bus' | 'other';
+
+/**
+ * PlacementModel
+ *
+ * A train along a platform: every hypothesis, and every coach over all of them.
+ */
+export type PlacementModel = {
+    platform: PlatformAxisModel;
+    /**
+     * Hypotheses
+     */
+    hypotheses: Array<HypothesisPlacementModel>;
+    /**
+     * Coaches
+     */
+    coaches: Array<CoachPositionsModel>;
+};
+
+/**
+ * PlatformAxisModel
+ *
+ * The platform edge: its usable length and its sectors from its start.
+ */
+export type PlatformAxisModel = {
+    /**
+     * Length M
+     */
+    length_m: number;
+    /**
+     * Sectors
+     */
+    sectors: Array<SectorModel>;
+};
 
 /**
  * PointModel
@@ -290,6 +518,13 @@ export type ProvenanceModel = {
 };
 
 /**
+ * Reach
+ *
+ * Where a stretch of the axis lies with respect to the platform.
+ */
+export type Reach = 'within' | 'partly' | 'beyond';
+
+/**
  * ReadinessStatus
  *
  * Readiness of the API process and of its database.
@@ -334,6 +569,19 @@ export type RollingStockList = {
      * Attributions
      */
     attributions: Array<AttributionModel>;
+};
+
+/**
+ * SectorModel
+ *
+ * A lettered sector of the platform.
+ */
+export type SectorModel = {
+    /**
+     * Label
+     */
+    label: string;
+    span: IntervalModel;
 };
 
 /**
@@ -384,6 +632,20 @@ export type SourcedNumber = {
      * Value
      */
     value: number | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
+ * SourcedPlacement
+ *
+ * Coach positions computed by RailSpot with their provenance, or null with the reason.
+ */
+export type SourcedPlacement = {
+    value: PlacementModel | null;
     provenance?: ProvenanceModel | null;
     /**
      * Unknown Reason
@@ -535,6 +797,22 @@ export type StopModel = {
 };
 
 /**
+ * StoppingPositionModel
+ *
+ * Where the front of the train may come to rest, and which way the train travels.
+ */
+export type StoppingPositionModel = {
+    /**
+     * Positions the front of the train may stop at.
+     */
+    front: IntervalModel;
+    /**
+     * Direction of travel along the platform.
+     */
+    direction: Direction;
+};
+
+/**
  * TimetableModel
  *
  * An imported timetable and whether it covers the requested date.
@@ -624,10 +902,42 @@ export type TrainRunModel = {
      * Headsign
      */
     headsign: string | null;
+    provenance: ProvenanceModel;
     /**
      * Calls
      */
     calls: Array<CallModel>;
+};
+
+/**
+ * TrainRunSummaryModel
+ *
+ * A scheduled train run, without its calls.
+ */
+export type TrainRunSummaryModel = {
+    /**
+     * Operator
+     */
+    operator: string;
+    /**
+     * Numbers
+     *
+     * Public numbers; several when the train changes number.
+     */
+    numbers: Array<string>;
+    /**
+     * Service Date
+     */
+    service_date: string;
+    mode: Mode;
+    /**
+     * Route
+     */
+    route: string | null;
+    /**
+     * Headsign
+     */
+    headsign: string | null;
     provenance: ProvenanceModel;
 };
 
@@ -1002,3 +1312,51 @@ export type GetRollingStockTypeResponses = {
 };
 
 export type GetRollingStockTypeResponse = GetRollingStockTypeResponses[keyof GetRollingStockTypeResponses];
+
+export type FindCoachPositionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Number
+         *
+         * Public number.
+         */
+        number: string;
+        /**
+         * Service Date
+         *
+         * Service date in the operator's time zone (YYYY-MM-DD).
+         */
+        service_date: string;
+        /**
+         * Stop Id
+         *
+         * Id of the stop, as given in the calls of the train runs.
+         */
+        stop_id: string;
+    };
+    url: '/api/v1/coach-positions';
+};
+
+export type FindCoachPositionsErrors = {
+    /**
+     * The query cannot be answered as asked
+     */
+    422: Problem;
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type FindCoachPositionsError = FindCoachPositionsErrors[keyof FindCoachPositionsErrors];
+
+export type FindCoachPositionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CoachPositionList;
+};
+
+export type FindCoachPositionsResponse = FindCoachPositionsResponses[keyof FindCoachPositionsResponses];

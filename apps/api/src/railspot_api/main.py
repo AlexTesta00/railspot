@@ -6,6 +6,7 @@ side effects, and tests build isolated applications through :func:`create_app`.
 
 import logging
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from functools import partial
 lazy from collections.abc import AsyncIterator
 
@@ -13,9 +14,11 @@ from fastapi import FastAPI
 lazy from fastapi.routing import APIRoute
 
 from railspot_api.application.catalogue import Catalogue
+from railspot_api.application.coach_positions import CoachPositionQueries, UncoveredStopInputs
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
 from railspot_api.application.timetable import TimetableQueries
+from railspot_api.http.coach_positions import build_coach_position_router
 from railspot_api.http.errors import install_error_handlers
 from railspot_api.http.health import build_health_router
 from railspot_api.http.readiness import build_readiness_router
@@ -90,6 +93,7 @@ def create_app(settings: Settings, *, services: Services | None = None) -> FastA
     app.include_router(build_station_router(served.catalogue))
     app.include_router(build_train_run_router(served.timetable))
     app.include_router(build_rolling_stock_router(served.rolling_stock))
+    app.include_router(build_coach_position_router(served.coach_positions))
     install_error_handlers(app)
     return app
 
@@ -98,18 +102,27 @@ def _services(database: Database | None) -> Services:
     """The use cases over the database, or over a stand-in that reports it missing."""
     if database is None:
         missing = UnconfiguredDatabase()
+        timetable = TimetableQueries(missing, missing)
         return Services(
             catalogue=Catalogue(missing, missing, missing),
-            timetable=TimetableQueries(missing, missing),
+            timetable=timetable,
             rolling_stock=RollingStockCatalogue(missing, missing),
+            coach_positions=CoachPositionQueries(timetable, UncoveredStopInputs(), missing, _now),
         )
     engine = database.engine
     sources = SqlSourceRepository(engine)
+    timetable = TimetableQueries(SqlTimetableRepository(engine), sources)
     return Services(
         catalogue=Catalogue(SqlStationRepository(engine), SqlCoverageRepository(engine), sources),
-        timetable=TimetableQueries(SqlTimetableRepository(engine), sources),
+        timetable=timetable,
         rolling_stock=RollingStockCatalogue(SqlRollingStockRepository(engine), sources),
+        coach_positions=CoachPositionQueries(timetable, UncoveredStopInputs(), sources, _now),
     )
+
+
+def _now() -> datetime:
+    """The current UTC time: the instant at which computed values are obtained."""
+    return datetime.now(UTC)
 
 
 def _database(settings: Settings) -> Database | None:

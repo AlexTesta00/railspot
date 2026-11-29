@@ -11,6 +11,8 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field
 
 from railspot_api.domain.coverage import CoverageStatus, Dimension
+from railspot_api.domain.placement import Direction
+from railspot_api.domain.platform import Reach
 from railspot_api.domain.provenance import (
     Known,
     Status,
@@ -23,9 +25,12 @@ from railspot_api.domain.provenance import (
 from railspot_api.domain.rolling_stock import Side
 from railspot_api.domain.timetable import Mode
 lazy from railspot_api.application.catalogue import Attribution, StationMatch
+lazy from railspot_api.application.coach_positions import CoachPositionsAnswer
 lazy from railspot_api.application.timetable import Timetable, TrainRunAnswer
 lazy from railspot_api.domain.coverage import CoverageRegister
 lazy from railspot_api.domain.geo import GeoPoint
+lazy from railspot_api.domain.intervals import Interval
+lazy from railspot_api.domain.placement import Placement
 lazy from railspot_api.domain.provenance import Provenance, Sourced
 lazy from railspot_api.domain.rolling_stock import UnitGeometry, UnitType
 lazy from railspot_api.domain.stations import Station
@@ -290,8 +295,8 @@ class CallModel(_Model):
         )
 
 
-class TrainRunModel(_Model):
-    """A scheduled train run."""
+class TrainRunSummaryModel(_Model):
+    """A scheduled train run, without its calls."""
 
     operator: str
     numbers: list[str] = Field(description="Public numbers; several when the train changes number.")
@@ -299,8 +304,26 @@ class TrainRunModel(_Model):
     mode: Mode
     route: str | None
     headsign: str | None
-    calls: list[CallModel]
     provenance: ProvenanceModel
+
+    @classmethod
+    def of(cls, run: TrainRun) -> Self:
+        """Render a run without its calls."""
+        return cls(
+            operator=run.operator,
+            numbers=list(run.numbers),
+            service_date=run.service_date,
+            mode=run.mode,
+            route=run.route,
+            headsign=run.headsign,
+            provenance=ProvenanceModel.of(run.provenance),
+        )
+
+
+class TrainRunModel(TrainRunSummaryModel):
+    """A scheduled train run."""
+
+    calls: list[CallModel]
 
     @classmethod
     def of(cls, run: TrainRun) -> Self:
@@ -312,8 +335,8 @@ class TrainRunModel(_Model):
             mode=run.mode,
             route=run.route,
             headsign=run.headsign,
-            calls=[CallModel.of(call) for call in run.calls],
             provenance=ProvenanceModel.of(run.provenance),
+            calls=[CallModel.of(call) for call in run.calls],
         )
 
 
@@ -505,3 +528,215 @@ class RollingStockDetail(_Model):
 
     type: UnitTypeModel
     attributions: list[AttributionModel]
+
+
+class IntervalModel(_Model):
+    """A closed interval of positions along the platform, in metres from its start."""
+
+    start_m: float
+    end_m: float
+
+    @classmethod
+    def of(cls, interval: Interval) -> Self:
+        """Render an interval."""
+        return cls(start_m=interval.start_m, end_m=interval.end_m)
+
+    @classmethod
+    def maybe(cls, interval: Interval | None) -> Self | None:
+        """Render an interval that may be empty."""
+        return None if interval is None else cls.of(interval)
+
+
+class SectorModel(_Model):
+    """A lettered sector of the platform."""
+
+    label: str
+    span: IntervalModel
+
+
+class PlatformAxisModel(_Model):
+    """The platform edge: its usable length and its sectors from its start."""
+
+    length_m: float
+    sectors: list[SectorModel]
+
+
+class StoppingPositionModel(_Model):
+    """Where the front of the train may come to rest, and which way the train travels."""
+
+    front: IntervalModel = Field(description="Positions the front of the train may stop at.")
+    direction: Direction = Field(description="Direction of travel along the platform.")
+
+
+class DoorPlacementModel(_Model):
+    """A door along the platform."""
+
+    centre: IntervalModel = Field(description="Positions the door's centre line may have.")
+    width_m: float
+    sides: list[Side] = Field(description="Sides it opens on, relative to the direction of travel.")
+    reach: Reach = Field(
+        description="Whether the door is on the platform wherever the train stops."
+    )
+    sectors: list[str] = Field(description="Sectors its centre line may be in.")
+
+
+class CarPlacementModel(_Model):
+    """A car along the platform."""
+
+    unit_index: int
+    car_index: int = Field(description="Index of the car in its unit, from end A.")
+    coach_number: str | None = Field(
+        description="Public coach number; null for a car without one, such as a locomotive."
+    )
+    possible: IntervalModel = Field(description="Every position the car may occupy.")
+    certain: IntervalModel | None = Field(
+        description="Positions the car occupies wherever the train stops in the range; "
+        "null when there are none."
+    )
+    reach: Reach
+    sectors: list[str] = Field(description="Sectors the car may occupy.")
+    doors: list[DoorPlacementModel] = Field(description="Doors from the front of the train.")
+
+
+class HypothesisPlacementModel(_Model):
+    """Every car of one hypothesis (a formation with a stopping position)."""
+
+    label: str
+    stopping_position: StoppingPositionModel
+    cars: list[CarPlacementModel] = Field(description="Cars from the front of the train.")
+
+
+class CoachPositionsModel(_Model):
+    """Where a coach may be, and certainly is, over all hypotheses; no probability is implied."""
+
+    coach_number: str
+    possible: list[IntervalModel] = Field(
+        description="Positions the coach may occupy under some hypothesis, ordered and disjoint."
+    )
+    certain: IntervalModel | None = Field(
+        description="Positions the coach occupies under every hypothesis wherever the train "
+        "stops; null when there are none."
+    )
+    hypotheses: list[str] = Field(description="Hypotheses in which the coach is part of the train.")
+
+
+class PlacementModel(_Model):
+    """A train along a platform: every hypothesis, and every coach over all of them."""
+
+    platform: PlatformAxisModel
+    hypotheses: list[HypothesisPlacementModel]
+    coaches: list[CoachPositionsModel]
+
+    @classmethod
+    def of(cls, placement: Placement) -> Self:
+        """Render a placement."""
+        return cls(
+            platform=PlatformAxisModel(
+                length_m=placement.platform.length_m,
+                sectors=[
+                    SectorModel(label=sector.label, span=IntervalModel.of(sector.span))
+                    for sector in placement.platform.sectors
+                ],
+            ),
+            hypotheses=[
+                HypothesisPlacementModel(
+                    label=result.label,
+                    stopping_position=StoppingPositionModel(
+                        front=IntervalModel.of(result.stop.front), direction=result.stop.direction
+                    ),
+                    cars=[
+                        CarPlacementModel(
+                            unit_index=car.unit_index,
+                            car_index=car.car_index,
+                            coach_number=car.coach_number,
+                            possible=IntervalModel.of(car.possible),
+                            certain=IntervalModel.maybe(car.certain),
+                            reach=car.reach,
+                            sectors=list(car.sectors),
+                            doors=[
+                                DoorPlacementModel(
+                                    centre=IntervalModel.of(door.centre),
+                                    width_m=door.width_m,
+                                    sides=sorted(door.sides),
+                                    reach=door.reach,
+                                    sectors=list(door.sectors),
+                                )
+                                for door in car.doors
+                            ],
+                        )
+                        for car in result.cars
+                    ],
+                )
+                for result in placement.hypotheses
+            ],
+            coaches=[
+                CoachPositionsModel(
+                    coach_number=coach.coach_number,
+                    possible=[IntervalModel.of(interval) for interval in coach.possible],
+                    certain=IntervalModel.maybe(coach.certain),
+                    hypotheses=list(coach.hypotheses),
+                )
+                for coach in placement.coaches
+            ],
+        )
+
+
+class SourcedPlacement(_Model):
+    """Coach positions computed by RailSpot with their provenance, or null with the reason."""
+
+    value: PlacementModel | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+    @classmethod
+    def of(cls, sourced: Sourced[Placement]) -> Self:
+        """Render sourced coach positions."""
+        match sourced:
+            case Known(value=value, provenance=provenance):
+                return cls(
+                    value=PlacementModel.of(value), provenance=ProvenanceModel.of(provenance)
+                )
+            case Unknown(reason=reason):
+                return cls(value=None, unknown_reason=reason)
+
+
+class CoachPositionResult(_Model):
+    """A run at the requested stop, and where its coaches will be."""
+
+    run: TrainRunSummaryModel
+    call: CallModel
+    coach_positions: SourcedPlacement
+
+
+class CoachPositionList(_Model):
+    """Coach positions of the runs of a number at a stop.
+
+    Runs that do not call at the stop have no result; the timetables tell whether an empty list
+    means "no such run" or "not covered".
+    """
+
+    number: str = Field(description="The number searched, in canonical form.")
+    service_date: date
+    stop_id: str
+    results: list[CoachPositionResult]
+    timetables: list[TimetableModel]
+    attributions: list[AttributionModel]
+
+    @classmethod
+    def of(cls, answer: CoachPositionsAnswer) -> Self:
+        """Render the answer."""
+        return cls(
+            number=answer.number,
+            service_date=answer.service_date,
+            stop_id=answer.stop_id,
+            results=[
+                CoachPositionResult(
+                    run=TrainRunSummaryModel.of(result.run),
+                    call=CallModel.of(result.call),
+                    coach_positions=SourcedPlacement.of(result.positions),
+                )
+                for result in answer.results
+            ],
+            timetables=[TimetableModel.of(t, answer.service_date) for t in answer.timetables],
+            attributions=[AttributionModel.of(a) for a in answer.attributions],
+        )

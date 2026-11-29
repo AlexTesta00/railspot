@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { FindTrainRunsData, FindTrainRunsErrors, FindTrainRunsResponses, GetCoverageData, GetCoverageErrors, GetCoverageResponses, GetHealthData, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRollingStockTypeData, GetRollingStockTypeErrors, GetRollingStockTypeResponses, GetStationData, GetStationErrors, GetStationResponses, ListRollingStockData, ListRollingStockErrors, ListRollingStockResponses, SearchStationsData, SearchStationsErrors, SearchStationsResponses } from './types.gen';
+import type { FindCoachPositionsData, FindCoachPositionsErrors, FindCoachPositionsResponses, FindTrainRunsData, FindTrainRunsErrors, FindTrainRunsResponses, GetCoverageData, GetCoverageErrors, GetCoverageResponses, GetHealthData, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRollingStockTypeData, GetRollingStockTypeErrors, GetRollingStockTypeResponses, GetStationData, GetStationErrors, GetStationResponses, ListRollingStockData, ListRollingStockErrors, ListRollingStockResponses, SearchStationsData, SearchStationsErrors, SearchStationsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -73,3 +73,12 @@ export const listRollingStock = <ThrowOnError extends boolean = false>(options?:
  * A type of the catalogue, with the provenance of every value.
  */
 export const getRollingStockType = <ThrowOnError extends boolean = false>(options: Options<GetRollingStockTypeData, ThrowOnError>): RequestResult<GetRollingStockTypeResponses, GetRollingStockTypeErrors, ThrowOnError> => (options.client ?? client).get<GetRollingStockTypeResponses, GetRollingStockTypeErrors, ThrowOnError>({ url: '/api/v1/rolling-stock/{type_id}', ...options });
+
+/**
+ * Where the coaches of a train will be along the platform at a stop
+ *
+ * Coach positions of every run of ``number`` on ``service_date`` at ``stop_id``.
+ *
+ * Each result holds the positions computed by RailSpot, or why they cannot be computed.
+ */
+export const findCoachPositions = <ThrowOnError extends boolean = false>(options: Options<FindCoachPositionsData, ThrowOnError>): RequestResult<FindCoachPositionsResponses, FindCoachPositionsErrors, ThrowOnError> => (options.client ?? client).get<FindCoachPositionsResponses, FindCoachPositionsErrors, ThrowOnError>({ url: '/api/v1/coach-positions', ...options });

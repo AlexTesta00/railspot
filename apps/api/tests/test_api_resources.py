@@ -12,13 +12,25 @@ from fastapi.testclient import TestClient
 lazy from httpx2 import Response
 
 from railspot_api.application.catalogue import Attribution, Catalogue, StationMatch, StationQuery
+from railspot_api.application.coach_positions import (
+    NOT_VALID_TOGETHER,
+    Alternative,
+    CoachPositionQueries,
+    StopInputRepository,
+    StopInputs,
+    UncoveredStopInputs,
+)
 from railspot_api.application.display import DISPLAYABLE_AUTHORIZATIONS, DisplayPolicy
 from railspot_api.application.errors import InvalidQueryError, NotFoundError
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
 from railspot_api.application.timetable import ScheduledRun, Timetable, TimetableQueries
 from railspot_api.domain.coverage import CoverageRegister
+from railspot_api.domain.errors import DomainError
 from railspot_api.domain.geo import GeoPoint
+from railspot_api.domain.intervals import Interval
+from railspot_api.domain.placement import Direction, StoppingPosition
+from railspot_api.domain.platform import PlatformAxis, Sector
 from railspot_api.domain.provenance import (
     Known,
     Provenance,
@@ -47,7 +59,9 @@ from railspot_api.http.schemas import (
 from railspot_api.infrastructure.reference_files import ReferenceData, read_reference_data
 from railspot_api.main import create_app
 from railspot_api.settings import Settings
+from train_testing import fixture, synthetic_formations
 lazy from railspot_api.domain.stations import Station
+lazy from railspot_api.domain.timetable import Call, TrainRun
 
 REPOSITORY_DATA = Path(__file__).resolve().parents[3] / "data"
 
@@ -162,14 +176,26 @@ def memory() -> InMemory:
     return InMemory(read_reference_data(REPOSITORY_DATA))
 
 
-@pytest.fixture
-def api(memory: InMemory) -> TestClient:
+NOW = datetime(2026, 11, 29, 12, tzinfo=UTC)
+
+
+def _client(repository: InMemory, inputs: StopInputRepository | None = None) -> TestClient:
+    """The API over ``repository``, with ``inputs`` for the coach positions (none by default)."""
+    timetable = TimetableQueries(repository, repository)
     services = Services(
-        catalogue=Catalogue(memory, memory, memory),
-        timetable=TimetableQueries(memory, memory),
-        rolling_stock=RollingStockCatalogue(memory, memory),
+        catalogue=Catalogue(repository, repository, repository),
+        timetable=timetable,
+        rolling_stock=RollingStockCatalogue(repository, repository),
+        coach_positions=CoachPositionQueries(
+            timetable, inputs or UncoveredStopInputs(), repository, lambda: NOW
+        ),
     )
     return TestClient(create_app(Settings(environment="test"), services=services))
+
+
+@pytest.fixture
+def api(memory: InMemory) -> TestClient:
+    return _client(memory)
 
 
 def _problem(response: Response, status: HTTPStatus) -> dict[str, object]:
@@ -189,6 +215,7 @@ def test_without_a_database_resources_are_unavailable(client: TestClient) -> Non
         "/api/v1/train-runs?number=2612&service_date=2026-12-01",
         "/api/v1/rolling-stock",
         "/api/v1/rolling-stock/etr-610",
+        "/api/v1/coach-positions?number=2612&service_date=2026-12-01&stop_id=S3",
     ):
         response = client.get(path)
         body = _problem(response, HTTPStatus.SERVICE_UNAVAILABLE)
@@ -300,13 +327,7 @@ def test_runs_of_sources_not_authorized_for_display_are_withheld(memory: InMemor
             """No source may be shown."""
             return DisplayPolicy(frozenset())
 
-    withheld = Withheld(memory.data)
-    services = Services(
-        catalogue=Catalogue(withheld, withheld, withheld),
-        timetable=TimetableQueries(withheld, withheld),
-        rolling_stock=RollingStockCatalogue(withheld, withheld),
-    )
-    client = TestClient(create_app(Settings(environment="test"), services=services))
+    client = _client(Withheld(memory.data))
 
     body = client.get(
         "/api/v1/train-runs", params={"number": "2612", "service_date": "2026-12-01"}
@@ -438,3 +459,208 @@ def test_known_geometry_is_rendered_car_by_car() -> None:
     assert rendered.value.cars[0].length_m == 25.0
     assert rendered.value.cars[0].doors[0].sides == [Side.LEFT, Side.RIGHT]
     assert SourcedCount.of(Known(2, ProvenanceModelSource.WIKIDATA)).value == 2
+
+
+COACH_POSITIONS = "/api/v1/coach-positions"
+AT_GAMMA = {"number": "2612", "service_date": "2026-12-01", "stop_id": "S3"}
+PLACEMENT_FIXTURE = fixture("placements/synthetic-short-platform.json")
+SYNTHETIC = "synthetic"
+"""Source id of the synthetic inputs: shown by the tests' display policy, in no registry."""
+
+
+def _synthetic(
+    valid_from: datetime | None = None, valid_until: datetime | None = None
+) -> Provenance:
+    return Provenance(
+        source=SYNTHETIC,
+        retrieved_at=datetime(2026, 11, 29, tzinfo=UTC),
+        status=Status.OBSERVED,
+        valid_from=valid_from,
+        valid_until=valid_until,
+    )
+
+
+def _fixture_interval(value: dict[str, float]) -> Interval:
+    return Interval(value["start_m"], value["end_m"])
+
+
+def _fixture_inputs(
+    *,
+    formation: Provenance | None = None,
+    stops: Provenance | None = None,
+    platform: Provenance | None = None,
+) -> StopInputs:
+    """The synthetic placement fixture as the inputs of a call, with the given provenances."""
+    formations = synthetic_formations(
+        fixture(f"placements/{PLACEMENT_FIXTURE['formation_fixture']}")
+    )
+    axis = PLACEMENT_FIXTURE["platform"]
+    return StopInputs(
+        formations=Known(
+            (Alternative("coupled-pair", formations["coupled-pair"]),), formation or _synthetic()
+        ),
+        stopping_positions=Known(
+            tuple(
+                Alternative(
+                    hypothesis["label"],
+                    StoppingPosition(
+                        _fixture_interval(hypothesis["front"]), Direction(hypothesis["direction"])
+                    ),
+                )
+                for hypothesis in PLACEMENT_FIXTURE["hypotheses"]
+            ),
+            stops or _synthetic(),
+        ),
+        platform=Known(
+            PlatformAxis(
+                axis["length_m"],
+                tuple(
+                    Sector(sector["label"], _fixture_interval(sector["span"]))
+                    for sector in axis["sectors"]
+                ),
+            ),
+            platform or _synthetic(),
+        ),
+    )
+
+
+class SyntheticSources(InMemory):
+    """The registry's display policy, plus the synthetic source of the tests."""
+
+    async def display_policy(self) -> DisplayPolicy:
+        """Displayable sources and ``synthetic``."""
+        policy = await super().display_policy()
+        return DisplayPolicy(policy.displayable | {SYNTHETIC})
+
+
+class FixedInputs:
+    """The same inputs for every call."""
+
+    def __init__(self, inputs: StopInputs) -> None:
+        """Answer ``inputs``."""
+        self.inputs = inputs
+
+    async def stop_inputs(self, run: TrainRun, call: Call) -> StopInputs:  # noqa: ARG002 # Same answer for every call.
+        """The fixed inputs."""
+        return self.inputs
+
+
+def test_coach_positions_are_unknown_while_no_input_is_covered(api: TestClient) -> None:
+    body = api.get(COACH_POSITIONS, params=AT_GAMMA).json()
+
+    assert (body["number"], body["stop_id"]) == ("2612", "S3")
+    [result] = body["results"]
+    assert result["run"]["numbers"] == ["2612"]
+    assert "calls" not in result["run"]
+    assert result["call"]["stop"] == {"id": "S3", "name": "Gamma", "location": None}
+    positions = result["coach_positions"]
+    assert positions["value"] is None
+    assert positions["provenance"] is None
+    reason = positions["unknown_reason"]
+    assert reason.startswith("Coach positions need the formation, the stopping position")
+    for missing in ("Formation is not", "Stopping positions are not", "Platform geometry is not"):
+        assert missing in reason
+    assert [a["source"] for a in body["attributions"]] == ["trenord-gtfs"]
+    assert [t["covers_service_date"] for t in body["timetables"]] == [True]
+
+
+def test_runs_that_do_not_call_at_the_stop_have_no_result(api: TestClient) -> None:
+    body = api.get(COACH_POSITIONS, params={**AT_GAMMA, "stop_id": "S2"}).json()
+
+    assert body["results"] == []
+    assert [t["source"] for t in body["timetables"]] == ["trenord-gtfs"]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {**AT_GAMMA, "number": "26 12"},
+        {**AT_GAMMA, "stop_id": ""},
+        {**AT_GAMMA, "stop_id": "S" * 65},
+    ],
+    ids=["invalid-number", "empty-stop", "long-stop"],
+)
+def test_coach_position_queries_are_validated(api: TestClient, params: dict[str, str]) -> None:
+    assert api.get(COACH_POSITIONS, params=params).status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+
+
+def test_coach_positions_are_computed_from_synthetic_inputs(memory: InMemory) -> None:
+    client = _client(SyntheticSources(memory.data), FixedInputs(_fixture_inputs()))
+
+    body = client.get(COACH_POSITIONS, params=AT_GAMMA).json()
+
+    positions = body["results"][0]["coach_positions"]
+    provenance = positions["provenance"]
+    assert provenance["source"] == "railspot-geometric-engine"
+    assert provenance["status"] == "inferred"
+    assert provenance["retrieved_at"] == "2026-11-29T12:00:00Z"
+    assert provenance["note"] == (
+        "Computed from the formation, stopping position and platform of synthetic."
+    )
+    placement = positions["value"]
+    assert placement["platform"]["length_m"] == 85.0
+    assert [h["label"] for h in placement["hypotheses"]] == [
+        "coupled-pair; towards-increasing",
+        "coupled-pair; towards-decreasing",
+    ]
+    lead = placement["hypotheses"][0]["cars"][0]
+    assert lead["coach_number"] == "1"
+    assert lead["possible"] == {"start_m": 64.0, "end_m": 88.0}
+    assert lead["reach"] == "partly"
+    assert lead["doors"][0]["sides"] == ["left", "right"]
+    coach_two = placement["coaches"][1]
+    assert coach_two["coach_number"] == "2"
+    assert coach_two["certain"] == {"start_m": 43.0, "end_m": 46.0}
+    assert placement["coaches"][0]["certain"] is None
+    assert [a["source"] for a in body["attributions"]] == ["trenord-gtfs"]
+
+
+def test_inputs_of_sources_not_authorized_for_display_are_withheld(memory: InMemory) -> None:
+    rinf = replace(_synthetic(), source="era-rinf")
+    client = _client(SyntheticSources(memory.data), FixedInputs(_fixture_inputs(platform=rinf)))
+
+    positions = client.get(COACH_POSITIONS, params=AT_GAMMA).json()["results"][0]["coach_positions"]
+
+    assert positions["value"] is None
+    assert (
+        "Withheld: RailSpot may not show data of source 'era-rinf'" in positions["unknown_reason"]
+    )
+
+
+def test_inputs_valid_at_different_times_give_no_positions(memory: InMemory) -> None:
+    late = _synthetic(valid_from=datetime(2026, 12, 2, tzinfo=UTC))
+    early = _synthetic(valid_until=datetime(2026, 12, 1, tzinfo=UTC))
+    inputs = _fixture_inputs(formation=early, platform=late)
+    client = _client(SyntheticSources(memory.data), FixedInputs(inputs))
+
+    positions = client.get(COACH_POSITIONS, params=AT_GAMMA).json()["results"][0]["coach_positions"]
+
+    assert positions == {"value": None, "provenance": None, "unknown_reason": NOT_VALID_TOGETHER}
+
+
+def test_computed_positions_are_valid_while_every_input_is(memory: InMemory) -> None:
+    start, end = datetime(2026, 11, 1, tzinfo=UTC), datetime(2026, 12, 13, tzinfo=UTC)
+    inputs = _fixture_inputs(
+        stops=_synthetic(valid_from=start), platform=_synthetic(valid_until=end)
+    )
+    client = _client(SyntheticSources(memory.data), FixedInputs(inputs))
+
+    positions = client.get(COACH_POSITIONS, params=AT_GAMMA).json()["results"][0]["coach_positions"]
+
+    assert positions["provenance"]["valid_from"] == "2026-11-01T00:00:00Z"
+    assert positions["provenance"]["valid_until"] == "2026-12-13T00:00:00Z"
+
+
+def test_known_alternatives_are_named_and_distinct() -> None:
+    stop = StoppingPosition(Interval.point(10.0), Direction.INCREASING)
+    with pytest.raises(DomainError, match="alternative label"):
+        Alternative(" ", stop)
+    with pytest.raises(DomainError, match="at least one alternative"):
+        replace(_fixture_inputs(), stopping_positions=Known((), _synthetic()))
+    with pytest.raises(DomainError, match="two stopping positions share a label"):
+        replace(
+            _fixture_inputs(),
+            stopping_positions=Known(
+                (Alternative("a", stop), Alternative("a", stop)), _synthetic()
+            ),
+        )
