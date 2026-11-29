@@ -11,19 +11,22 @@ RailSpot is a commercial platform for predictive railway navigation: where a tra
 coach will be on the platform, which door to use and how to reach a connecting train. The vision,
 scope and roadmap live in [`docs/product/`](docs/product/).
 
-Current state (Sprint 4 — geometric prediction): a FastAPI service with a pure railway domain
-model that includes the geometry of cars, doors, units and formations, and a geometric engine that
-places them along a platform with interval uncertainty and alternative hypotheses; PostgreSQL/PostGIS
+Current state (Sprint 5 — station digital twin): a FastAPI service with a pure railway domain
+model that includes the geometry of cars, doors, units and formations, a geometric engine that
+places them along a platform with interval uncertainty and alternative hypotheses, and station
+layouts (platform edges and walkway graphs with shortest and step-free walks) derived from
+OpenStreetMap in a separate layer for the eight pilot stations; PostgreSQL/PostGIS
 persistence with reversible migrations, importers for the reviewed reference data and for openly
 licensed GTFS timetables, and read-only `/api/v1` resources (station search, coverage, scheduled
-train runs, rolling-stock catalogue, coach positions) with provenance and attributions, which
+train runs, rolling-stock catalogue, coach positions, station platforms and walks) with
+provenance and attributions, which
 withhold values of sources not authorized for display; plus the data contracts, the source
 registry, the station and rolling-stock catalogues, the coverage register, synthetic formation and
 placement fixtures, the data-source and licence studies, a generated TypeScript client, a neutral
 Vue web application with generated third-party notices, tests at every level, containers, CI/CD,
-Renovate and semantic-release. **No live data, platform assignment, real formation, platform
-geometry or stopping position exists yet**, so every real stop gets coach positions as explicit
-unknowns; only the Trenord timetable source is enabled.
+Renovate and semantic-release. **No live data, platform assignment, real formation or stopping
+position exists yet**, so every real stop gets coach positions as explicit unknowns; the enabled
+sources are the Trenord timetable and OpenStreetMap.
 
 ## 2. Repository map
 

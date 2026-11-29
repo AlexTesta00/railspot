@@ -4,13 +4,13 @@ Predictive railway navigation for passengers: where your coach will stop, where 
 platform, which door to use and how to reach your connection in time — with honest uncertainty and
 visible data provenance.
 
-> **Status — Sprint 4, geometric prediction.** The API serves station search, the coverage
-> register, scheduled train runs from openly licensed regional timetables, a rolling-stock catalogue
-> and coach positions at a stop, with the provenance of every value, over PostgreSQL/PostGIS. The
-> geometric engine places cars and doors along a platform with honest ranges, and is validated on
-> synthetic data only: no source RailSpot may use publishes formations, platform geometry or
-> stopping positions yet, so every real stop answers with explicit unknowns. The web application
-> still shows a neutral page and the live status of the API.
+> **Status — Sprint 5, station digital twin.** The API serves station search, the coverage
+> register, scheduled train runs from openly licensed regional timetables, a rolling-stock
+> catalogue, coach positions at a stop, and the platforms and walks between platforms of the eight
+> pilot stations, derived from OpenStreetMap, with the provenance of every value. The geometric
+> engine is validated on synthetic data only: no source RailSpot may use publishes formations,
+> platform assignments or stopping positions yet, so every real stop's coach positions are
+> explicit unknowns. The web application still shows a neutral page and the live status of the API.
 
 ## What is here
 
