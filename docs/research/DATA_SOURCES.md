@@ -741,6 +741,20 @@ Facts reported by the Project Owner, such as the trip of acceptance scenario AS-
 - **Reliability:** reported, unverified; date and times not recorded.
 - **RailSpot needs:** none (scenario facts).
 
+### railspot-geometric-engine
+
+The source named by the provenance of positions RailSpot computes: where the cars and doors of a
+train are along a platform ([ADR-0014](../architecture/adr/0014-placement-along-a-platform.md)).
+
+- **URLs:** none. **Owner:** RailSpot.
+- **Access:** internal: computed for each request, never stored.
+- **Coverage:** the calls for which a formation, a platform and a stopping position are known;
+  none on 2026-11-29.
+- **Licence and commercial reuse:** not applicable; the licences of the inputs apply to them, and
+  their attributions travel with every answer.
+- **Reliability:** inferred; as exact as its inputs, with no probability attached
+  ([validation note](../architecture/GEOMETRIC_ENGINE.md)).
+
 ## Questions to ask, by owner
 
 | Owner                                   | Questions                                                                                                                                                                                                               |
