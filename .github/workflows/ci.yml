@@ -236,6 +236,9 @@ jobs:
           # Migration 0003 ran and the rolling-stock catalogue shipped in the image was imported.
           rolling_stock="$(curl --fail --silent --show-error http://127.0.0.1:8080/api/v1/rolling-stock/etr-610)"
           grep --quiet '"length_m":{"value":187.4,' <<< "$rolling_stock"
+          # The coach-position resource answers through NGINX; no run of number 1 calls at stop S1.
+          positions="$(curl --fail --silent --show-error 'http://127.0.0.1:8080/api/v1/coach-positions?number=1&service_date=2026-12-01&stop_id=S1')"
+          grep --quiet '"stop_id":"S1","results":\[\]' <<< "$positions"
           notices="$(curl --fail --silent --show-error --dump-header - http://127.0.0.1:8080/third-party-notices.txt)"
           grep --quiet --ignore-case '^content-type: text/plain; charset=utf-8' <<< "$notices"
           grep --quiet '^vue-router ' <<< "$notices"
