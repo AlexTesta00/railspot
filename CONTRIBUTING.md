@@ -141,7 +141,19 @@ downloaded from the source, stating when it was downloaded (UTC):
 uv run railspot-api import-gtfs --source trenord-gtfs --retrieved-at 2026-11-28T21:54:00Z trenord.zip
 ```
 
-Expired timetables, disabled sources and malformed files are refused with the reason. A new
+Expired timetables, disabled sources and malformed files are refused with the reason.
+
+To refresh a timetable — needed before each timetable change: the timetable year starts on the
+second Sunday of December (next on 2026-12-13), with a further change in mid-June:
+
+1. Read the source's record in the [source study](docs/research/DATA_SOURCES.md) and its licence
+   page: if the terms changed, stop and update the study and the registry first.
+2. Download the file from the address in the registry, by hand, and note the time in UTC.
+3. Import it with `import-gtfs`, as above. The import replaces the previous timetable of the
+   source and prints the service dates it covers; check that they include the coming weeks.
+4. Never commit the downloaded file.
+
+A new
 data source needs a record in the [source study](docs/research/DATA_SOURCES.md), an entry in
 `data/reference/sources.json` and a row in the [licence register](docs/research/LICENSING.md) in
 the same pull request; it stays disabled until its authorization is `not-required` or `obtained`.
