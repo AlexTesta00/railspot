@@ -27,6 +27,7 @@ lazy from collections.abc import Mapping, Sequence
 
 from railspot_api.domain.checks import require_text
 from railspot_api.domain.errors import DomainError
+from railspot_api.domain.intervals import Interval
 from railspot_api.domain.platform import MAX_PLATFORM_LENGTH_M
 from railspot_api.domain.rolling_stock import Side
 lazy from railspot_api.domain.geo import GeoPoint, LocalPlane
@@ -217,6 +218,33 @@ def walking_distances(
             if lengths:
                 walks[origin, destination] = min(lengths)
     return walks
+
+
+def walk_bounds(
+    layout: StationLayout, *, step_free: bool = False
+) -> dict[tuple[str, str], Interval]:
+    """Bounds of the walk from anywhere on one track's platform to anywhere on another's.
+
+    The lower bound is the shortest walk between the two platforms, from their nearest points.
+    Where along each platform the walk starts and ends is unknown, so the upper bound adds the
+    length of both platforms, ``d + L_a + L_b``, or is ``L_a`` along a single platform: a
+    conservative bound, not an estimate. Pairs the map does not connect, and tracks without a
+    platform length, are left out.
+    """
+    lengths: dict[str, float] = {}
+    for edge in layout.edges:
+        lengths[edge.track] = max(lengths.get(edge.track, 0.0), edge.length_m)
+    bounds: dict[tuple[str, str], Interval] = {}
+    for (origin, destination), shortest in walking_distances(layout, step_free=step_free).items():
+        if origin not in lengths or destination not in lengths:
+            continue
+        upper = (
+            lengths[origin]
+            if origin == destination
+            else shortest + lengths[origin] + lengths[destination]
+        )
+        bounds[origin, destination] = Interval(shortest, max(shortest, upper))
+    return bounds
 
 
 def _natural(track: str) -> tuple[bool, int, str]:

@@ -15,11 +15,14 @@ lazy from fastapi.routing import APIRoute
 
 from railspot_api.application.catalogue import Catalogue
 from railspot_api.application.coach_positions import CoachPositionQueries, UncoveredStopInputs
+from railspot_api.application.connections import ConnectionQueries
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
 from railspot_api.application.station_layout import StationLayouts
 from railspot_api.application.timetable import TimetableQueries
+from railspot_api.application.walking_speeds import WALKING_SPEEDS
 from railspot_api.http.coach_positions import build_coach_position_router
+from railspot_api.http.connections import build_connection_router
 from railspot_api.http.errors import install_error_handlers
 from railspot_api.http.health import build_health_router
 from railspot_api.http.readiness import build_readiness_router
@@ -98,6 +101,7 @@ def create_app(settings: Settings, *, services: Services | None = None) -> FastA
     app.include_router(build_rolling_stock_router(served.rolling_stock))
     app.include_router(build_coach_position_router(served.coach_positions))
     app.include_router(build_station_layout_router(served.station_layouts))
+    app.include_router(build_connection_router(served.connections))
     install_error_handlers(app)
     return app
 
@@ -113,6 +117,15 @@ def _services(database: Database | None) -> Services:
             rolling_stock=RollingStockCatalogue(missing, missing),
             coach_positions=CoachPositionQueries(timetable, UncoveredStopInputs(), missing, _now),
             station_layouts=StationLayouts(missing, missing, missing),
+            connections=ConnectionQueries(
+                runs=timetable,
+                timetables=missing,
+                stations=missing,
+                layouts=missing,
+                sources=missing,
+                speeds=WALKING_SPEEDS,
+                clock=_now,
+            ),
         )
     engine = database.engine
     sources = SqlSourceRepository(engine)
@@ -124,6 +137,15 @@ def _services(database: Database | None) -> Services:
         coach_positions=CoachPositionQueries(timetable, UncoveredStopInputs(), sources, _now),
         station_layouts=StationLayouts(
             SqlStationRepository(engine), SqlStationLayoutRepository(engine), sources
+        ),
+        connections=ConnectionQueries(
+            runs=timetable,
+            timetables=SqlTimetableRepository(engine),
+            stations=SqlStationRepository(engine),
+            layouts=SqlStationLayoutRepository(engine),
+            sources=sources,
+            speeds=WALKING_SPEEDS,
+            clock=_now,
         ),
     )
 

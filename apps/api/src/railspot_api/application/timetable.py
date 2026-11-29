@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Protocol
+lazy from collections.abc import Collection
 lazy from datetime import date, datetime
 lazy from zoneinfo import ZoneInfo
 
@@ -10,6 +11,7 @@ from railspot_api.domain.provenance import Provenance, Status
 from railspot_api.domain.service_time import reference_instant
 from railspot_api.domain.timetable import normalise_train_number, run_on
 lazy from railspot_api.application.catalogue import Attribution, SourceRepository
+lazy from railspot_api.domain.service_time import ServiceTime
 lazy from railspot_api.domain.timetable import ScheduledTrip, TrainRun
 
 _ONE_DAY = timedelta(days=1)
@@ -62,6 +64,16 @@ class TimetableRepository(Protocol):
 
     async def scheduled_runs(self, number: str, service_date: date) -> list[ScheduledRun]:
         """Trips with the public ``number`` that run on ``service_date``."""
+        ...
+
+    async def departures(
+        self,
+        stop_ids: Collection[str],
+        service_date: date,
+        earliest: ServiceTime,
+        latest: ServiceTime,
+    ) -> list[ScheduledRun]:
+        """Trips running on ``service_date`` that leave one of ``stop_ids`` between two times."""
         ...
 
 

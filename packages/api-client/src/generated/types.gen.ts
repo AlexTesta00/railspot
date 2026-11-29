@@ -5,6 +5,20 @@ export type ClientOptions = {
 };
 
 /**
+ * ArrivalConnectionsModel
+ *
+ * A run arriving at the station, and the departures that follow it.
+ */
+export type ArrivalConnectionsModel = {
+    run: TrainRunSummaryModel;
+    call: CallModel;
+    /**
+     * Connections
+     */
+    connections: Array<ConnectionModel>;
+};
+
+/**
  * AttributionModel
  *
  * Credit required by the licence of a source whose data the response contains.
@@ -190,6 +204,75 @@ export type CoachPositionsModel = {
      */
     hypotheses: Array<string>;
 };
+
+/**
+ * ConnectionList
+ *
+ * The connections of the runs of a number at a station, on schedule.
+ */
+export type ConnectionList = {
+    /**
+     * Number
+     *
+     * The number searched, in canonical form.
+     */
+    number: string;
+    /**
+     * Service Date
+     */
+    service_date: string;
+    /**
+     * Station Id
+     */
+    station_id: string;
+    /**
+     * Window Minutes
+     */
+    window_minutes: number;
+    /**
+     * Notice
+     *
+     * What the assessments do not account for.
+     */
+    notice: string;
+    walking_speeds: SourcedSpeedRange;
+    /**
+     * Arrivals
+     */
+    arrivals: Array<ArrivalConnectionsModel>;
+    /**
+     * Timetables
+     */
+    timetables: Array<TimetableModel>;
+    /**
+     * Attributions
+     */
+    attributions: Array<AttributionModel>;
+};
+
+/**
+ * ConnectionModel
+ *
+ * A departure that follows the arrival.
+ */
+export type ConnectionModel = {
+    run: TrainRunSummaryModel;
+    call: CallModel;
+    /**
+     * Scheduled Window S
+     *
+     * Scheduled departure minus scheduled arrival.
+     */
+    scheduled_window_s: number;
+    assessment: SourcedWalkAssessment;
+};
+
+/**
+ * ConnectionState
+ *
+ * Whether a connection fits on schedule, given the range of walking times.
+ */
+export type ConnectionState = 'fits' | 'depends' | 'too-short';
 
 /**
  * CoverageEntryModel
@@ -741,6 +824,16 @@ export type SourcedSide = {
 };
 
 /**
+ * SourcedSpeedRange
+ *
+ * The walking speeds assumed, with their source.
+ */
+export type SourcedSpeedRange = {
+    value: SpeedRangeModel;
+    provenance: ProvenanceModel;
+};
+
+/**
  * SourcedText
  *
  * A text value with its provenance, or null with the reason it is unknown.
@@ -750,6 +843,20 @@ export type SourcedText = {
      * Value
      */
     value: string | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
+ * SourcedWalkAssessment
+ *
+ * A walk assessment with its provenance, or null with the reason.
+ */
+export type SourcedWalkAssessment = {
+    value: WalkAssessmentModel | null;
     provenance?: ProvenanceModel | null;
     /**
      * Unknown Reason
@@ -769,6 +876,22 @@ export type SourcedWalkingPath = {
      * Unknown Reason
      */
     unknown_reason?: string | null;
+};
+
+/**
+ * SpeedRangeModel
+ *
+ * The walking speeds assumed, in metres per second.
+ */
+export type SpeedRangeModel = {
+    /**
+     * Slow M S
+     */
+    slow_m_s: number;
+    /**
+     * Fast M S
+     */
+    fast_m_s: number;
 };
 
 /**
@@ -945,6 +1068,22 @@ export type StoppingPositionModel = {
      * Direction of travel along the platform.
      */
     direction: Direction;
+};
+
+/**
+ * TimeRangeModel
+ *
+ * A range of durations, in seconds.
+ */
+export type TimeRangeModel = {
+    /**
+     * Lower S
+     */
+    lower_s: number;
+    /**
+     * Upper S
+     */
+    upper_s: number;
 };
 
 /**
@@ -1166,6 +1305,40 @@ export type ValidationError = {
     ctx?: {
         [key: string]: unknown;
     };
+};
+
+/**
+ * WalkAssessmentModel
+ *
+ * How the walk of a connection compares with its scheduled window.
+ */
+export type WalkAssessmentModel = {
+    /**
+     * Shortest and longest walk between any two platforms of the station, in m.
+     */
+    distance: IntervalModel;
+    /**
+     * Walking time over that distance.
+     */
+    walking_time: TimeRangeModel;
+    /**
+     * What remains of the scheduled window after the walk; below zero, it does not fit.
+     */
+    margin: TimeRangeModel;
+    /**
+     * fits: on schedule whatever the platforms; depends: on the platforms or the pace; too-short: not even between the nearest platforms. Never a guarantee.
+     */
+    state: ConnectionState;
+    /**
+     * Platform Pairs
+     */
+    platform_pairs: number;
+    /**
+     * Unconnected Pairs
+     *
+     * Pairs of platforms the map connects with no walk.
+     */
+    unconnected_pairs: number;
 };
 
 /**
@@ -1632,3 +1805,61 @@ export type FindStationPathResponses = {
 };
 
 export type FindStationPathResponse = FindStationPathResponses[keyof FindStationPathResponses];
+
+export type FindConnectionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Number
+         *
+         * Public number.
+         */
+        number: string;
+        /**
+         * Service Date
+         *
+         * Service date in the operator's time zone (YYYY-MM-DD).
+         */
+        service_date: string;
+        /**
+         * Station Id
+         *
+         * Catalogue station.
+         */
+        station_id: string;
+        /**
+         * Window Minutes
+         *
+         * How long after the arrival.
+         */
+        window_minutes?: number;
+    };
+    url: '/api/v1/connections';
+};
+
+export type FindConnectionsErrors = {
+    /**
+     * Not found
+     */
+    404: Problem;
+    /**
+     * The query cannot be answered as asked
+     */
+    422: Problem;
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type FindConnectionsError = FindConnectionsErrors[keyof FindConnectionsErrors];
+
+export type FindConnectionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConnectionList;
+};
+
+export type FindConnectionsResponse = FindConnectionsResponses[keyof FindConnectionsResponses];

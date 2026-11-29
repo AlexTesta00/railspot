@@ -3,8 +3,9 @@
 Quantities
     ``w``: the scheduled window, in seconds, from the scheduled arrival of the first run to the
     scheduled departure of the second. ``D = [d1, d2]``: the walking distance between their
-    platforms, in metres; while the platforms are unknown it spans every pair of platforms of the
-    station. ``V = [v1, v2]``: the walking speeds assumed, in metres per second.
+    platforms, in metres; while the platforms and the positions along them are unknown, it spans
+    every pair of platforms of the station, from their nearest points to an upper bound that adds
+    both platform lengths. ``V = [v1, v2]``: the walking speeds assumed, in metres per second.
 
 Formulas
     The walking time is ``T = [d1 / v2, d2 / v1]``: the shortest walk at the fastest speed, and

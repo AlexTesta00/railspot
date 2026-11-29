@@ -8,7 +8,12 @@ import pytest
 from railspot_api.domain.navigation import Movement
 from railspot_api.domain.provenance import Known, Status, Unknown
 from railspot_api.domain.rolling_stock import Side
-from railspot_api.domain.station_layout import EdgeOrigin, StationLayout, walking_distances
+from railspot_api.domain.station_layout import (
+    EdgeOrigin,
+    StationLayout,
+    walk_bounds,
+    walking_distances,
+)
 from railspot_api.infrastructure.layout_codec import layout_from_json, layout_to_json
 from railspot_api.infrastructure.osm import OsmError, read_osm
 from station_testing import (
@@ -271,3 +276,13 @@ def test_walks_between_every_pair_of_tracks(tmp_path: Path) -> None:
     assert math.isclose(walks["3", "1"], SHORTEST_1_TO_3_M, abs_tol=1e-6)
     assert math.isclose(step_free["1", "3"], STEP_FREE_1_TO_3_M, abs_tol=1e-6)
     assert set(walks) == {(a, b) for a in ("1", "2", "3") for b in ("1", "2", "3")}
+
+
+def test_walk_bounds_add_the_platform_lengths(tmp_path: Path) -> None:
+    bounds = walk_bounds(_layout(tmp_path))
+
+    assert bounds["1", "1"].start_m == 0.0
+    assert bounds["1", "1"].end_m == pytest.approx(ISLAND_AXIS_M)
+    assert bounds["1", "2"].end_m == pytest.approx(2 * ISLAND_AXIS_M)
+    assert bounds["1", "3"].start_m == pytest.approx(SHORTEST_1_TO_3_M)
+    assert bounds["1", "3"].end_m == pytest.approx(SHORTEST_1_TO_3_M + ISLAND_AXIS_M + 200.0)
