@@ -99,3 +99,14 @@ def test_train_runs_come_from_the_imported_timetable(api: TestClient) -> None:
     assert saturday["runs"] == []
     assert saturday["timetables"][0]["covers_service_date"] is True
     assert later["timetables"][0]["covers_service_date"] is False
+
+
+def test_the_rolling_stock_catalogue_comes_from_the_database(api: TestClient) -> None:
+    catalogue = api.get("/api/v1/rolling-stock").json()
+    etr610 = api.get("/api/v1/rolling-stock/etr-610").json()["type"]
+
+    assert len(catalogue["types"]) == 7
+    assert etr610["name"]["value"] == "elettrotreni Cisalpino ETR.610"
+    assert etr610["length_m"]["value"] == 187.4
+    assert etr610["cars"]["value"] is None
+    assert api.get("/api/v1/rolling-stock/hyperloop").status_code == 404

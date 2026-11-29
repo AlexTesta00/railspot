@@ -39,6 +39,8 @@ def test_operation_ids_are_the_endpoint_function_names(settings: Settings) -> No
         "get_station",
         "get_coverage",
         "find_train_runs",
+        "list_rolling_stock",
+        "get_rolling_stock_type",
     ]
 
 

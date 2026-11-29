@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { FindTrainRunsData, FindTrainRunsErrors, FindTrainRunsResponses, GetCoverageData, GetCoverageErrors, GetCoverageResponses, GetHealthData, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetStationData, GetStationErrors, GetStationResponses, SearchStationsData, SearchStationsErrors, SearchStationsResponses } from './types.gen';
+import type { FindTrainRunsData, FindTrainRunsErrors, FindTrainRunsResponses, GetCoverageData, GetCoverageErrors, GetCoverageResponses, GetHealthData, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRollingStockTypeData, GetRollingStockTypeErrors, GetRollingStockTypeResponses, GetStationData, GetStationErrors, GetStationResponses, ListRollingStockData, ListRollingStockErrors, ListRollingStockResponses, SearchStationsData, SearchStationsErrors, SearchStationsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -59,3 +59,17 @@ export const getCoverage = <ThrowOnError extends boolean = false>(options?: Opti
  * Every scheduled run with ``number`` on ``service_date`` in the imported timetables.
  */
 export const findTrainRuns = <ThrowOnError extends boolean = false>(options: Options<FindTrainRunsData, ThrowOnError>): RequestResult<FindTrainRunsResponses, FindTrainRunsErrors, ThrowOnError> => (options.client ?? client).get<FindTrainRunsResponses, FindTrainRunsErrors, ThrowOnError>({ url: '/api/v1/train-runs', ...options });
+
+/**
+ * The rolling-stock catalogue
+ *
+ * Every type, with what is known of its geometry and why the rest is not.
+ */
+export const listRollingStock = <ThrowOnError extends boolean = false>(options?: Options<ListRollingStockData, ThrowOnError>): RequestResult<ListRollingStockResponses, ListRollingStockErrors, ThrowOnError> => (options?.client ?? client).get<ListRollingStockResponses, ListRollingStockErrors, ThrowOnError>({ url: '/api/v1/rolling-stock', ...options });
+
+/**
+ * One rolling-stock type
+ *
+ * A type of the catalogue, with the provenance of every value.
+ */
+export const getRollingStockType = <ThrowOnError extends boolean = false>(options: Options<GetRollingStockTypeData, ThrowOnError>): RequestResult<GetRollingStockTypeResponses, GetRollingStockTypeErrors, ThrowOnError> => (options.client ?? client).get<GetRollingStockTypeResponses, GetRollingStockTypeErrors, ThrowOnError>({ url: '/api/v1/rolling-stock/{type_id}', ...options });

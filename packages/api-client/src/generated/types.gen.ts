@@ -55,6 +55,22 @@ export type CallModel = {
 };
 
 /**
+ * CarModel
+ *
+ * A car: length over couplers and doors from end A.
+ */
+export type CarModel = {
+    /**
+     * Length M
+     */
+    length_m: number;
+    /**
+     * Doors
+     */
+    doors: Array<DoorModel>;
+};
+
+/**
  * CoverageEntryModel
  *
  * Coverage of one dimension at one station.
@@ -115,6 +131,38 @@ export type DependencyState = 'ready' | 'not-configured' | 'unreachable' | 'not-
  * What a coverage entry is about.
  */
 export type Dimension = 'timetable' | 'realtime' | 'platform-assignment' | 'formation' | 'platform-geometry' | 'station-navigation';
+
+/**
+ * DoorModel
+ *
+ * A door: centre line from end A of its car, clear width and sides (seen from end A).
+ */
+export type DoorModel = {
+    /**
+     * Offset M
+     */
+    offset_m: number;
+    /**
+     * Width M
+     */
+    width_m: number;
+    /**
+     * Sides
+     */
+    sides: Array<Side>;
+};
+
+/**
+ * GeometryModel
+ *
+ * The cars of a unit, from end A to end B.
+ */
+export type GeometryModel = {
+    /**
+     * Cars
+     */
+    cars: Array<CarModel>;
+};
 
 /**
  * HTTPValidationError
@@ -257,6 +305,90 @@ export type ReadinessStatus = {
      * State of the database.
      */
     database: DependencyState;
+};
+
+/**
+ * RollingStockDetail
+ *
+ * One rolling-stock type.
+ */
+export type RollingStockDetail = {
+    type: UnitTypeModel;
+    /**
+     * Attributions
+     */
+    attributions: Array<AttributionModel>;
+};
+
+/**
+ * RollingStockList
+ *
+ * The rolling-stock catalogue.
+ */
+export type RollingStockList = {
+    /**
+     * Types
+     */
+    types: Array<UnitTypeModel>;
+    /**
+     * Attributions
+     */
+    attributions: Array<AttributionModel>;
+};
+
+/**
+ * Side
+ *
+ * Side of a car, seen from its end A towards its end B.
+ */
+export type Side = 'left' | 'right';
+
+/**
+ * SourcedCount
+ *
+ * A count with its provenance, or null with the reason it is unknown.
+ */
+export type SourcedCount = {
+    /**
+     * Value
+     */
+    value: number | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
+ * SourcedGeometry
+ *
+ * Car-by-car geometry with its provenance, or null with the reason it is unknown.
+ */
+export type SourcedGeometry = {
+    value: GeometryModel | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
+ * SourcedNumber
+ *
+ * A number with its provenance, or null with the reason it is unknown.
+ */
+export type SourcedNumber = {
+    /**
+     * Value
+     */
+    value: number | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
 };
 
 /**
@@ -528,6 +660,35 @@ export type UncertaintyModel = {
 export type Unit = 'm' | 's' | 'deg';
 
 /**
+ * UnitTypeIdentifiersModel
+ *
+ * External identifiers of a rolling-stock type.
+ */
+export type UnitTypeIdentifiersModel = {
+    wikidata: SourcedText;
+};
+
+/**
+ * UnitTypeModel
+ *
+ * A rolling-stock type: lengths in metres, positions from end A of each car.
+ */
+export type UnitTypeModel = {
+    /**
+     * Id
+     */
+    id: string;
+    name: SourcedText;
+    /**
+     * Overall length over couplers.
+     */
+    length_m: SourcedNumber;
+    car_count: SourcedCount;
+    cars: SourcedGeometry;
+    identifiers: UnitTypeIdentifiersModel;
+};
+
+/**
  * Validation
  *
  * How far the value has been checked against other evidence.
@@ -778,3 +939,66 @@ export type FindTrainRunsResponses = {
 };
 
 export type FindTrainRunsResponse = FindTrainRunsResponses[keyof FindTrainRunsResponses];
+
+export type ListRollingStockData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/rolling-stock';
+};
+
+export type ListRollingStockErrors = {
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type ListRollingStockError = ListRollingStockErrors[keyof ListRollingStockErrors];
+
+export type ListRollingStockResponses = {
+    /**
+     * Successful Response
+     */
+    200: RollingStockList;
+};
+
+export type ListRollingStockResponse = ListRollingStockResponses[keyof ListRollingStockResponses];
+
+export type GetRollingStockTypeData = {
+    body?: never;
+    path: {
+        /**
+         * Type Id
+         */
+        type_id: string;
+    };
+    query?: never;
+    url: '/api/v1/rolling-stock/{type_id}';
+};
+
+export type GetRollingStockTypeErrors = {
+    /**
+     * Not found
+     */
+    404: Problem;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type GetRollingStockTypeError = GetRollingStockTypeErrors[keyof GetRollingStockTypeErrors];
+
+export type GetRollingStockTypeResponses = {
+    /**
+     * Successful Response
+     */
+    200: RollingStockDetail;
+};
+
+export type GetRollingStockTypeResponse = GetRollingStockTypeResponses[keyof GetRollingStockTypeResponses];

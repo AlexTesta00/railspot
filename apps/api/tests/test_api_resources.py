@@ -14,11 +14,13 @@ lazy from httpx2 import Response
 from railspot_api.application.catalogue import Attribution, Catalogue, StationMatch, StationQuery
 from railspot_api.application.display import DISPLAYABLE_AUTHORIZATIONS, DisplayPolicy
 from railspot_api.application.errors import InvalidQueryError, NotFoundError
+from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
 from railspot_api.application.timetable import ScheduledRun, Timetable, TimetableQueries
 from railspot_api.domain.coverage import CoverageRegister
 from railspot_api.domain.geo import GeoPoint
 from railspot_api.domain.provenance import (
+    Known,
     Provenance,
     Status,
     UncertaintyRange,
@@ -26,15 +28,38 @@ from railspot_api.domain.provenance import (
     Unknown,
     UnknownUncertainty,
 )
+from railspot_api.domain.rolling_stock import (
+    CarGeometry,
+    DoorGeometry,
+    Side,
+    UnitGeometry,
+    UnitType,
+)
 from railspot_api.domain.service_time import ServiceTime
 from railspot_api.domain.timetable import Mode, ScheduledStop, ScheduledTrip
-from railspot_api.http.schemas import ProvenanceModel, SourcedPoint, UncertaintyModel
+from railspot_api.http.schemas import (
+    ProvenanceModel,
+    SourcedCount,
+    SourcedGeometry,
+    SourcedPoint,
+    UncertaintyModel,
+)
 from railspot_api.infrastructure.reference_files import ReferenceData, read_reference_data
 from railspot_api.main import create_app
 from railspot_api.settings import Settings
 lazy from railspot_api.domain.stations import Station
 
 REPOSITORY_DATA = Path(__file__).resolve().parents[3] / "data"
+
+
+class ProvenanceModelSource:
+    """A provenance for values rendered in the tests."""
+
+    WIKIDATA = Provenance(
+        source="wikidata", retrieved_at=datetime(2026, 11, 29, tzinfo=UTC), status=Status.OBSERVED
+    )
+
+
 ROME = ZoneInfo("Europe/Rome")
 TIMETABLE = Timetable(
     source="trenord-gtfs",
@@ -114,6 +139,14 @@ class InMemory:
             )
         )
 
+    async def list_types(self) -> list[UnitType]:
+        """The rolling-stock catalogue."""
+        return list(self.data.rolling_stock)
+
+    async def get_type(self, type_id: str) -> UnitType | None:
+        """One rolling-stock type."""
+        return next((t for t in self.data.rolling_stock if t.id == type_id), None)
+
     async def timetables(self) -> list[Timetable]:
         """The one synthetic timetable."""
         return [TIMETABLE]
@@ -132,7 +165,9 @@ def memory() -> InMemory:
 @pytest.fixture
 def api(memory: InMemory) -> TestClient:
     services = Services(
-        catalogue=Catalogue(memory, memory, memory), timetable=TimetableQueries(memory, memory)
+        catalogue=Catalogue(memory, memory, memory),
+        timetable=TimetableQueries(memory, memory),
+        rolling_stock=RollingStockCatalogue(memory, memory),
     )
     return TestClient(create_app(Settings(environment="test"), services=services))
 
@@ -152,6 +187,8 @@ def test_without_a_database_resources_are_unavailable(client: TestClient) -> Non
         "/api/v1/stations/rimini",
         "/api/v1/coverage",
         "/api/v1/train-runs?number=2612&service_date=2026-12-01",
+        "/api/v1/rolling-stock",
+        "/api/v1/rolling-stock/etr-610",
     ):
         response = client.get(path)
         body = _problem(response, HTTPStatus.SERVICE_UNAVAILABLE)
@@ -267,6 +304,7 @@ def test_runs_of_sources_not_authorized_for_display_are_withheld(memory: InMemor
     services = Services(
         catalogue=Catalogue(withheld, withheld, withheld),
         timetable=TimetableQueries(withheld, withheld),
+        rolling_stock=RollingStockCatalogue(withheld, withheld),
     )
     client = TestClient(create_app(Settings(environment="test"), services=services))
 
@@ -359,3 +397,44 @@ def test_uncertainty_and_unknown_positions_are_rendered() -> None:
     assert SourcedPoint.of(Unknown("Not mapped.")) == SourcedPoint(
         value=None, unknown_reason="Not mapped."
     )
+
+
+def test_the_rolling_stock_catalogue_states_what_is_known(api: TestClient) -> None:
+    body = api.get("/api/v1/rolling-stock").json()
+    etr610 = api.get("/api/v1/rolling-stock/etr-610").json()["type"]
+
+    assert [t["id"] for t in body["types"]] == [
+        "frecciarossa-1000",
+        "etr-500",
+        "etr-700",
+        "etr-675",
+        "etr-610",
+        "caravaggio",
+        "vivalto",
+    ]
+    assert etr610["length_m"]["value"] == 187.4
+    assert etr610["length_m"]["provenance"]["validation"] == "corroborated"
+    assert etr610["identifiers"]["wikidata"]["value"] == "Q1023756"
+    for unit_type in body["types"]:
+        assert unit_type["cars"]["value"] is None
+        assert "door positions" in unit_type["cars"]["unknown_reason"]
+        assert unit_type["car_count"]["value"] is None
+    assert body["attributions"] == []
+
+
+def test_unknown_rolling_stock_types_are_problems(api: TestClient) -> None:
+    body = _problem(api.get("/api/v1/rolling-stock/hyperloop"), HTTPStatus.NOT_FOUND)
+
+    assert body["detail"] == "rolling-stock type 'hyperloop' not found"
+
+
+def test_known_geometry_is_rendered_car_by_car() -> None:
+    door = DoorGeometry(12.5, 1.3, frozenset({Side.RIGHT, Side.LEFT}))
+    geometry = UnitGeometry((CarGeometry(25.0, (door,)),))
+
+    rendered = SourcedGeometry.of(Known(geometry, ProvenanceModelSource.WIKIDATA))
+
+    assert rendered.value is not None
+    assert rendered.value.cars[0].length_m == 25.0
+    assert rendered.value.cars[0].doors[0].sides == [Side.LEFT, Side.RIGHT]
+    assert SourcedCount.of(Known(2, ProvenanceModelSource.WIKIDATA)).value == 2

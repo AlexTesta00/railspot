@@ -4,7 +4,7 @@ from collections import defaultdict
 from contextlib import contextmanager
 from typing import Any
 from zoneinfo import ZoneInfo
-lazy from collections.abc import Iterable, Iterator
+lazy from collections.abc import Callable, Iterable, Iterator
 lazy from datetime import date
 
 from sqlalchemy import bindparam, func, select, tuple_
@@ -19,15 +19,17 @@ from railspot_api.application.errors import UnavailableError
 from railspot_api.application.timetable import ScheduledRun, Timetable
 from railspot_api.domain.coverage import CoverageEntry, CoverageRegister, CoverageStatus, Dimension
 from railspot_api.domain.provenance import Known, Sourced, Unknown
+from railspot_api.domain.rolling_stock import UnitType
 from railspot_api.domain.service_time import ServiceTime
 from railspot_api.domain.stations import Station, StationIdentifiers
 from railspot_api.domain.timetable import Mode, ScheduledStop, ScheduledTrip
-from railspot_api.infrastructure.json_codec import provenance_from_json
+from railspot_api.infrastructure.json_codec import geometry_from_json, provenance_from_json
 from railspot_api.infrastructure.schema import (
     GeographyPoint,
     coverage_entries,
     coverage_entry_sources,
     data_sources,
+    rolling_stock_types,
     stations,
     timetable_agencies,
     timetable_feeds,
@@ -57,11 +59,23 @@ def _like_pattern(key: str) -> str:
     return f"%{escaped}%"
 
 
-def _sourced(row: RowMapping, name: str) -> Sourced[Any]:
+def _sourced(row: RowMapping, name: str, parse: Callable[[Any], Any] | None = None) -> Sourced[Any]:
     reason = row[f"{name}_unknown_reason"]
     if reason is not None:
         return Unknown(reason)
-    return Known(row[name], provenance_from_json(row[f"{name}_provenance"], f"/{name}_provenance"))
+    value = row[name] if parse is None else parse(row[name])
+    return Known(value, provenance_from_json(row[f"{name}_provenance"], f"/{name}_provenance"))
+
+
+def _unit_type(row: RowMapping) -> UnitType:
+    return UnitType(
+        id=row["id"],
+        name=_sourced(row, "name"),
+        length=_sourced(row, "length_m"),
+        car_count=_sourced(row, "car_count"),
+        cars=_sourced(row, "cars", lambda cars: geometry_from_json(cars, "/cars")),
+        wikidata=_sourced(row, "wikidata_id"),
+    )
 
 
 def _station(row: RowMapping) -> Station:
@@ -119,6 +133,37 @@ class SqlStationRepository:
                     .one_or_none()
                 )
         return None if row is None else _station(row)
+
+
+class SqlRollingStockRepository:
+    """The rolling-stock catalogue in PostgreSQL."""
+
+    def __init__(self, engine: AsyncEngine) -> None:
+        """Read through ``engine``."""
+        self._engine = engine
+
+    async def list_types(self) -> list[UnitType]:
+        """Every type, by id."""
+        with _database_errors():
+            async with self._engine.connect() as connection:
+                rows = (
+                    (
+                        await connection.execute(
+                            select(rolling_stock_types).order_by(rolling_stock_types.c.id)
+                        )
+                    )
+                    .mappings()
+                    .all()
+                )
+        return [_unit_type(row) for row in rows]
+
+    async def get_type(self, type_id: str) -> UnitType | None:
+        """The type with ``type_id``."""
+        statement = select(rolling_stock_types).where(rolling_stock_types.c.id == type_id)
+        with _database_errors():
+            async with self._engine.connect() as connection:
+                row = (await connection.execute(statement)).mappings().one_or_none()
+        return None if row is None else _unit_type(row)
 
 
 class SqlCoverageRepository:
@@ -416,6 +461,15 @@ class UnconfiguredDatabase:
 
     async def display_policy(self) -> DisplayPolicy:
         """Report the missing database."""
+        raise self._unavailable()
+
+    async def list_types(self) -> list[UnitType]:
+        """Report the missing database."""
+        raise self._unavailable()
+
+    async def get_type(self, type_id: str) -> UnitType | None:
+        """Report the missing database."""
+        del type_id
         raise self._unavailable()
 
     async def scheduled_runs(self, number: str, service_date: date) -> list[ScheduledRun]:
