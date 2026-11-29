@@ -15,37 +15,61 @@
   "legs": [
     {
       "sequence": 1,
-      "train": { "category": "Frecciarossa", "number": "8810" },
+      "train": {
+        "category": "Frecciarossa",
+        "number": "8810"
+      },
       "coach": "9",
-      "from": { "station": "riccione" },
-      "to": { "station": "milano-centrale" },
+      "from": {
+        "station": "riccione"
+      },
+      "to": {
+        "station": "milano-centrale"
+      },
       "service_date": null,
       "scheduled_departure": null,
       "scheduled_arrival": null,
-      "platforms": { "departure": null, "arrival": "16" }
+      "platforms": {
+        "departure": null,
+        "arrival": "16"
+      }
     },
     {
       "sequence": 2,
-      "train": { "category": "Frecciarossa", "number": "9727" },
+      "train": {
+        "category": "Frecciarossa",
+        "number": "9727"
+      },
       "coach": "6",
-      "from": { "station": "milano-centrale" },
-      "to": { "name": "Brescia" },
+      "from": {
+        "station": "milano-centrale"
+      },
+      "to": {
+        "station": "brescia"
+      },
       "service_date": null,
       "scheduled_departure": null,
       "scheduled_arrival": null,
-      "platforms": { "departure": "13", "arrival": null }
+      "platforms": {
+        "departure": "13",
+        "arrival": null
+      }
     }
   ],
-  "interchanges": [{ "station": "milano-centrale", "theoretical_transfer_minutes": 15 }],
+  "interchanges": [
+    {
+      "station": "milano-centrale",
+      "theoretical_transfer_minutes": 15
+    }
+  ],
   "unknowns": [
     "Service date of both legs: a train number identifies a run only together with its date.",
     "Scheduled departure and arrival times of both legs, and therefore the transfer margin.",
     "Formation of both trains: rolling-stock type, coach order and orientation.",
     "Departure platform at Riccione and arrival platform at Brescia.",
     "Position of coach 9 along platform 16 and of coach 6 along platform 13 at Milano Centrale.",
-    "Walking path, distance and time between platforms 16 and 13 at Milano Centrale.",
-    "Boarding buffer to use in the transfer margin.",
-    "Brescia is not in the station catalogue yet."
+    "Walking path between platforms 16 and 13 at Milano Centrale: known only from OpenStreetMap, not checked on site; distance and time depend on where the coaches stop.",
+    "Boarding buffer to use in the transfer margin."
   ],
   "expected_outputs": [
     "arrival-coach-position",
