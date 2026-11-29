@@ -10,7 +10,7 @@
   synthetic data, declared as such, and the prediction resource answers every real stop with
   explicit unknowns and their reasons.
 - Branch: `feat/s04-geometric-prediction`, merged into `main` through one pull request.
-- Status: **in progress.**
+- Status: **completed on 2026-11-29, awaiting the Project Owner's approval.**
 
 ## Rules for this sprint
 
@@ -89,3 +89,72 @@
 ### S04-C08 — Report and handoff
 
 - Commit: `docs(ai): add the sprint 4 report and handoff`.
+
+## Plan and outcome
+
+Commit references are those of the branch; the rebase merge gives the commits new identifiers on
+`main`, which the first task of the next sprint records.
+
+| ID      | Task                       | Outcome                                                                                                                                                                            | Commits                         |
+| ------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| S04-C01 | Close the Sprint 3 handoff | Approval, merge and commit references on `main` recorded                                                                                                                           | `95bd557`                       |
+| S04-C02 | Plan the sprint            | This plan                                                                                                                                                                          | `cf1a248`                       |
+| S04-C03 | Platform axis              | Closed intervals with hull and union; platform edges with usable length and sectors; invalid axes rejected                                                                         | `ebb703d`                       |
+| S04-C04 | Geometric engine           | Cars and doors placed from the stopping range and the direction of travel, with their sectors and reach; property tests for exact stops, translations, mirror images and reversals | `9f2c6f5`, `ff505ab`            |
+| S04-C05 | Initial uncertainty        | Possible and certain positions; hypotheses summarised per coach without weights; property tests for widths, containment, monotonicity and summaries                                | `ff505ab`                       |
+| S04-C06 | Mathematical validation    | ADR-0014, the validation note and a synthetic worked example checked by the tests                                                                                                  | `cdb4917`, `be2c3e7`            |
+| S04-C07 | Prediction resource        | `GET /api/v1/coach-positions`, the registry entry of the engine, contract and client regenerated, smoke test                                                                       | `68d15ae`, `cd98b2a`, `10437fa` |
+| S04-C08 | Report and handoff         | Decisions D-0038 to D-0040, the design brief, this report, the handoff and the pull request                                                                                        | the closing commit              |
+
+### Deviations from the plan
+
+- Stopping marks and the side of the track the platform lies on are not modelled, as the plan
+  anticipated: no source describes the marks, and the side belongs to the station model. Doors
+  keep their sides relative to the direction of travel.
+- S04-C04 and S04-C05 share one module and one commit; the shared test helpers moved first
+  (`9f2c6f5`).
+- Added: the container smoke test reads the new resource (`10437fa`).
+
+## What the work showed
+
+- **The direction of arrival matters as much as the stopping range.** In the worked example, with
+  the direction unknown, only coach 2 has a certain place (43–46 m along the platform); every other
+  coach has two separate stretches where it may be. Knowing which way a train enters a platform,
+  for example from the previous stop and the station's track layout, removes half of the
+  hypotheses.
+- **A real run answers honestly.** Against the imported Trenord timetable, number 2153 on
+  2026-12-01 (line RE11) at Milano Centrale answers with an unknown that lists the three missing
+  inputs (local check, not in CI).
+- **The full quality gate runs in about 20 s locally**; the ten-minute run seen in Sprint 3 did
+  not recur.
+
+## Problems found and solved during the sprint
+
+| Problem                                                                                                                                                                    | Resolution                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| When the stopping range is exactly as wide as a car, its certain positions shrink to one position, which rounding can lose in one direction of travel and not in the other | The property tests treat a single position and none as equal within 10⁻⁹ m; the validation note states the limit |
+| Test modules cannot import each other in pytest's importlib mode                                                                                                           | Shared helpers in `apps/api/tests/train_testing.py`, found through pytest's `pythonpath`                         |
+| The local Compose database holds a timetable imported by hand, which CI's does not                                                                                         | The smoke test checks the stop and the empty results, not the timetables                                         |
+
+## Report
+
+The quality-gate results, the repository state, the open problems and the review requests at
+hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
+
+### Proposed Sprint 5 — station digital twin (not started)
+
+OpenStreetMap is the only source RailSpot may use for platform and station geometry today (ODbL,
+not yet enabled). Using it for a stored, derived database raises the share-alike question of
+risk R-02, a licensing decision for the Project Owner before the sprint starts.
+
+| ID      | Task                                                                                                                                            |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| S05-C01 | Close the Sprint 4 handoff                                                                                                                      |
+| S05-C02 | Plan the sprint, with the Project Owner's decision on OpenStreetMap's share-alike terms                                                         |
+| S05-C03 | A documented, manual OpenStreetMap extract for the pilot stations and its importer, with attribution and refresh procedure, like the timetables |
+| S05-C04 | PostGIS model of platforms, platform edges and tracks: usable length, sectors where mapped, and the side of the track                           |
+| S05-C05 | Platform edges as the platform input of the coach positions (still without platform assignment or stopping positions)                           |
+| S05-C06 | Navigation graph of the pilot stations (walkways, stairs, lifts, ramps) with accessibility attributes as sourced values                         |
+| S05-C07 | Shortest and accessible paths as pure functions over the graph, with property tests                                                             |
+| S05-C08 | Station resources for platforms and paths                                                                                                       |
+| S05-C09 | Report and handoff                                                                                                                              |

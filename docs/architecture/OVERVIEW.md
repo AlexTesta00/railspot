@@ -5,7 +5,7 @@ RailSpot starts as an **API-first modular monolith** in a monorepo
 into its own service, but no distributed-system complexity is paid for until a measured need
 exists.
 
-## Components today (Sprint 3)
+## Components today (Sprint 4)
 
 ```text
                        ┌──────────────────────────────────────────────┐
@@ -17,7 +17,8 @@ exists.
                        ┌───────────────▼──────────────────────────────┐
                        │ api container: uvicorn + FastAPI             │
                        │  /health, /ready, /api/v1 (stations,         │
-                       │  coverage, train runs, rolling stock)        │
+                       │  coverage, train runs, rolling stock,        │
+                       │  coach positions)                            │
                        └───────────────┬──────────────────────────────┘
                                        │ asyncpg
                        ┌───────────────▼──────────────────────────────┐
@@ -68,7 +69,9 @@ http (FastAPI routers) ──► application (use cases) ──► domain (railw
   prediction engine, NumPy/SciPy. It imports nothing from FastAPI, SQLAlchemy or provider clients,
   so it is testable without a database, a frontend or network access. Units are SI; time is UTC
   internally with explicit `Europe/Rome` service dates. Train geometry is one-dimensional, in
-  metres from the front of the train ([ADR-0013](adr/0013-geometric-model-of-trains.md)).
+  metres from the front of the train ([ADR-0013](adr/0013-geometric-model-of-trains.md)); the
+  geometric engine places it along a platform with interval uncertainty
+  ([ADR-0014](adr/0014-placement-along-a-platform.md), [validation note](GEOMETRIC_ENGINE.md)).
 - **Application**: use cases that orchestrate the domain through ports (interfaces) and return
   results carrying provenance, freshness and uncertainty.
 - **Infrastructure**: adapters for persistence, each railway data source (one adapter per
