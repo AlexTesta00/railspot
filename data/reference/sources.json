@@ -744,6 +744,32 @@
       "needs": [],
       "study": "docs/research/DATA_SOURCES.md#railspot-project-owner",
       "open_questions": []
+    },
+    {
+      "id": "railspot-geometric-engine",
+      "name": "RailSpot geometric engine",
+      "owner": "RailSpot",
+      "urls": [],
+      "access": "internal",
+      "formats": [],
+      "update_frequency": "Computed on request.",
+      "coverage": "Positions of cars and doors along a platform, computed from the formation, the platform and the stopping position of a call (ADR-0014).",
+      "authentication": "Not applicable.",
+      "rate_limits": "Not applicable.",
+      "licence": {
+        "name": "Internal",
+        "spdx": null,
+        "url": null
+      },
+      "attribution": null,
+      "commercial_reuse": "not-applicable",
+      "commercial_reuse_basis": "RailSpot's own computation; the licences of its inputs apply to them and travel with every answer.",
+      "retention": "Not stored: computed for each request.",
+      "authorization": "not-applicable",
+      "enabled": false,
+      "needs": [],
+      "study": "docs/research/DATA_SOURCES.md#railspot-geometric-engine",
+      "open_questions": []
     }
   ]
 }
