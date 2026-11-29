@@ -44,6 +44,7 @@ def test_operation_ids_are_the_endpoint_function_names(settings: Settings) -> No
         "find_coach_positions",
         "get_station_platforms",
         "find_station_path",
+        "find_connections",
     ]
 
 

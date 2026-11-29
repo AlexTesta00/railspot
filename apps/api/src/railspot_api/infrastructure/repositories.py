@@ -4,7 +4,7 @@ from collections import defaultdict
 from contextlib import contextmanager
 from typing import Any
 from zoneinfo import ZoneInfo
-lazy from collections.abc import Callable, Iterable, Iterator
+lazy from collections.abc import Callable, Collection, Iterable, Iterator
 lazy from datetime import date
 
 from sqlalchemy import bindparam, func, select, tuple_
@@ -324,9 +324,10 @@ class SqlTimetableRepository:
                 ).all()
         return [_timetable(row) for row in rows]
 
-    async def scheduled_runs(self, number: str, service_date: date) -> list[ScheduledRun]:
-        """Trips with ``number`` running on ``service_date``, with their stops."""
-        trips = (
+    @staticmethod
+    def _trips(service_date: date) -> Any:  # noqa: ANN401 # A SQLAlchemy select of several columns.
+        """Trips running on ``service_date``, with their route and operator."""
+        return (
             select(
                 timetable_trips.c.feed_id,
                 timetable_trips.c.trip_id,
@@ -334,11 +335,6 @@ class SqlTimetableRepository:
                 timetable_routes.c.short_name,
                 timetable_routes.c.mode,
                 timetable_agencies.c.name.label("operator"),
-            )
-            .join(
-                timetable_trip_numbers,
-                (timetable_trip_numbers.c.feed_id == timetable_trips.c.feed_id)
-                & (timetable_trip_numbers.c.trip_id == timetable_trips.c.trip_id),
             )
             .join(
                 timetable_service_dates,
@@ -355,12 +351,45 @@ class SqlTimetableRepository:
                 (timetable_agencies.c.feed_id == timetable_routes.c.feed_id)
                 & (timetable_agencies.c.agency_id == timetable_routes.c.agency_id),
             )
-            .where(
-                timetable_trip_numbers.c.number == number,
-                timetable_service_dates.c.service_date == service_date,
-            )
+            .where(timetable_service_dates.c.service_date == service_date)
             .order_by(timetable_trips.c.feed_id, timetable_trips.c.trip_id)
         )
+
+    async def scheduled_runs(self, number: str, service_date: date) -> list[ScheduledRun]:
+        """Trips with ``number`` running on ``service_date``, with their stops."""
+        numbered = (
+            select(timetable_trip_numbers.c.trip_id)
+            .where(
+                timetable_trip_numbers.c.feed_id == timetable_trips.c.feed_id,
+                timetable_trip_numbers.c.trip_id == timetable_trips.c.trip_id,
+                timetable_trip_numbers.c.number == number,
+            )
+            .exists()
+        )
+        return await self._runs(self._trips(service_date).where(numbered))
+
+    async def departures(
+        self,
+        stop_ids: Collection[str],
+        service_date: date,
+        earliest: ServiceTime,
+        latest: ServiceTime,
+    ) -> list[ScheduledRun]:
+        """Trips running on ``service_date`` that leave one of ``stop_ids`` between two times."""
+        leaving = (
+            select(timetable_stop_times.c.trip_id)
+            .where(
+                timetable_stop_times.c.feed_id == timetable_trips.c.feed_id,
+                timetable_stop_times.c.trip_id == timetable_trips.c.trip_id,
+                timetable_stop_times.c.stop_id.in_(sorted(stop_ids)),
+                timetable_stop_times.c.departure_seconds.between(earliest.seconds, latest.seconds),
+            )
+            .exists()
+        )
+        return await self._runs(self._trips(service_date).where(leaving))
+
+    async def _runs(self, trips: Any) -> list[ScheduledRun]:  # noqa: ANN401 # A SQLAlchemy select.
+        """The trips selected by ``trips``, with their numbers, stops and timetables."""
         with _database_errors():
             async with self._engine.connect() as connection:
                 found = (await connection.execute(trips)).all()
@@ -501,4 +530,15 @@ class UnconfiguredDatabase:
     async def layout(self, station_id: str) -> StationLayout | None:
         """Report the missing database."""
         del station_id
+        raise self._unavailable()
+
+    async def departures(
+        self,
+        stop_ids: Collection[str],
+        service_date: date,
+        earliest: ServiceTime,
+        latest: ServiceTime,
+    ) -> list[ScheduledRun]:
+        """Report the missing database."""
+        del stop_ids, service_date, earliest, latest
         raise self._unavailable()

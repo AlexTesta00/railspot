@@ -26,8 +26,10 @@ from railspot_api.domain.provenance import (
 from railspot_api.domain.rolling_stock import Side
 from railspot_api.domain.station_layout import EdgeOrigin
 from railspot_api.domain.timetable import Mode
+from railspot_api.domain.transfer import ConnectionState
 lazy from railspot_api.application.catalogue import Attribution, StationMatch
 lazy from railspot_api.application.coach_positions import CoachPositionsAnswer
+lazy from railspot_api.application.connections import Connection, ConnectionsAnswer
 lazy from railspot_api.application.station_layout import PathAnswer, PlatformsAnswer, WalkingPath
 lazy from railspot_api.application.timetable import Timetable, TrainRunAnswer
 lazy from railspot_api.domain.coverage import CoverageRegister
@@ -884,5 +886,145 @@ class StationPath(_Model):
             to_track=answer.destination,
             step_free=answer.step_free,
             path=path,
+            attributions=[AttributionModel.of(a) for a in answer.attributions],
+        )
+
+
+CONNECTION_NOTICE = (
+    "On schedule only: delays are not known, time on stairs, escalators and lifts is not "
+    "included, and no connection is guaranteed."
+)
+
+
+class TimeRangeModel(_Model):
+    """A range of durations, in seconds."""
+
+    lower_s: float
+    upper_s: float
+
+
+class WalkAssessmentModel(_Model):
+    """How the walk of a connection compares with its scheduled window."""
+
+    distance: IntervalModel = Field(
+        description="Shortest and longest walk between any two platforms of the station, in m."
+    )
+    walking_time: TimeRangeModel = Field(description="Walking time over that distance.")
+    margin: TimeRangeModel = Field(
+        description="What remains of the scheduled window after the walk; below zero, it does "
+        "not fit."
+    )
+    state: ConnectionState = Field(
+        description="fits: on schedule whatever the platforms; depends: on the platforms or the "
+        "pace; too-short: not even between the nearest platforms. Never a guarantee."
+    )
+    platform_pairs: int
+    unconnected_pairs: int = Field(description="Pairs of platforms the map connects with no walk.")
+
+
+class SourcedWalkAssessment(_Model):
+    """A walk assessment with its provenance, or null with the reason."""
+
+    value: WalkAssessmentModel | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+
+class ConnectionModel(_Model):
+    """A departure that follows the arrival."""
+
+    run: TrainRunSummaryModel
+    call: CallModel
+    scheduled_window_s: float = Field(description="Scheduled departure minus scheduled arrival.")
+    assessment: SourcedWalkAssessment
+
+    @classmethod
+    def of(cls, connection: Connection) -> Self:
+        """Render a connection."""
+        sourced = connection.assessment
+        if isinstance(sourced, Known):
+            walk = sourced.value
+            assessment = SourcedWalkAssessment(
+                value=WalkAssessmentModel(
+                    distance=IntervalModel.of(walk.distance_m),
+                    walking_time=TimeRangeModel(
+                        lower_s=walk.walking_time.lower_s, upper_s=walk.walking_time.upper_s
+                    ),
+                    margin=TimeRangeModel(lower_s=walk.margin.lower_s, upper_s=walk.margin.upper_s),
+                    state=walk.state,
+                    platform_pairs=walk.platform_pairs,
+                    unconnected_pairs=walk.unconnected_pairs,
+                ),
+                provenance=ProvenanceModel.of(sourced.provenance),
+            )
+        else:
+            assessment = SourcedWalkAssessment(value=None, unknown_reason=sourced.reason)
+        return cls(
+            run=TrainRunSummaryModel.of(connection.run),
+            call=CallModel.of(connection.call),
+            scheduled_window_s=connection.window_s,
+            assessment=assessment,
+        )
+
+
+class ArrivalConnectionsModel(_Model):
+    """A run arriving at the station, and the departures that follow it."""
+
+    run: TrainRunSummaryModel
+    call: CallModel
+    connections: list[ConnectionModel]
+
+
+class SpeedRangeModel(_Model):
+    """The walking speeds assumed, in metres per second."""
+
+    slow_m_s: float
+    fast_m_s: float
+
+
+class SourcedSpeedRange(_Model):
+    """The walking speeds assumed, with their source."""
+
+    value: SpeedRangeModel
+    provenance: ProvenanceModel
+
+
+class ConnectionList(_Model):
+    """The connections of the runs of a number at a station, on schedule."""
+
+    number: str = Field(description="The number searched, in canonical form.")
+    service_date: date
+    station_id: str
+    window_minutes: int
+    notice: str = Field(description="What the assessments do not account for.")
+    walking_speeds: SourcedSpeedRange
+    arrivals: list[ArrivalConnectionsModel]
+    timetables: list[TimetableModel]
+    attributions: list[AttributionModel]
+
+    @classmethod
+    def of(cls, answer: ConnectionsAnswer) -> Self:
+        """Render the answer."""
+        return cls(
+            number=answer.number,
+            service_date=answer.service_date,
+            station_id=answer.station_id,
+            window_minutes=answer.window_minutes,
+            notice=CONNECTION_NOTICE,
+            walking_speeds=SourcedSpeedRange(
+                value=SpeedRangeModel(
+                    slow_m_s=answer.speeds.value.slow_m_s, fast_m_s=answer.speeds.value.fast_m_s
+                ),
+                provenance=ProvenanceModel.of(answer.speeds.provenance),
+            ),
+            arrivals=[
+                ArrivalConnectionsModel(
+                    run=TrainRunSummaryModel.of(arrival.run),
+                    call=CallModel.of(arrival.call),
+                    connections=[ConnectionModel.of(c) for c in arrival.connections],
+                )
+                for arrival in answer.arrivals
+            ],
+            timetables=[TimetableModel.of(t, answer.service_date) for t in answer.timetables],
             attributions=[AttributionModel.of(a) for a in answer.attributions],
         )

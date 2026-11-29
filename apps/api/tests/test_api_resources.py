@@ -5,7 +5,7 @@ from datetime import UTC, date, datetime
 from http import HTTPStatus
 from pathlib import Path
 from zoneinfo import ZoneInfo
-lazy from collections.abc import Iterable
+lazy from collections.abc import Collection, Iterable
 
 import pytest
 from fastapi.testclient import TestClient
@@ -20,12 +20,14 @@ from railspot_api.application.coach_positions import (
     StopInputs,
     UncoveredStopInputs,
 )
+from railspot_api.application.connections import ConnectionQueries
 from railspot_api.application.display import DISPLAYABLE_AUTHORIZATIONS, DisplayPolicy
 from railspot_api.application.errors import InvalidQueryError, NotFoundError
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
 from railspot_api.application.station_layout import NO_LAYOUT, StationLayouts
 from railspot_api.application.timetable import ScheduledRun, Timetable, TimetableQueries
+from railspot_api.application.walking_speeds import WALKING_SPEEDS
 from railspot_api.domain.coverage import CoverageRegister
 from railspot_api.domain.errors import DomainError
 from railspot_api.domain.geo import GeoPoint
@@ -61,7 +63,13 @@ from railspot_api.infrastructure.osm import read_osm
 from railspot_api.infrastructure.reference_files import ReferenceData, read_reference_data
 from railspot_api.main import create_app
 from railspot_api.settings import Settings
-from station_testing import ORIGIN, SHORTEST_1_TO_3_M, STEP_FREE_1_TO_3_M, write_station
+from station_testing import (
+    ISLAND_AXIS_M,
+    ORIGIN,
+    SHORTEST_1_TO_3_M,
+    STEP_FREE_1_TO_3_M,
+    write_station,
+)
 from train_testing import fixture, synthetic_formations
 lazy from railspot_api.domain.station_layout import StationLayout
 lazy from railspot_api.domain.stations import Station
@@ -117,9 +125,10 @@ TRIP = ScheduledTrip(
 class InMemory:
     """The repositories of the application layer, over the repository's reference files."""
 
-    def __init__(self, data: ReferenceData) -> None:
-        """Serve ``data``, with no station layout until a test adds one."""
+    def __init__(self, data: ReferenceData, trips: tuple[ScheduledTrip, ...] = ()) -> None:
+        """Serve ``data`` and the synthetic trips, with no station layout until a test adds one."""
         self.data = data
+        self.trips = (TRIP, *trips)
         self.layouts: dict[str, StationLayout] = {}
 
     async def layout(self, station_id: str) -> StationLayout | None:
@@ -175,9 +184,31 @@ class InMemory:
         return [TIMETABLE]
 
     async def scheduled_runs(self, number: str, service_date: date) -> list[ScheduledRun]:
-        """The synthetic trip, when it matches."""
-        runs = number in TRIP.numbers and TIMETABLE.covers(service_date)
-        return [ScheduledRun(TRIP, TIMETABLE)] if runs else []
+        """The synthetic trips with ``number``, when the timetable covers the date."""
+        if not TIMETABLE.covers(service_date):
+            return []
+        return [ScheduledRun(trip, TIMETABLE) for trip in self.trips if number in trip.numbers]
+
+    async def departures(
+        self,
+        stop_ids: Collection[str],
+        service_date: date,
+        earliest: ServiceTime,
+        latest: ServiceTime,
+    ) -> list[ScheduledRun]:
+        """The synthetic trips leaving one of ``stop_ids`` between the two times."""
+        if not TIMETABLE.covers(service_date):
+            return []
+        return [
+            ScheduledRun(trip, TIMETABLE)
+            for trip in self.trips
+            if any(
+                stop.stop_id in stop_ids
+                and stop.departure is not None
+                and earliest <= stop.departure <= latest
+                for stop in trip.stops
+            )
+        ]
 
 
 @pytest.fixture(scope="module")
@@ -199,6 +230,15 @@ def _client(repository: InMemory, inputs: StopInputRepository | None = None) -> 
             timetable, inputs or UncoveredStopInputs(), repository, lambda: NOW
         ),
         station_layouts=StationLayouts(repository, repository, repository),
+        connections=ConnectionQueries(
+            runs=timetable,
+            timetables=repository,
+            stations=repository,
+            layouts=repository,
+            sources=repository,
+            speeds=WALKING_SPEEDS,
+            clock=lambda: NOW,
+        ),
     )
     return TestClient(create_app(Settings(environment="test"), services=services))
 
@@ -228,6 +268,7 @@ def test_without_a_database_resources_are_unavailable(client: TestClient) -> Non
         "/api/v1/coach-positions?number=2612&service_date=2026-12-01&stop_id=S3",
         "/api/v1/stations/rimini/platforms",
         "/api/v1/stations/rimini/paths?from_track=1&to_track=3",
+        "/api/v1/connections?number=3001&service_date=2026-12-01&station_id=rimini",
     ):
         response = client.get(path)
         body = _problem(response, HTTPStatus.SERVICE_UNAVAILABLE)
@@ -788,3 +829,126 @@ def test_layouts_of_sources_not_authorized_for_display_are_withheld(
 
     assert body["platforms"]["value"] is None
     assert "Withheld" in body["platforms"]["unknown_reason"]
+
+
+RICCIONE_STOP = GeoPoint(43.9989786, 12.6587388)
+RIMINI_STOP = GeoPoint(44.0639662, 12.5738207)
+
+
+def _trip(
+    number: str, stops: list[tuple[str, str, GeoPoint, str | None, str | None]]
+) -> ScheduledTrip:
+    return ScheduledTrip(
+        trip_id=f"{number}-2026",
+        operator="Synthetic Rail",
+        numbers=(number,),
+        mode=Mode.RAIL,
+        route="RE",
+        headsign=stops[-1][1],
+        stops=tuple(
+            ScheduledStop(
+                sequence=index,
+                stop_id=stop_id,
+                stop_name=name,
+                location=location,
+                arrival=None if arrival is None else ServiceTime.parse(arrival),
+                departure=None if departure is None else ServiceTime.parse(departure),
+            )
+            for index, (stop_id, name, location, arrival, departure) in enumerate(stops, start=1)
+        ),
+    )
+
+
+BOLOGNA_STOP = GeoPoint(44.5058779, 11.3433433)
+CONNECTING_TRIPS = (
+    _trip(
+        "3001",
+        [
+            ("S10", "Riccione", RICCIONE_STOP, None, "10:00:00"),
+            ("S20", "Rimini", RIMINI_STOP, "10:20:00", None),
+        ],
+    ),
+    _trip(
+        "3003",
+        [
+            ("S20", "Rimini", RIMINI_STOP, None, "10:24:00"),
+            ("S30", "Bologna Centrale", BOLOGNA_STOP, "11:30:00", None),
+        ],
+    ),
+    _trip(
+        "3005",
+        [
+            ("S20", "Rimini", RIMINI_STOP, None, "10:50:00"),
+            ("S30", "Bologna Centrale", BOLOGNA_STOP, "12:00:00", None),
+        ],
+    ),
+    _trip(
+        "3007",
+        [
+            ("S20", "Rimini", RIMINI_STOP, None, "11:40:00"),
+            ("S30", "Bologna Centrale", BOLOGNA_STOP, "13:00:00", None),
+        ],
+    ),
+    _trip(
+        "3009",
+        [
+            ("S20", "Rimini", RIMINI_STOP, None, "10:20:30"),
+            ("S30", "Bologna Centrale", BOLOGNA_STOP, "11:20:00", None),
+        ],
+    ),
+)
+CONNECTIONS = {"number": "3001", "service_date": "2026-12-01", "station_id": "rimini"}
+
+
+def test_connections_are_assessed_on_schedule(memory: InMemory, tmp_path: Path) -> None:
+    repository = InMemory(memory.data, CONNECTING_TRIPS)
+    repository.layouts = _with_layout(memory, tmp_path).layouts
+
+    body = _client(repository).get("/api/v1/connections", params=CONNECTIONS).json()
+
+    assert body["notice"].startswith("On schedule only")
+    assert body["walking_speeds"]["value"] == {"slow_m_s": 0.9144, "fast_m_s": 1.2192}
+    assert body["walking_speeds"]["provenance"]["source"] == "fhwa-mutcd"
+    [arrival] = body["arrivals"]
+    assert arrival["call"]["stop"]["name"] == "Rimini"
+    connections = arrival["connections"]
+    assert [c["run"]["numbers"] for c in connections] == [["3009"], ["3003"], ["3005"]]
+    assert [c["scheduled_window_s"] for c in connections] == [30.0, 240.0, 1800.0]
+    states = [c["assessment"]["value"]["state"] for c in connections]
+    assert states == ["depends", "depends", "fits"], "the far ends of the platforms may not fit"
+    comfortable = connections[2]["assessment"]
+    farthest = 2 * ISLAND_AXIS_M
+    assert comfortable["value"]["distance"] == {"start_m": 0.0, "end_m": pytest.approx(farthest)}
+    assert comfortable["value"]["walking_time"]["upper_s"] == pytest.approx(farthest / 0.9144)
+    assert comfortable["value"]["platform_pairs"] == 9
+    assert comfortable["provenance"]["source"] == "railspot-geometric-engine"
+    assert [a["source"] for a in body["attributions"]] == ["openstreetmap", "trenord-gtfs"]
+
+
+def test_connections_without_a_layout_have_no_assessment(memory: InMemory) -> None:
+    body = (
+        _client(InMemory(memory.data, CONNECTING_TRIPS))
+        .get("/api/v1/connections", params=CONNECTIONS)
+        .json()
+    )
+
+    assessment = body["arrivals"][0]["connections"][0]["assessment"]
+    assert assessment["value"] is None
+    assert assessment["unknown_reason"].startswith("The walk cannot be assessed.")
+    assert [a["source"] for a in body["attributions"]] == ["trenord-gtfs"]
+
+
+def test_connection_queries_are_validated(memory: InMemory) -> None:
+    client = _client(InMemory(memory.data, CONNECTING_TRIPS))
+
+    unknown = client.get("/api/v1/connections", params={**CONNECTIONS, "station_id": "atlantis"})
+    narrow = client.get("/api/v1/connections", params={**CONNECTIONS, "window_minutes": "0"})
+    wrong = client.get("/api/v1/connections", params={**CONNECTIONS, "number": "30 01"})
+    elsewhere = client.get(
+        "/api/v1/connections", params={**CONNECTIONS, "station_id": "brescia"}
+    ).json()
+
+    _problem(unknown, HTTPStatus.NOT_FOUND)
+    assert narrow.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+    assert wrong.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+    assert elsewhere["arrivals"] == []

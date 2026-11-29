@@ -743,10 +743,140 @@
           }
         }
       }
+    },
+    "/api/v1/connections": {
+      "get": {
+        "tags": [
+          "transfer"
+        ],
+        "summary": "Departures that follow a run's arrival at a station, on schedule",
+        "description": "Each departure in the window with its scheduled window, walk, margin and state.",
+        "operationId": "find_connections",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12,
+              "description": "Public number.",
+              "title": "Number"
+            },
+            "description": "Public number."
+          },
+          {
+            "name": "service_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Service date in the operator's time zone (YYYY-MM-DD).",
+              "title": "Service Date"
+            },
+            "description": "Service date in the operator's time zone (YYYY-MM-DD)."
+          },
+          {
+            "name": "station_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "Catalogue station.",
+              "title": "Station Id"
+            },
+            "description": "Catalogue station."
+          },
+          {
+            "name": "window_minutes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 120,
+              "minimum": 1,
+              "description": "How long after the arrival.",
+              "default": 60,
+              "title": "Window Minutes"
+            },
+            "description": "How long after the arrival."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The query cannot be answered as asked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ArrivalConnectionsModel": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/TrainRunSummaryModel"
+          },
+          "call": {
+            "$ref": "#/components/schemas/CallModel"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectionModel"
+            },
+            "type": "array",
+            "title": "Connections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "call",
+          "connections"
+        ],
+        "title": "ArrivalConnectionsModel",
+        "description": "A run arriving at the station, and the departures that follow it."
+      },
       "AttributionModel": {
         "properties": {
           "source": {
@@ -1041,6 +1171,108 @@
         ],
         "title": "CoachPositionsModel",
         "description": "Where a coach may be, and certainly is, over all hypotheses; no probability is implied."
+      },
+      "ConnectionList": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "The number searched, in canonical form."
+          },
+          "service_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Service Date"
+          },
+          "station_id": {
+            "type": "string",
+            "title": "Station Id"
+          },
+          "window_minutes": {
+            "type": "integer",
+            "title": "Window Minutes"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice",
+            "description": "What the assessments do not account for."
+          },
+          "walking_speeds": {
+            "$ref": "#/components/schemas/SourcedSpeedRange"
+          },
+          "arrivals": {
+            "items": {
+              "$ref": "#/components/schemas/ArrivalConnectionsModel"
+            },
+            "type": "array",
+            "title": "Arrivals"
+          },
+          "timetables": {
+            "items": {
+              "$ref": "#/components/schemas/TimetableModel"
+            },
+            "type": "array",
+            "title": "Timetables"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionModel"
+            },
+            "type": "array",
+            "title": "Attributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "service_date",
+          "station_id",
+          "window_minutes",
+          "notice",
+          "walking_speeds",
+          "arrivals",
+          "timetables",
+          "attributions"
+        ],
+        "title": "ConnectionList",
+        "description": "The connections of the runs of a number at a station, on schedule."
+      },
+      "ConnectionModel": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/TrainRunSummaryModel"
+          },
+          "call": {
+            "$ref": "#/components/schemas/CallModel"
+          },
+          "scheduled_window_s": {
+            "type": "number",
+            "title": "Scheduled Window S",
+            "description": "Scheduled departure minus scheduled arrival."
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/SourcedWalkAssessment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "call",
+          "scheduled_window_s",
+          "assessment"
+        ],
+        "title": "ConnectionModel",
+        "description": "A departure that follows the arrival."
+      },
+      "ConnectionState": {
+        "type": "string",
+        "enum": [
+          "fits",
+          "depends",
+          "too-short"
+        ],
+        "title": "ConnectionState",
+        "description": "Whether a connection fits on schedule, given the range of walking times."
       },
       "CoverageEntryModel": {
         "properties": {
@@ -1982,6 +2214,23 @@
         "title": "SourcedSide",
         "description": "A side with its provenance, or null with the reason it is unknown."
       },
+      "SourcedSpeedRange": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/SpeedRangeModel"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceModel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "provenance"
+        ],
+        "title": "SourcedSpeedRange",
+        "description": "The walking speeds assumed, with their source."
+      },
       "SourcedText": {
         "properties": {
           "value": {
@@ -2024,6 +2273,47 @@
         "title": "SourcedText",
         "description": "A text value with its provenance, or null with the reason it is unknown."
       },
+      "SourcedWalkAssessment": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WalkAssessmentModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedWalkAssessment",
+        "description": "A walk assessment with its provenance, or null with the reason."
+      },
       "SourcedWalkingPath": {
         "properties": {
           "value": {
@@ -2064,6 +2354,25 @@
         ],
         "title": "SourcedWalkingPath",
         "description": "A walk with its provenance, or null with the reason there is none."
+      },
+      "SpeedRangeModel": {
+        "properties": {
+          "slow_m_s": {
+            "type": "number",
+            "title": "Slow M S"
+          },
+          "fast_m_s": {
+            "type": "number",
+            "title": "Fast M S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slow_m_s",
+          "fast_m_s"
+        ],
+        "title": "SpeedRangeModel",
+        "description": "The walking speeds assumed, in metres per second."
       },
       "StationDetail": {
         "properties": {
@@ -2321,6 +2630,25 @@
         ],
         "title": "StoppingPositionModel",
         "description": "Where the front of the train may come to rest, and which way the train travels."
+      },
+      "TimeRangeModel": {
+        "properties": {
+          "lower_s": {
+            "type": "number",
+            "title": "Lower S"
+          },
+          "upper_s": {
+            "type": "number",
+            "title": "Upper S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lower_s",
+          "upper_s"
+        ],
+        "title": "TimeRangeModel",
+        "description": "A range of durations, in seconds."
       },
       "TimetableModel": {
         "properties": {
@@ -2692,6 +3020,46 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WalkAssessmentModel": {
+        "properties": {
+          "distance": {
+            "$ref": "#/components/schemas/IntervalModel",
+            "description": "Shortest and longest walk between any two platforms of the station, in m."
+          },
+          "walking_time": {
+            "$ref": "#/components/schemas/TimeRangeModel",
+            "description": "Walking time over that distance."
+          },
+          "margin": {
+            "$ref": "#/components/schemas/TimeRangeModel",
+            "description": "What remains of the scheduled window after the walk; below zero, it does not fit."
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConnectionState",
+            "description": "fits: on schedule whatever the platforms; depends: on the platforms or the pace; too-short: not even between the nearest platforms. Never a guarantee."
+          },
+          "platform_pairs": {
+            "type": "integer",
+            "title": "Platform Pairs"
+          },
+          "unconnected_pairs": {
+            "type": "integer",
+            "title": "Unconnected Pairs",
+            "description": "Pairs of platforms the map connects with no walk."
+          }
+        },
+        "type": "object",
+        "required": [
+          "distance",
+          "walking_time",
+          "margin",
+          "state",
+          "platform_pairs",
+          "unconnected_pairs"
+        ],
+        "title": "WalkAssessmentModel",
+        "description": "How the walk of a connection compares with its scheduled window."
       },
       "WalkingPathModel": {
         "properties": {
