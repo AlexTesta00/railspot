@@ -5,7 +5,6 @@ from datetime import UTC, datetime
 
 import pytest
 from hypothesis import given
-from hypothesis import strategies as st
 
 from railspot_api.domain.errors import DomainError
 from railspot_api.domain.formation import Formation, FormationUnit, Orientation
@@ -17,10 +16,8 @@ from railspot_api.domain.rolling_stock import (
     UnitGeometry,
     UnitType,
 )
+from train_testing import BOTH, LEFT, RIGHT, formations
 
-BOTH = frozenset({Side.LEFT, Side.RIGHT})
-LEFT = frozenset({Side.LEFT})
-RIGHT = frozenset({Side.RIGHT})
 # The worked example of data/fixtures/formations/synthetic-two-units.json, computed by hand.
 UNIT = UnitGeometry(
     (
@@ -153,39 +150,6 @@ def test_catalogue_types_check_their_facts_against_each_other() -> None:
         _type(id="Synthetic")
     with pytest.raises(DomainError, match="must not be empty"):
         _type(name=Known(" ", WIKIDATA))
-
-
-@st.composite
-def cars(draw: st.DrawFn) -> CarGeometry:
-    length = draw(st.floats(5.0, 30.0))
-    count = draw(st.integers(0, 4))
-    spacing = length / (count + 1)
-    width = min(1.4, spacing / 2)
-    sides = st.sampled_from([LEFT, RIGHT, BOTH])
-    return CarGeometry(
-        length,
-        tuple(DoorGeometry(spacing * (i + 1), width, draw(sides)) for i in range(count)),
-    )
-
-
-@st.composite
-def formations(draw: st.DrawFn) -> Formation:
-    units = draw(st.lists(st.lists(cars(), min_size=1, max_size=4), min_size=1, max_size=3))
-    members: list[FormationUnit] = []
-    number = 0
-    for unit_cars in units:
-        numbers: list[str | None] = []
-        for _ in unit_cars:
-            number += 1
-            numbers.append(str(number) if draw(st.booleans()) else None)
-        members.append(
-            FormationUnit(
-                UnitGeometry(tuple(unit_cars)),
-                draw(st.sampled_from(Orientation)),
-                tuple(numbers),
-            )
-        )
-    return Formation(tuple(members))
 
 
 @given(formations())
