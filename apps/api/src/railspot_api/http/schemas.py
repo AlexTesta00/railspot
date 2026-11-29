@@ -20,12 +20,14 @@ from railspot_api.domain.provenance import (
     UnknownUncertainty,
     Validation,
 )
+from railspot_api.domain.rolling_stock import Side
 from railspot_api.domain.timetable import Mode
 lazy from railspot_api.application.catalogue import Attribution, StationMatch
 lazy from railspot_api.application.timetable import Timetable, TrainRunAnswer
 lazy from railspot_api.domain.coverage import CoverageRegister
 lazy from railspot_api.domain.geo import GeoPoint
 lazy from railspot_api.domain.provenance import Provenance, Sourced
+lazy from railspot_api.domain.rolling_stock import UnitGeometry, UnitType
 lazy from railspot_api.domain.stations import Station
 lazy from railspot_api.domain.timetable import Call, TrainRun
 
@@ -368,3 +370,138 @@ class Problem(_Model):
     title: str
     status: int
     detail: str
+
+
+class SourcedNumber(_Model):
+    """A number with its provenance, or null with the reason it is unknown."""
+
+    value: float | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+    @classmethod
+    def of(cls, sourced: Sourced[float]) -> Self:
+        """Render a sourced number."""
+        match sourced:
+            case Known(value=value, provenance=provenance):
+                return cls(value=value, provenance=ProvenanceModel.of(provenance))
+            case Unknown(reason=reason):
+                return cls(value=None, unknown_reason=reason)
+
+
+class SourcedCount(_Model):
+    """A count with its provenance, or null with the reason it is unknown."""
+
+    value: int | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+    @classmethod
+    def of(cls, sourced: Sourced[int]) -> Self:
+        """Render a sourced count."""
+        match sourced:
+            case Known(value=value, provenance=provenance):
+                return cls(value=value, provenance=ProvenanceModel.of(provenance))
+            case Unknown(reason=reason):
+                return cls(value=None, unknown_reason=reason)
+
+
+class DoorModel(_Model):
+    """A door: centre line from end A of its car, clear width and sides (seen from end A)."""
+
+    offset_m: float
+    width_m: float
+    sides: list[Side]
+
+
+class CarModel(_Model):
+    """A car: length over couplers and doors from end A."""
+
+    length_m: float
+    doors: list[DoorModel]
+
+
+class GeometryModel(_Model):
+    """The cars of a unit, from end A to end B."""
+
+    cars: list[CarModel]
+
+    @classmethod
+    def of(cls, geometry: UnitGeometry) -> Self:
+        """Render a unit geometry."""
+        return cls(
+            cars=[
+                CarModel(
+                    length_m=car.length_m,
+                    doors=[
+                        DoorModel(
+                            offset_m=door.offset_m,
+                            width_m=door.width_m,
+                            sides=sorted(door.sides),
+                        )
+                        for door in car.doors
+                    ],
+                )
+                for car in geometry.cars
+            ]
+        )
+
+
+class SourcedGeometry(_Model):
+    """Car-by-car geometry with its provenance, or null with the reason it is unknown."""
+
+    value: GeometryModel | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+    @classmethod
+    def of(cls, sourced: Sourced[UnitGeometry]) -> Self:
+        """Render a sourced geometry."""
+        match sourced:
+            case Known(value=value, provenance=provenance):
+                return cls(value=GeometryModel.of(value), provenance=ProvenanceModel.of(provenance))
+            case Unknown(reason=reason):
+                return cls(value=None, unknown_reason=reason)
+
+
+class UnitTypeIdentifiersModel(_Model):
+    """External identifiers of a rolling-stock type."""
+
+    wikidata: SourcedText
+
+
+class UnitTypeModel(_Model):
+    """A rolling-stock type: lengths in metres, positions from end A of each car."""
+
+    id: str
+    name: SourcedText
+    length_m: SourcedNumber = Field(description="Overall length over couplers.")
+    car_count: SourcedCount
+    cars: SourcedGeometry
+    identifiers: UnitTypeIdentifiersModel
+
+    @classmethod
+    def of(cls, unit_type: UnitType) -> Self:
+        """Render a type."""
+        return cls(
+            id=unit_type.id,
+            name=SourcedText.of(unit_type.name),
+            length_m=SourcedNumber.of(unit_type.length),
+            car_count=SourcedCount.of(unit_type.car_count),
+            cars=SourcedGeometry.of(unit_type.cars),
+            identifiers=UnitTypeIdentifiersModel(wikidata=SourcedText.of(unit_type.wikidata)),
+        )
+
+
+class RollingStockList(_Model):
+    """The rolling-stock catalogue."""
+
+    types: list[UnitTypeModel]
+    attributions: list[AttributionModel]
+
+
+class RollingStockDetail(_Model):
+    """One rolling-stock type."""
+
+    type: UnitTypeModel
+    attributions: list[AttributionModel]

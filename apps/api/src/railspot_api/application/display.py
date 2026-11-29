@@ -12,6 +12,7 @@ from typing import Any
 
 from railspot_api.domain.provenance import Known, Sourced, Unknown
 from railspot_api.domain.sources import Authorization
+lazy from railspot_api.domain.rolling_stock import UnitType
 lazy from railspot_api.domain.stations import Station
 
 DISPLAYABLE_AUTHORIZATIONS = frozenset(
@@ -51,4 +52,15 @@ class DisplayPolicy:
             name=self.show(station.name),
             location=self.show(station.location),
             identifiers=replace(identifiers, **shown),
+        )
+
+    def unit_type(self, unit_type: UnitType) -> UnitType:
+        """``unit_type`` with every value of a non-displayable source withheld."""
+        return replace(
+            unit_type,
+            name=self.show(unit_type.name),
+            length=self.show(unit_type.length),
+            car_count=self.show(unit_type.car_count),
+            cars=self.show(unit_type.cars),
+            wikidata=self.show(unit_type.wikidata),
         )

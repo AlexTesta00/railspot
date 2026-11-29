@@ -394,6 +394,103 @@
           }
         }
       }
+    },
+    "/api/v1/rolling-stock": {
+      "get": {
+        "tags": [
+          "rolling stock"
+        ],
+        "summary": "The rolling-stock catalogue",
+        "description": "Every type, with what is known of its geometry and why the rest is not.",
+        "operationId": "list_rolling_stock",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RollingStockList"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rolling-stock/{type_id}": {
+      "get": {
+        "tags": [
+          "rolling stock"
+        ],
+        "summary": "One rolling-stock type",
+        "description": "A type of the catalogue, with the provenance of every value.",
+        "operationId": "get_rolling_stock_type",
+        "parameters": [
+          {
+            "name": "type_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "title": "Type Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RollingStockDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -483,6 +580,28 @@
         ],
         "title": "CallModel",
         "description": "A train run at one stop."
+      },
+      "CarModel": {
+        "properties": {
+          "length_m": {
+            "type": "number",
+            "title": "Length M"
+          },
+          "doors": {
+            "items": {
+              "$ref": "#/components/schemas/DoorModel"
+            },
+            "type": "array",
+            "title": "Doors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "length_m",
+          "doors"
+        ],
+        "title": "CarModel",
+        "description": "A car: length over couplers and doors from end A."
       },
       "CoverageEntryModel": {
         "properties": {
@@ -578,6 +697,50 @@
         ],
         "title": "Dimension",
         "description": "What a coverage entry is about."
+      },
+      "DoorModel": {
+        "properties": {
+          "offset_m": {
+            "type": "number",
+            "title": "Offset M"
+          },
+          "width_m": {
+            "type": "number",
+            "title": "Width M"
+          },
+          "sides": {
+            "items": {
+              "$ref": "#/components/schemas/Side"
+            },
+            "type": "array",
+            "title": "Sides"
+          }
+        },
+        "type": "object",
+        "required": [
+          "offset_m",
+          "width_m",
+          "sides"
+        ],
+        "title": "DoorModel",
+        "description": "A door: centre line from end A of its car, clear width and sides (seen from end A)."
+      },
+      "GeometryModel": {
+        "properties": {
+          "cars": {
+            "items": {
+              "$ref": "#/components/schemas/CarModel"
+            },
+            "type": "array",
+            "title": "Cars"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cars"
+        ],
+        "title": "GeometryModel",
+        "description": "The cars of a unit, from end A to end B."
       },
       "HTTPValidationError": {
         "properties": {
@@ -801,6 +964,186 @@
         ],
         "title": "ReadinessStatus",
         "description": "Readiness of the API process and of its database."
+      },
+      "RollingStockDetail": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/UnitTypeModel"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionModel"
+            },
+            "type": "array",
+            "title": "Attributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "attributions"
+        ],
+        "title": "RollingStockDetail",
+        "description": "One rolling-stock type."
+      },
+      "RollingStockList": {
+        "properties": {
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/UnitTypeModel"
+            },
+            "type": "array",
+            "title": "Types"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionModel"
+            },
+            "type": "array",
+            "title": "Attributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "types",
+          "attributions"
+        ],
+        "title": "RollingStockList",
+        "description": "The rolling-stock catalogue."
+      },
+      "Side": {
+        "type": "string",
+        "enum": [
+          "left",
+          "right"
+        ],
+        "title": "Side",
+        "description": "Side of a car, seen from its end A towards its end B."
+      },
+      "SourcedCount": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedCount",
+        "description": "A count with its provenance, or null with the reason it is unknown."
+      },
+      "SourcedGeometry": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeometryModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedGeometry",
+        "description": "Car-by-car geometry with its provenance, or null with the reason it is unknown."
+      },
+      "SourcedNumber": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedNumber",
+        "description": "A number with its provenance, or null with the reason it is unknown."
       },
       "SourcedPoint": {
         "properties": {
@@ -1265,6 +1608,54 @@
         ],
         "title": "Unit",
         "description": "SI units an uncertainty range can be expressed in."
+      },
+      "UnitTypeIdentifiersModel": {
+        "properties": {
+          "wikidata": {
+            "$ref": "#/components/schemas/SourcedText"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wikidata"
+        ],
+        "title": "UnitTypeIdentifiersModel",
+        "description": "External identifiers of a rolling-stock type."
+      },
+      "UnitTypeModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "$ref": "#/components/schemas/SourcedText"
+          },
+          "length_m": {
+            "$ref": "#/components/schemas/SourcedNumber",
+            "description": "Overall length over couplers."
+          },
+          "car_count": {
+            "$ref": "#/components/schemas/SourcedCount"
+          },
+          "cars": {
+            "$ref": "#/components/schemas/SourcedGeometry"
+          },
+          "identifiers": {
+            "$ref": "#/components/schemas/UnitTypeIdentifiersModel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "length_m",
+          "car_count",
+          "cars",
+          "identifiers"
+        ],
+        "title": "UnitTypeModel",
+        "description": "A rolling-stock type: lengths in metres, positions from end A of each car."
       },
       "Validation": {
         "type": "string",
