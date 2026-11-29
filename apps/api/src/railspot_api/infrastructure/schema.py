@@ -140,6 +140,18 @@ rolling_stock_types = Table(
     *_sourced("wikidata_id", Text),
 )
 
+# OpenStreetMap layer (D-0041): data derived from OpenStreetMap only, apart from RailSpot's own.
+osm_station_layouts = Table(
+    "osm_station_layouts",
+    metadata,
+    Column("station_id", Text, primary_key=True),
+    Column("retrieved_at", DateTime(timezone=True), nullable=False),
+    Column("observed_at", DateTime(timezone=True)),
+    Column("layout", JSONB, nullable=False),
+    Column("imported_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    ForeignKeyConstraint(["station_id"], ["stations.id"], ondelete="CASCADE"),
+)
+
 coverage_entries = Table(
     "coverage_entries",
     metadata,
