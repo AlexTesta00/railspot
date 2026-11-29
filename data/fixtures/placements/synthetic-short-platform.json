@@ -1,0 +1,161 @@
+{
+  "$schema": "../../schemas/placement-fixture.schema.json",
+  "id": "synthetic-short-platform",
+  "nature": "synthetic",
+  "description": "The invented 90 m formation of the formation fixture at an invented 85 m platform with four sectors, under two hypotheses: arriving towards increasing positions with the front between 84 and 88 m, or towards decreasing positions with the front between 1 and 5 m. The expected positions were worked out by hand from the formulas of the placement engine; they describe no real train or platform.",
+  "formation_fixture": "../formations/synthetic-two-units.json",
+  "platform": {
+    "length_m": 85.0,
+    "sectors": [
+      { "label": "A", "span": { "start_m": 0.0, "end_m": 20.0 } },
+      { "label": "B", "span": { "start_m": 20.0, "end_m": 45.0 } },
+      { "label": "C", "span": { "start_m": 45.0, "end_m": 65.0 } },
+      { "label": "D", "span": { "start_m": 65.0, "end_m": 85.0 } }
+    ]
+  },
+  "hypotheses": [
+    {
+      "label": "towards-increasing",
+      "formation": "coupled-pair",
+      "front": { "start_m": 84.0, "end_m": 88.0 },
+      "direction": "increasing"
+    },
+    {
+      "label": "towards-decreasing",
+      "formation": "coupled-pair",
+      "front": { "start_m": 1.0, "end_m": 5.0 },
+      "direction": "decreasing"
+    }
+  ],
+  "expected": {
+    "cars": [
+      {
+        "hypothesis": "towards-increasing",
+        "coach": "1",
+        "possible": { "start_m": 64.0, "end_m": 88.0 },
+        "certain": { "start_m": 68.0, "end_m": 84.0 },
+        "reach": "partly",
+        "sectors": ["C", "D"],
+        "doors": [
+          { "centre": { "start_m": 82.0, "end_m": 86.0 }, "reach": "partly", "sectors": ["D"] },
+          { "centre": { "start_m": 66.0, "end_m": 70.0 }, "reach": "within", "sectors": ["D"] }
+        ]
+      },
+      {
+        "hypothesis": "towards-increasing",
+        "coach": "2",
+        "possible": { "start_m": 39.0, "end_m": 68.0 },
+        "certain": { "start_m": 43.0, "end_m": 64.0 },
+        "reach": "within",
+        "sectors": ["B", "C", "D"],
+        "doors": [
+          { "centre": { "start_m": 51.5, "end_m": 55.5 }, "reach": "within", "sectors": ["C"] }
+        ]
+      },
+      {
+        "hypothesis": "towards-increasing",
+        "coach": "4",
+        "possible": { "start_m": 14.0, "end_m": 43.0 },
+        "certain": { "start_m": 18.0, "end_m": 39.0 },
+        "reach": "within",
+        "sectors": ["A", "B"],
+        "doors": [
+          { "centre": { "start_m": 26.5, "end_m": 30.5 }, "reach": "within", "sectors": ["B"] }
+        ]
+      },
+      {
+        "hypothesis": "towards-increasing",
+        "coach": "3",
+        "possible": { "start_m": -6.0, "end_m": 18.0 },
+        "certain": { "start_m": -2.0, "end_m": 14.0 },
+        "reach": "partly",
+        "sectors": ["A"],
+        "doors": [
+          { "centre": { "start_m": 12.0, "end_m": 16.0 }, "reach": "within", "sectors": ["A"] },
+          { "centre": { "start_m": -4.0, "end_m": 0.0 }, "reach": "partly", "sectors": [] }
+        ]
+      },
+      {
+        "hypothesis": "towards-decreasing",
+        "coach": "1",
+        "possible": { "start_m": 1.0, "end_m": 25.0 },
+        "certain": { "start_m": 5.0, "end_m": 21.0 },
+        "reach": "within",
+        "sectors": ["A", "B"],
+        "doors": [
+          { "centre": { "start_m": 3.0, "end_m": 7.0 }, "reach": "within", "sectors": ["A"] },
+          { "centre": { "start_m": 19.0, "end_m": 23.0 }, "reach": "within", "sectors": ["A", "B"] }
+        ]
+      },
+      {
+        "hypothesis": "towards-decreasing",
+        "coach": "2",
+        "possible": { "start_m": 21.0, "end_m": 50.0 },
+        "certain": { "start_m": 25.0, "end_m": 46.0 },
+        "reach": "within",
+        "sectors": ["B", "C"],
+        "doors": [
+          { "centre": { "start_m": 33.5, "end_m": 37.5 }, "reach": "within", "sectors": ["B"] }
+        ]
+      },
+      {
+        "hypothesis": "towards-decreasing",
+        "coach": "4",
+        "possible": { "start_m": 46.0, "end_m": 75.0 },
+        "certain": { "start_m": 50.0, "end_m": 71.0 },
+        "reach": "within",
+        "sectors": ["C", "D"],
+        "doors": [
+          { "centre": { "start_m": 58.5, "end_m": 62.5 }, "reach": "within", "sectors": ["C"] }
+        ]
+      },
+      {
+        "hypothesis": "towards-decreasing",
+        "coach": "3",
+        "possible": { "start_m": 71.0, "end_m": 95.0 },
+        "certain": { "start_m": 75.0, "end_m": 91.0 },
+        "reach": "partly",
+        "sectors": ["D"],
+        "doors": [
+          { "centre": { "start_m": 73.0, "end_m": 77.0 }, "reach": "within", "sectors": ["D"] },
+          { "centre": { "start_m": 89.0, "end_m": 93.0 }, "reach": "beyond", "sectors": [] }
+        ]
+      }
+    ],
+    "coaches": [
+      {
+        "coach": "1",
+        "possible": [
+          { "start_m": 1.0, "end_m": 25.0 },
+          { "start_m": 64.0, "end_m": 88.0 }
+        ],
+        "certain": null,
+        "hypotheses": ["towards-increasing", "towards-decreasing"]
+      },
+      {
+        "coach": "2",
+        "possible": [{ "start_m": 21.0, "end_m": 68.0 }],
+        "certain": { "start_m": 43.0, "end_m": 46.0 },
+        "hypotheses": ["towards-increasing", "towards-decreasing"]
+      },
+      {
+        "coach": "4",
+        "possible": [
+          { "start_m": 14.0, "end_m": 43.0 },
+          { "start_m": 46.0, "end_m": 75.0 }
+        ],
+        "certain": null,
+        "hypotheses": ["towards-increasing", "towards-decreasing"]
+      },
+      {
+        "coach": "3",
+        "possible": [
+          { "start_m": -6.0, "end_m": 18.0 },
+          { "start_m": 71.0, "end_m": 95.0 }
+        ],
+        "certain": null,
+        "hypotheses": ["towards-increasing", "towards-decreasing"]
+      }
+    ]
+  }
+}
