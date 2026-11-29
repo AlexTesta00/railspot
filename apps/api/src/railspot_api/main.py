@@ -22,8 +22,8 @@ from railspot_api.http.stations import build_station_router
 from railspot_api.http.train_runs import build_train_run_router
 from railspot_api.infrastructure.database import Database, expected_revision
 from railspot_api.infrastructure.repositories import (
-    SqlAttributionRepository,
     SqlCoverageRepository,
+    SqlSourceRepository,
     SqlStationRepository,
     SqlTimetableRepository,
     UnconfiguredDatabase,
@@ -99,12 +99,10 @@ def _services(database: Database | None) -> Services:
             timetable=TimetableQueries(missing, missing),
         )
     engine = database.engine
-    attributions = SqlAttributionRepository(engine)
+    sources = SqlSourceRepository(engine)
     return Services(
-        catalogue=Catalogue(
-            SqlStationRepository(engine), SqlCoverageRepository(engine), attributions
-        ),
-        timetable=TimetableQueries(SqlTimetableRepository(engine), attributions),
+        catalogue=Catalogue(SqlStationRepository(engine), SqlCoverageRepository(engine), sources),
+        timetable=TimetableQueries(SqlTimetableRepository(engine), sources),
     )
 
 

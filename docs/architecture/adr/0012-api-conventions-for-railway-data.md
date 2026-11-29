@@ -19,6 +19,10 @@ partners depend on them.
   every call of a train run carries `platform: {value: null, unknown_reason: …}`.
 - **Attributions travel with the data**: every response that contains third-party values lists
   the attribution texts their licences require, taken from the source registry.
+- **Only displayable sources are shown**: a value whose source has an authorization other than
+  `not-required`, `obtained` or `not-applicable` (RailSpot's own data) is replaced by an unknown
+  that names the source, and runs of such timetables are left out. RailSpot can keep data for
+  development that it may not show (for example RINF identifiers, ADR-0010).
 - **Coverage is reported, not implied**: a train-run lookup returns the timetables it consulted and
   whether each covers the requested date, so an empty list distinguishes "no such run" from "not
   covered".

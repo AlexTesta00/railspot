@@ -9,7 +9,7 @@ lazy from zoneinfo import ZoneInfo
 from railspot_api.domain.provenance import Provenance, Status
 from railspot_api.domain.service_time import reference_instant
 from railspot_api.domain.timetable import normalise_train_number, run_on
-lazy from railspot_api.application.catalogue import Attribution, AttributionRepository
+lazy from railspot_api.application.catalogue import Attribution, SourceRepository
 lazy from railspot_api.domain.timetable import ScheduledTrip, TrainRun
 
 _ONE_DAY = timedelta(days=1)
@@ -79,12 +79,10 @@ class TrainRunAnswer:
 class TimetableQueries:
     """Looks up train runs by public number and service date."""
 
-    def __init__(
-        self, timetables: TimetableRepository, attributions: AttributionRepository
-    ) -> None:
+    def __init__(self, timetables: TimetableRepository, sources: SourceRepository) -> None:
         """Read through the given repositories."""
         self._timetables = timetables
-        self._attributions = attributions
+        self._sources = sources
 
     async def train_runs(self, number: str, service_date: date) -> TrainRunAnswer:
         """Every run of ``number`` on ``service_date``, possibly none.
@@ -96,7 +94,12 @@ class TimetableQueries:
             DomainError: if ``number`` is not a valid train number.
         """
         canonical = normalise_train_number(number)
-        scheduled = await self._timetables.scheduled_runs(canonical, service_date)
+        policy = await self._sources.display_policy()
+        scheduled = [
+            item
+            for item in await self._timetables.scheduled_runs(canonical, service_date)
+            if policy.allows(item.timetable.source)
+        ]
         runs = tuple(
             run_on(item.trip, service_date, item.timetable.timezone, item.timetable.provenance())
             for item in scheduled
@@ -106,6 +109,10 @@ class TimetableQueries:
             number=canonical,
             service_date=service_date,
             runs=runs,
-            timetables=tuple(await self._timetables.timetables()),
-            attributions=tuple(await self._attributions.attributions(sources)),
+            timetables=tuple(
+                timetable
+                for timetable in await self._timetables.timetables()
+                if policy.allows(timetable.source)
+            ),
+            attributions=tuple(await self._sources.attributions(sources)),
         )

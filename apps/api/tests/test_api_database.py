@@ -69,6 +69,8 @@ def test_stations_and_coverage_come_from_the_database(api: TestClient) -> None:
     coverage = api.get("/api/v1/coverage", params={"station": "milano-centrale"}).json()
 
     assert rimini["identifiers"]["uic"]["provenance"]["validation"] == "conflicting"
+    assert rimini["identifiers"]["rinf"]["value"] is None
+    assert "'era-rinf'" in rimini["identifiers"]["rinf"]["unknown_reason"]
     assert rimini["location"]["value"] == {"lat": 44.0639662, "lon": 12.5738207}
     realtime = next(e for e in coverage["entries"] if e["dimension"] == "realtime")
     assert realtime["sources"] == ["rfi-passenger-information-services", "trenord-e015"]

@@ -14,6 +14,7 @@ lazy from sqlalchemy.engine import Row, RowMapping
 lazy from sqlalchemy.ext.asyncio import AsyncEngine
 
 from railspot_api.application.catalogue import Attribution, StationMatch
+from railspot_api.application.display import DISPLAYABLE_AUTHORIZATIONS, DisplayPolicy
 from railspot_api.application.errors import UnavailableError
 from railspot_api.application.timetable import ScheduledRun, Timetable
 from railspot_api.domain.coverage import CoverageEntry, CoverageRegister, CoverageStatus, Dimension
@@ -171,8 +172,8 @@ class SqlCoverageRepository:
         )
 
 
-class SqlAttributionRepository:
-    """Attribution texts of the source registry."""
+class SqlSourceRepository:
+    """Attribution texts and authorizations of the source registry."""
 
     def __init__(self, engine: AsyncEngine) -> None:
         """Read through ``engine``."""
@@ -199,6 +200,18 @@ class SqlAttributionRepository:
         return [
             Attribution(row.id, row.attribution, row.licence_name, row.licence_url) for row in rows
         ]
+
+    async def display_policy(self) -> DisplayPolicy:
+        """The sources whose authorization lets RailSpot show their values."""
+        statement = select(data_sources.c.id).where(
+            data_sources.c.authorization_status.in_(
+                [authorization.value for authorization in DISPLAYABLE_AUTHORIZATIONS]
+            )
+        )
+        with _database_errors():
+            async with self._engine.connect() as connection:
+                ids = (await connection.execute(statement)).scalars().all()
+        return DisplayPolicy(frozenset(ids))
 
 
 def _timetable(row: Row[Any]) -> Timetable:
@@ -398,6 +411,10 @@ class UnconfiguredDatabase:
         raise self._unavailable()
 
     async def timetables(self) -> list[Timetable]:
+        """Report the missing database."""
+        raise self._unavailable()
+
+    async def display_policy(self) -> DisplayPolicy:
         """Report the missing database."""
         raise self._unavailable()
 
