@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { FindCoachPositionsData, FindCoachPositionsErrors, FindCoachPositionsResponses, FindTrainRunsData, FindTrainRunsErrors, FindTrainRunsResponses, GetCoverageData, GetCoverageErrors, GetCoverageResponses, GetHealthData, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRollingStockTypeData, GetRollingStockTypeErrors, GetRollingStockTypeResponses, GetStationData, GetStationErrors, GetStationResponses, ListRollingStockData, ListRollingStockErrors, ListRollingStockResponses, SearchStationsData, SearchStationsErrors, SearchStationsResponses } from './types.gen';
+import type { FindCoachPositionsData, FindCoachPositionsErrors, FindCoachPositionsResponses, FindStationPathData, FindStationPathErrors, FindStationPathResponses, FindTrainRunsData, FindTrainRunsErrors, FindTrainRunsResponses, GetCoverageData, GetCoverageErrors, GetCoverageResponses, GetHealthData, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRollingStockTypeData, GetRollingStockTypeErrors, GetRollingStockTypeResponses, GetStationData, GetStationErrors, GetStationPlatformsData, GetStationPlatformsErrors, GetStationPlatformsResponses, GetStationResponses, ListRollingStockData, ListRollingStockErrors, ListRollingStockResponses, SearchStationsData, SearchStationsErrors, SearchStationsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -82,3 +82,17 @@ export const getRollingStockType = <ThrowOnError extends boolean = false>(option
  * Each result holds the positions computed by RailSpot, or why they cannot be computed.
  */
 export const findCoachPositions = <ThrowOnError extends boolean = false>(options: Options<FindCoachPositionsData, ThrowOnError>): RequestResult<FindCoachPositionsResponses, FindCoachPositionsErrors, ThrowOnError> => (options.client ?? client).get<FindCoachPositionsResponses, FindCoachPositionsErrors, ThrowOnError>({ url: '/api/v1/coach-positions', ...options });
+
+/**
+ * Platform edges of a station, from OpenStreetMap
+ *
+ * Each track's platform edge: its axis, its length as mapped and the side of the track.
+ */
+export const getStationPlatforms = <ThrowOnError extends boolean = false>(options: Options<GetStationPlatformsData, ThrowOnError>): RequestResult<GetStationPlatformsResponses, GetStationPlatformsErrors, ThrowOnError> => (options.client ?? client).get<GetStationPlatformsResponses, GetStationPlatformsErrors, ThrowOnError>({ url: '/api/v1/stations/{station_id}/platforms', ...options });
+
+/**
+ * Shortest walk between the platforms of two tracks
+ *
+ * The shortest walk along the mapped walkways, never across tracks; no walking time.
+ */
+export const findStationPath = <ThrowOnError extends boolean = false>(options: Options<FindStationPathData, ThrowOnError>): RequestResult<FindStationPathResponses, FindStationPathErrors, ThrowOnError> => (options.client ?? client).get<FindStationPathResponses, FindStationPathErrors, ThrowOnError>({ url: '/api/v1/stations/{station_id}/paths', ...options });

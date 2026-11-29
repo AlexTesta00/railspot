@@ -17,12 +17,14 @@ from railspot_api.application.catalogue import Catalogue
 from railspot_api.application.coach_positions import CoachPositionQueries, UncoveredStopInputs
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
+from railspot_api.application.station_layout import StationLayouts
 from railspot_api.application.timetable import TimetableQueries
 from railspot_api.http.coach_positions import build_coach_position_router
 from railspot_api.http.errors import install_error_handlers
 from railspot_api.http.health import build_health_router
 from railspot_api.http.readiness import build_readiness_router
 from railspot_api.http.rolling_stock import build_rolling_stock_router
+from railspot_api.http.station_layout import build_station_layout_router
 from railspot_api.http.stations import build_station_router
 from railspot_api.http.train_runs import build_train_run_router
 from railspot_api.infrastructure.database import Database, expected_revision
@@ -30,6 +32,7 @@ from railspot_api.infrastructure.repositories import (
     SqlCoverageRepository,
     SqlRollingStockRepository,
     SqlSourceRepository,
+    SqlStationLayoutRepository,
     SqlStationRepository,
     SqlTimetableRepository,
     UnconfiguredDatabase,
@@ -94,6 +97,7 @@ def create_app(settings: Settings, *, services: Services | None = None) -> FastA
     app.include_router(build_train_run_router(served.timetable))
     app.include_router(build_rolling_stock_router(served.rolling_stock))
     app.include_router(build_coach_position_router(served.coach_positions))
+    app.include_router(build_station_layout_router(served.station_layouts))
     install_error_handlers(app)
     return app
 
@@ -108,6 +112,7 @@ def _services(database: Database | None) -> Services:
             timetable=timetable,
             rolling_stock=RollingStockCatalogue(missing, missing),
             coach_positions=CoachPositionQueries(timetable, UncoveredStopInputs(), missing, _now),
+            station_layouts=StationLayouts(missing, missing, missing),
         )
     engine = database.engine
     sources = SqlSourceRepository(engine)
@@ -117,6 +122,9 @@ def _services(database: Database | None) -> Services:
         timetable=timetable,
         rolling_stock=RollingStockCatalogue(SqlRollingStockRepository(engine), sources),
         coach_positions=CoachPositionQueries(timetable, UncoveredStopInputs(), sources, _now),
+        station_layouts=StationLayouts(
+            SqlStationRepository(engine), SqlStationLayoutRepository(engine), sources
+        ),
     )
 
 

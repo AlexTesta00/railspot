@@ -24,6 +24,7 @@ from railspot_api.application.display import DISPLAYABLE_AUTHORIZATIONS, Display
 from railspot_api.application.errors import InvalidQueryError, NotFoundError
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
+from railspot_api.application.station_layout import NO_LAYOUT, StationLayouts
 from railspot_api.application.timetable import ScheduledRun, Timetable, TimetableQueries
 from railspot_api.domain.coverage import CoverageRegister
 from railspot_api.domain.errors import DomainError
@@ -56,10 +57,13 @@ from railspot_api.http.schemas import (
     SourcedPoint,
     UncertaintyModel,
 )
+from railspot_api.infrastructure.osm import read_osm
 from railspot_api.infrastructure.reference_files import ReferenceData, read_reference_data
 from railspot_api.main import create_app
 from railspot_api.settings import Settings
+from station_testing import ORIGIN, SHORTEST_1_TO_3_M, STEP_FREE_1_TO_3_M, write_station
 from train_testing import fixture, synthetic_formations
+lazy from railspot_api.domain.station_layout import StationLayout
 lazy from railspot_api.domain.stations import Station
 lazy from railspot_api.domain.timetable import Call, TrainRun
 
@@ -114,8 +118,13 @@ class InMemory:
     """The repositories of the application layer, over the repository's reference files."""
 
     def __init__(self, data: ReferenceData) -> None:
-        """Serve ``data``."""
+        """Serve ``data``, with no station layout until a test adds one."""
         self.data = data
+        self.layouts: dict[str, StationLayout] = {}
+
+    async def layout(self, station_id: str) -> StationLayout | None:
+        """The layout a test added for ``station_id``."""
+        return self.layouts.get(station_id)
 
     async def search(self, query: StationQuery) -> list[StationMatch]:
         """Stations whose key contains the query key."""
@@ -189,6 +198,7 @@ def _client(repository: InMemory, inputs: StopInputRepository | None = None) -> 
         coach_positions=CoachPositionQueries(
             timetable, inputs or UncoveredStopInputs(), repository, lambda: NOW
         ),
+        station_layouts=StationLayouts(repository, repository, repository),
     )
     return TestClient(create_app(Settings(environment="test"), services=services))
 
@@ -216,6 +226,8 @@ def test_without_a_database_resources_are_unavailable(client: TestClient) -> Non
         "/api/v1/rolling-stock",
         "/api/v1/rolling-stock/etr-610",
         "/api/v1/coach-positions?number=2612&service_date=2026-12-01&stop_id=S3",
+        "/api/v1/stations/rimini/platforms",
+        "/api/v1/stations/rimini/paths?from_track=1&to_track=3",
     ):
         response = client.get(path)
         body = _problem(response, HTTPStatus.SERVICE_UNAVAILABLE)
@@ -394,6 +406,8 @@ def test_an_unreachable_database_makes_resources_unavailable() -> None:
                 "/api/v1/stations/rimini",
                 "/api/v1/coverage",
                 "/api/v1/train-runs?number=2612&service_date=2026-12-01",
+                "/api/v1/stations/rimini/platforms",
+                "/api/v1/stations/rimini/paths?from_track=1&to_track=3",
             )
         ]
 
@@ -664,3 +678,108 @@ def test_known_alternatives_are_named_and_distinct() -> None:
                 (Alternative("a", stop), Alternative("a", stop)), _synthetic()
             ),
         )
+
+
+def _with_layout(memory: InMemory, directory: Path) -> InMemory:
+    """A repository where Rimini has the layout of the synthetic station."""
+    repository = InMemory(memory.data)
+    repository.layouts["rimini"] = read_osm(
+        write_station(directory), "rimini", ORIGIN, datetime(2026, 11, 29, 10, tzinfo=UTC)
+    )
+    return repository
+
+
+def test_stations_without_an_imported_layout_say_so(api: TestClient) -> None:
+    body = api.get("/api/v1/stations/rimini/platforms").json()
+
+    assert body == {
+        "station_id": "rimini",
+        "platforms": {"value": None, "provenance": None, "unknown_reason": NO_LAYOUT.reason},
+        "attributions": [],
+    }
+    path = api.get("/api/v1/stations/rimini/paths", params={"from_track": "1", "to_track": "3"})
+    assert path.json()["path"]["unknown_reason"] == NO_LAYOUT.reason
+
+
+def test_platform_edges_come_with_their_provenance(memory: InMemory, tmp_path: Path) -> None:
+    body = _client(_with_layout(memory, tmp_path)).get("/api/v1/stations/rimini/platforms").json()
+
+    platforms = body["platforms"]
+    assert platforms["provenance"]["source"] == "openstreetmap"
+    edges = {edge["track"]: edge for edge in platforms["value"]}
+    assert sorted(edges) == ["1", "2", "3"]
+    assert edges["1"]["origin"] == "platform-area"
+    assert edges["1"]["platform_side"]["value"] == "left"
+    assert edges["3"]["platform_side"]["value"] is None
+    assert edges["3"]["provenance"]["evidence"] == "https://www.openstreetmap.org/way/3001"
+    assert [a["source"] for a in body["attributions"]] == ["openstreetmap"]
+
+
+def test_walks_between_platforms_follow_the_mapped_walkways(
+    memory: InMemory, tmp_path: Path
+) -> None:
+    client = _client(_with_layout(memory, tmp_path))
+    params = {"from_track": "1", "to_track": "3"}
+
+    shortest = client.get("/api/v1/stations/rimini/paths", params=params).json()
+    step_free = client.get(
+        "/api/v1/stations/rimini/paths", params={**params, "step_free": "true"}
+    ).json()
+
+    walk = shortest["path"]["value"]
+    assert abs(walk["length_m"] - SHORTEST_1_TO_3_M) < 1e-6
+    assert (walk["stairs"], walk["escalators"]) == (2, 0)
+    assert len(walk["points"]) == 4
+    assert shortest["path"]["provenance"]["status"] == "inferred"
+    assert "not checked on site" in shortest["path"]["provenance"]["note"]
+    assert step_free["step_free"] is True
+    assert abs(step_free["path"]["value"]["length_m"] - STEP_FREE_1_TO_3_M) < 1e-6
+    assert step_free["path"]["value"]["lifts"] == 2
+    assert [a["source"] for a in shortest["attributions"]] == ["openstreetmap"]
+
+
+def test_unwalkable_or_unknown_queries_are_explained(memory: InMemory, tmp_path: Path) -> None:
+    repository = _with_layout(memory, tmp_path)
+    layout = repository.layouts["rimini"]
+    repository.layouts["rimini"] = StationLayout(
+        station=layout.station,
+        edges=layout.edges,
+        graph=layout.graph,
+        positions={**layout.positions, 701: GeoPoint(44.0, 12.01)},
+        platform_nodes={**layout.platform_nodes, "9": frozenset({701})},
+        provenance=layout.provenance,
+    )
+    client = _client(repository)
+
+    unreachable = client.get(
+        "/api/v1/stations/rimini/paths", params={"from_track": "1", "to_track": "9"}
+    ).json()
+    unknown_track = client.get(
+        "/api/v1/stations/rimini/paths", params={"from_track": "1", "to_track": "77"}
+    )
+    unknown_station = client.get("/api/v1/stations/atlantis/platforms")
+
+    assert unreachable["path"]["value"] is None
+    assert unreachable["path"]["unknown_reason"] == (
+        "The map connects no walkway between the platforms of tracks '1' and '9'."
+    )
+    detail = _problem(unknown_track, HTTPStatus.UNPROCESSABLE_CONTENT)["detail"]
+    assert detail == "track '77' has no platform reachable on foot in the map"
+    _problem(unknown_station, HTTPStatus.NOT_FOUND)
+
+
+def test_layouts_of_sources_not_authorized_for_display_are_withheld(
+    memory: InMemory, tmp_path: Path
+) -> None:
+    class Withheld(InMemory):
+        async def display_policy(self) -> DisplayPolicy:
+            """No source may be shown."""
+            return DisplayPolicy(frozenset())
+
+    repository = Withheld(memory.data)
+    repository.layouts = _with_layout(memory, tmp_path).layouts
+
+    body = _client(repository).get("/api/v1/stations/rimini/platforms").json()
+
+    assert body["platforms"]["value"] is None
+    assert "Withheld" in body["platforms"]["unknown_reason"]

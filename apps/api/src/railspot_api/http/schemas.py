@@ -11,6 +11,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field
 
 from railspot_api.domain.coverage import CoverageStatus, Dimension
+from railspot_api.domain.navigation import Movement
 from railspot_api.domain.placement import Direction
 from railspot_api.domain.platform import Reach
 from railspot_api.domain.provenance import (
@@ -23,9 +24,11 @@ from railspot_api.domain.provenance import (
     Validation,
 )
 from railspot_api.domain.rolling_stock import Side
+from railspot_api.domain.station_layout import EdgeOrigin
 from railspot_api.domain.timetable import Mode
 lazy from railspot_api.application.catalogue import Attribution, StationMatch
 lazy from railspot_api.application.coach_positions import CoachPositionsAnswer
+lazy from railspot_api.application.station_layout import PathAnswer, PlatformsAnswer, WalkingPath
 lazy from railspot_api.application.timetable import Timetable, TrainRunAnswer
 lazy from railspot_api.domain.coverage import CoverageRegister
 lazy from railspot_api.domain.geo import GeoPoint
@@ -33,6 +36,7 @@ lazy from railspot_api.domain.intervals import Interval
 lazy from railspot_api.domain.placement import Placement
 lazy from railspot_api.domain.provenance import Provenance, Sourced
 lazy from railspot_api.domain.rolling_stock import UnitGeometry, UnitType
+lazy from railspot_api.domain.station_layout import PlatformEdge
 lazy from railspot_api.domain.stations import Station
 lazy from railspot_api.domain.timetable import Call, TrainRun
 
@@ -738,5 +742,147 @@ class CoachPositionList(_Model):
                 for result in answer.results
             ],
             timetables=[TimetableModel.of(t, answer.service_date) for t in answer.timetables],
+            attributions=[AttributionModel.of(a) for a in answer.attributions],
+        )
+
+
+class SourcedSide(_Model):
+    """A side with its provenance, or null with the reason it is unknown."""
+
+    value: Side | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+    @classmethod
+    def of(cls, sourced: Sourced[Side]) -> Self:
+        """Render a sourced side."""
+        match sourced:
+            case Known(value=value, provenance=provenance):
+                return cls(value=value, provenance=ProvenanceModel.of(provenance))
+            case Unknown(reason=reason):
+                return cls(value=None, unknown_reason=reason)
+
+
+class PlatformEdgeModel(_Model):
+    """The side of a platform alongside one track, as an axis from its start to its end."""
+
+    track: str = Field(description="Public number of the track, as on the departure boards.")
+    origin: EdgeOrigin = Field(description="How the axis was obtained from the map.")
+    axis: list[PointModel] = Field(
+        description="The axis from its start, the end from which it heads into the eastern half "
+        "of the compass, to its end."
+    )
+    length_m: float = Field(
+        description="Length of the platform as mapped, not of the stretch where doors may open."
+    )
+    platform_side: SourcedSide = Field(
+        description="Side of the track on which the platform lies, looking along the axis."
+    )
+    provenance: ProvenanceModel
+
+    @classmethod
+    def of(cls, edge: PlatformEdge) -> Self:
+        """Render a platform edge."""
+        return cls(
+            track=edge.track,
+            origin=edge.origin,
+            axis=[PointModel.of(point) for point in edge.axis],
+            length_m=edge.length_m,
+            platform_side=SourcedSide.of(edge.platform_side),
+            provenance=ProvenanceModel.of(edge.provenance),
+        )
+
+
+class SourcedPlatformEdges(_Model):
+    """The platform edges of a station with the provenance of the extract, or why there are none."""
+
+    value: list[PlatformEdgeModel] | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+
+class StationPlatforms(_Model):
+    """The platform edges of a station, from its OpenStreetMap layout."""
+
+    station_id: str
+    platforms: SourcedPlatformEdges
+    attributions: list[AttributionModel]
+
+    @classmethod
+    def of(cls, answer: PlatformsAnswer) -> Self:
+        """Render the answer."""
+        sourced = answer.platforms
+        platforms = (
+            SourcedPlatformEdges(
+                value=[PlatformEdgeModel.of(edge) for edge in sourced.value],
+                provenance=ProvenanceModel.of(sourced.provenance),
+            )
+            if isinstance(sourced, Known)
+            else SourcedPlatformEdges(value=None, unknown_reason=sourced.reason)
+        )
+        return cls(
+            station_id=answer.station_id,
+            platforms=platforms,
+            attributions=[AttributionModel.of(a) for a in answer.attributions],
+        )
+
+
+class WalkingPathModel(_Model):
+    """A walk between two platforms along the mapped walkways; no walking time is implied."""
+
+    length_m: float = Field(description="Length along the ground, in metres.")
+    stairs: int = Field(description="Stretches of stairs walked, as mapped.")
+    escalators: int = Field(description="Stretches of escalators ridden, as mapped.")
+    lifts: int = Field(description="Lifts passed, as mapped.")
+    points: list[PointModel] = Field(description="Positions along the walk, from the origin.")
+
+    @classmethod
+    def of(cls, walk: WalkingPath) -> Self:
+        """Render a walk."""
+        return cls(
+            length_m=walk.path.length_m,
+            stairs=walk.path.count(Movement.STAIRS),
+            escalators=walk.path.count(Movement.ESCALATOR),
+            lifts=walk.lifts,
+            points=[PointModel.of(point) for point in walk.points],
+        )
+
+
+class SourcedWalkingPath(_Model):
+    """A walk with its provenance, or null with the reason there is none."""
+
+    value: WalkingPathModel | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+
+class StationPath(_Model):
+    """The shortest walk between the platforms of two tracks of a station."""
+
+    station_id: str
+    from_track: str
+    to_track: str
+    step_free: bool = Field(description="Whether the walk avoids stairs and escalators.")
+    path: SourcedWalkingPath
+    attributions: list[AttributionModel]
+
+    @classmethod
+    def of(cls, answer: PathAnswer) -> Self:
+        """Render the answer."""
+        sourced = answer.path
+        path = (
+            SourcedWalkingPath(
+                value=WalkingPathModel.of(sourced.value),
+                provenance=ProvenanceModel.of(sourced.provenance),
+            )
+            if isinstance(sourced, Known)
+            else SourcedWalkingPath(value=None, unknown_reason=sourced.reason)
+        )
+        return cls(
+            station_id=answer.station_id,
+            from_track=answer.origin,
+            to_track=answer.destination,
+            step_free=answer.step_free,
+            path=path,
             attributions=[AttributionModel.of(a) for a in answer.attributions],
         )

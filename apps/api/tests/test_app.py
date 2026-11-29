@@ -42,6 +42,8 @@ def test_operation_ids_are_the_endpoint_function_names(settings: Settings) -> No
         "list_rolling_stock",
         "get_rolling_stock_type",
         "find_coach_positions",
+        "get_station_platforms",
+        "find_station_path",
     ]
 
 

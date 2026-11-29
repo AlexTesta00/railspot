@@ -313,6 +313,13 @@ export type DoorPlacementModel = {
 };
 
 /**
+ * EdgeOrigin
+ *
+ * How the axis of a platform edge was obtained from the map.
+ */
+export type EdgeOrigin = 'platform-edge' | 'platform-line' | 'platform-area';
+
+/**
  * GeometryModel
  *
  * The cars of a unit, from end A to end B.
@@ -427,6 +434,41 @@ export type PlatformAxisModel = {
      * Sectors
      */
     sectors: Array<SectorModel>;
+};
+
+/**
+ * PlatformEdgeModel
+ *
+ * The side of a platform alongside one track, as an axis from its start to its end.
+ */
+export type PlatformEdgeModel = {
+    /**
+     * Track
+     *
+     * Public number of the track, as on the departure boards.
+     */
+    track: string;
+    /**
+     * How the axis was obtained from the map.
+     */
+    origin: EdgeOrigin;
+    /**
+     * Axis
+     *
+     * The axis from its start, the end from which it heads into the eastern half of the compass, to its end.
+     */
+    axis: Array<PointModel>;
+    /**
+     * Length M
+     *
+     * Length of the platform as mapped, not of the stretch where doors may open.
+     */
+    length_m: number;
+    /**
+     * Side of the track on which the platform lies, looking along the axis.
+     */
+    platform_side: SourcedSide;
+    provenance: ProvenanceModel;
 };
 
 /**
@@ -654,12 +696,43 @@ export type SourcedPlacement = {
 };
 
 /**
+ * SourcedPlatformEdges
+ *
+ * The platform edges of a station with the provenance of the extract, or why there are none.
+ */
+export type SourcedPlatformEdges = {
+    /**
+     * Value
+     */
+    value: Array<PlatformEdgeModel> | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
  * SourcedPoint
  *
  * A position with its provenance, or null with the reason it is unknown.
  */
 export type SourcedPoint = {
     value: PointModel | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
+ * SourcedSide
+ *
+ * A side with its provenance, or null with the reason it is unknown.
+ */
+export type SourcedSide = {
+    value: Side | null;
     provenance?: ProvenanceModel | null;
     /**
      * Unknown Reason
@@ -677,6 +750,20 @@ export type SourcedText = {
      * Value
      */
     value: string | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
+ * SourcedWalkingPath
+ *
+ * A walk with its provenance, or null with the reason there is none.
+ */
+export type SourcedWalkingPath = {
+    value: WalkingPathModel | null;
     provenance?: ProvenanceModel | null;
     /**
      * Unknown Reason
@@ -770,6 +857,54 @@ export type StationModel = {
      */
     location: SourcedPoint;
     identifiers: StationIdentifiersModel;
+};
+
+/**
+ * StationPath
+ *
+ * The shortest walk between the platforms of two tracks of a station.
+ */
+export type StationPath = {
+    /**
+     * Station Id
+     */
+    station_id: string;
+    /**
+     * From Track
+     */
+    from_track: string;
+    /**
+     * To Track
+     */
+    to_track: string;
+    /**
+     * Step Free
+     *
+     * Whether the walk avoids stairs and escalators.
+     */
+    step_free: boolean;
+    path: SourcedWalkingPath;
+    /**
+     * Attributions
+     */
+    attributions: Array<AttributionModel>;
+};
+
+/**
+ * StationPlatforms
+ *
+ * The platform edges of a station, from its OpenStreetMap layout.
+ */
+export type StationPlatforms = {
+    /**
+     * Station Id
+     */
+    station_id: string;
+    platforms: SourcedPlatformEdges;
+    /**
+     * Attributions
+     */
+    attributions: Array<AttributionModel>;
 };
 
 /**
@@ -1031,6 +1166,44 @@ export type ValidationError = {
     ctx?: {
         [key: string]: unknown;
     };
+};
+
+/**
+ * WalkingPathModel
+ *
+ * A walk between two platforms along the mapped walkways; no walking time is implied.
+ */
+export type WalkingPathModel = {
+    /**
+     * Length M
+     *
+     * Length along the ground, in metres.
+     */
+    length_m: number;
+    /**
+     * Stairs
+     *
+     * Stretches of stairs walked, as mapped.
+     */
+    stairs: number;
+    /**
+     * Escalators
+     *
+     * Stretches of escalators ridden, as mapped.
+     */
+    escalators: number;
+    /**
+     * Lifts
+     *
+     * Lifts passed, as mapped.
+     */
+    lifts: number;
+    /**
+     * Points
+     *
+     * Positions along the walk, from the origin.
+     */
+    points: Array<PointModel>;
 };
 
 export type GetHealthData = {
@@ -1360,3 +1533,102 @@ export type FindCoachPositionsResponses = {
 };
 
 export type FindCoachPositionsResponse = FindCoachPositionsResponses[keyof FindCoachPositionsResponses];
+
+export type GetStationPlatformsData = {
+    body?: never;
+    path: {
+        /**
+         * Station Id
+         *
+         * Station id in the catalogue.
+         */
+        station_id: string;
+    };
+    query?: never;
+    url: '/api/v1/stations/{station_id}/platforms';
+};
+
+export type GetStationPlatformsErrors = {
+    /**
+     * Not found
+     */
+    404: Problem;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type GetStationPlatformsError = GetStationPlatformsErrors[keyof GetStationPlatformsErrors];
+
+export type GetStationPlatformsResponses = {
+    /**
+     * Successful Response
+     */
+    200: StationPlatforms;
+};
+
+export type GetStationPlatformsResponse = GetStationPlatformsResponses[keyof GetStationPlatformsResponses];
+
+export type FindStationPathData = {
+    body?: never;
+    path: {
+        /**
+         * Station Id
+         *
+         * Station id in the catalogue.
+         */
+        station_id: string;
+    };
+    query: {
+        /**
+         * From Track
+         *
+         * Public track number.
+         */
+        from_track: string;
+        /**
+         * To Track
+         *
+         * Public track number.
+         */
+        to_track: string;
+        /**
+         * Step Free
+         *
+         * Avoid stairs and escalators.
+         */
+        step_free?: boolean;
+    };
+    url: '/api/v1/stations/{station_id}/paths';
+};
+
+export type FindStationPathErrors = {
+    /**
+     * Not found
+     */
+    404: Problem;
+    /**
+     * The query cannot be answered as asked
+     */
+    422: Problem;
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type FindStationPathError = FindStationPathErrors[keyof FindStationPathErrors];
+
+export type FindStationPathResponses = {
+    /**
+     * Successful Response
+     */
+    200: StationPath;
+};
+
+export type FindStationPathResponse = FindStationPathResponses[keyof FindStationPathResponses];

@@ -573,6 +573,176 @@
           }
         }
       }
+    },
+    "/api/v1/stations/{station_id}/platforms": {
+      "get": {
+        "tags": [
+          "stations"
+        ],
+        "summary": "Platform edges of a station, from OpenStreetMap",
+        "description": "Each track's platform edge: its axis, its length as mapped and the side of the track.",
+        "operationId": "get_station_platforms",
+        "parameters": [
+          {
+            "name": "station_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "Station id in the catalogue.",
+              "title": "Station Id"
+            },
+            "description": "Station id in the catalogue."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationPlatforms"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stations/{station_id}/paths": {
+      "get": {
+        "tags": [
+          "stations"
+        ],
+        "summary": "Shortest walk between the platforms of two tracks",
+        "description": "The shortest walk along the mapped walkways, never across tracks; no walking time.",
+        "operationId": "find_station_path",
+        "parameters": [
+          {
+            "name": "station_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "Station id in the catalogue.",
+              "title": "Station Id"
+            },
+            "description": "Station id in the catalogue."
+          },
+          {
+            "name": "from_track",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
+              "description": "Public track number.",
+              "title": "From Track"
+            },
+            "description": "Public track number."
+          },
+          {
+            "name": "to_track",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
+              "description": "Public track number.",
+              "title": "To Track"
+            },
+            "description": "Public track number."
+          },
+          {
+            "name": "step_free",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Avoid stairs and escalators.",
+              "default": false,
+              "title": "Step Free"
+            },
+            "description": "Avoid stairs and escalators."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationPath"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The query cannot be answered as asked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1045,6 +1215,16 @@
         "title": "DoorPlacementModel",
         "description": "A door along the platform."
       },
+      "EdgeOrigin": {
+        "type": "string",
+        "enum": [
+          "platform-edge",
+          "platform-line",
+          "platform-area"
+        ],
+        "title": "EdgeOrigin",
+        "description": "How the axis of a platform edge was obtained from the map."
+      },
       "GeometryModel": {
         "properties": {
           "cars": {
@@ -1203,6 +1383,50 @@
         ],
         "title": "PlatformAxisModel",
         "description": "The platform edge: its usable length and its sectors from its start."
+      },
+      "PlatformEdgeModel": {
+        "properties": {
+          "track": {
+            "type": "string",
+            "title": "Track",
+            "description": "Public number of the track, as on the departure boards."
+          },
+          "origin": {
+            "$ref": "#/components/schemas/EdgeOrigin",
+            "description": "How the axis was obtained from the map."
+          },
+          "axis": {
+            "items": {
+              "$ref": "#/components/schemas/PointModel"
+            },
+            "type": "array",
+            "title": "Axis",
+            "description": "The axis from its start, the end from which it heads into the eastern half of the compass, to its end."
+          },
+          "length_m": {
+            "type": "number",
+            "title": "Length M",
+            "description": "Length of the platform as mapped, not of the stretch where doors may open."
+          },
+          "platform_side": {
+            "$ref": "#/components/schemas/SourcedSide",
+            "description": "Side of the track on which the platform lies, looking along the axis."
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceModel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "track",
+          "origin",
+          "axis",
+          "length_m",
+          "platform_side",
+          "provenance"
+        ],
+        "title": "PlatformEdgeModel",
+        "description": "The side of a platform alongside one track, as an axis from its start to its end."
       },
       "PointModel": {
         "properties": {
@@ -1631,6 +1855,51 @@
         "title": "SourcedPlacement",
         "description": "Coach positions computed by RailSpot with their provenance, or null with the reason."
       },
+      "SourcedPlatformEdges": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PlatformEdgeModel"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedPlatformEdges",
+        "description": "The platform edges of a station with the provenance of the extract, or why there are none."
+      },
       "SourcedPoint": {
         "properties": {
           "value": {
@@ -1671,6 +1940,47 @@
         ],
         "title": "SourcedPoint",
         "description": "A position with its provenance, or null with the reason it is unknown."
+      },
+      "SourcedSide": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Side"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedSide",
+        "description": "A side with its provenance, or null with the reason it is unknown."
       },
       "SourcedText": {
         "properties": {
@@ -1713,6 +2023,47 @@
         ],
         "title": "SourcedText",
         "description": "A text value with its provenance, or null with the reason it is unknown."
+      },
+      "SourcedWalkingPath": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WalkingPathModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedWalkingPath",
+        "description": "A walk with its provenance, or null with the reason there is none."
       },
       "StationDetail": {
         "properties": {
@@ -1842,6 +2193,74 @@
         ],
         "title": "StationModel",
         "description": "A station of the catalogue."
+      },
+      "StationPath": {
+        "properties": {
+          "station_id": {
+            "type": "string",
+            "title": "Station Id"
+          },
+          "from_track": {
+            "type": "string",
+            "title": "From Track"
+          },
+          "to_track": {
+            "type": "string",
+            "title": "To Track"
+          },
+          "step_free": {
+            "type": "boolean",
+            "title": "Step Free",
+            "description": "Whether the walk avoids stairs and escalators."
+          },
+          "path": {
+            "$ref": "#/components/schemas/SourcedWalkingPath"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionModel"
+            },
+            "type": "array",
+            "title": "Attributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "station_id",
+          "from_track",
+          "to_track",
+          "step_free",
+          "path",
+          "attributions"
+        ],
+        "title": "StationPath",
+        "description": "The shortest walk between the platforms of two tracks of a station."
+      },
+      "StationPlatforms": {
+        "properties": {
+          "station_id": {
+            "type": "string",
+            "title": "Station Id"
+          },
+          "platforms": {
+            "$ref": "#/components/schemas/SourcedPlatformEdges"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionModel"
+            },
+            "type": "array",
+            "title": "Attributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "station_id",
+          "platforms",
+          "attributions"
+        ],
+        "title": "StationPlatforms",
+        "description": "The platform edges of a station, from its OpenStreetMap layout."
       },
       "Status": {
         "type": "string",
@@ -2273,6 +2692,48 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WalkingPathModel": {
+        "properties": {
+          "length_m": {
+            "type": "number",
+            "title": "Length M",
+            "description": "Length along the ground, in metres."
+          },
+          "stairs": {
+            "type": "integer",
+            "title": "Stairs",
+            "description": "Stretches of stairs walked, as mapped."
+          },
+          "escalators": {
+            "type": "integer",
+            "title": "Escalators",
+            "description": "Stretches of escalators ridden, as mapped."
+          },
+          "lifts": {
+            "type": "integer",
+            "title": "Lifts",
+            "description": "Lifts passed, as mapped."
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PointModel"
+            },
+            "type": "array",
+            "title": "Points",
+            "description": "Positions along the walk, from the origin."
+          }
+        },
+        "type": "object",
+        "required": [
+          "length_m",
+          "stairs",
+          "escalators",
+          "lifts",
+          "points"
+        ],
+        "title": "WalkingPathModel",
+        "description": "A walk between two platforms along the mapped walkways; no walking time is implied."
       }
     }
   }
