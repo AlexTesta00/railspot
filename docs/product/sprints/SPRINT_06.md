@@ -13,7 +13,7 @@
   2026-11-29 from the FHWA site. They are a documented assumption for walking on the level, not a
   model validated for Italian stations.
 - Branch: `feat/s06-transfer-engine`, merged into `main` through one pull request.
-- Status: **in progress.**
+- Status: **completed on 2026-11-29, awaiting the Project Owner's approval.**
 
 ## Rules for this sprint
 
@@ -77,3 +77,63 @@
 ### S06-C08 — Report and handoff
 
 - Commit: `docs(ai): add the sprint 6 report and handoff`.
+
+## Plan and outcome
+
+Commit references are those of the branch; the rebase merge gives the commits new identifiers on
+`main`, which the first task of the next sprint records.
+
+| ID      | Task                            | Outcome                                                                                               | Commits              |
+| ------- | ------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------- |
+| S06-C01 | Close the Sprint 5 handoff      | Approval, merge and commit references on `main` recorded                                              | `9399daf`            |
+| S06-C02 | Plan the sprint                 | This plan, with the walking-speed source read beforehand                                              | `22b3694`            |
+| S06-C03 | Walking-speed assumption        | MUTCD 2009 design speeds, registry entry `fhwa-mutcd`, study and licence row                          | `7bf3883`            |
+| S06-C04 | Transfer model                  | Walking times, margins and states as intervals; property tests; walks between every pair of platforms | `77e9974`            |
+| S06-C05 | Connections from the timetables | Departures by stop, date and time; stops matched to catalogue stations                                | `8a71cda`            |
+| S06-C06 | Acceptance scenario AS-001      | Worked through with the real Milano Centrale layout; fixture updated (Brescia in the catalogue)       | `9ce31bf`            |
+| S06-C07 | Connection resource             | `GET /api/v1/connections`; contract and client regenerated; smoke test                                | `8a71cda`, `6fda3d5` |
+| S06-C08 | Report and handoff              | ADR-0016, decisions D-0046 to D-0048, risk R-21, this report, the handoff and the pull request        | the closing commits  |
+
+### Deviations from the plan
+
+- The walking-speed assumption lives as a sourced constant of the application with its registry
+  entry, not as a reference data file: two figures did not justify a table and an importer.
+- S06-C05 and S06-C07 share one commit: the use case and the resource were tested together.
+- Added during the sprint: the walk's upper bound adds both platform lengths. Working through
+  AS-001 showed that the shortest walk between two platforms (48.9 m at Milano Centrale) ignores
+  where the coaches stop, up to 767.8 m.
+
+## What the work showed
+
+- **Platforms decide most connections.** At Milano Centrale, Trenord 2931 (RE51) arrives at 10:07
+  on 2026-12-01 and eight departures follow within 30 minutes; with the platforms unknown the walk
+  spans 0 to 991 m, so connections of 13 and 18 minutes "depend" and one of 27 minutes "fits"
+  (local check, not in CI).
+- **AS-001 fits on schedule with the reported platforms**: 1.0 to 14.3 minutes of margin out of
+  15, one minute in the worst case of the far ends of platforms 16 and 13 at 3 feet per second.
+- **Primary sources for walking speeds are scarce in readable form**: the pedestrian literature's
+  1.34 m/s (Weidmann, 1993) was found only second-hand, and the U.S. transit capacity manual only
+  as page images; the MUTCD could be read and cited directly.
+
+## Problems found and solved during the sprint
+
+| Problem                                                       | Resolution                                                                  |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| The shortest walk between platforms understated connections   | Upper bound adding both platform lengths (ADR-0016)                         |
+| `3 × 0.3048` is not exactly 0.9144 in floating point          | The converted figures written exactly, with their conversion                |
+| The last stop of a GTFS trip usually has a departure time too | Arrivals found by sequence, not by a missing departure, in the manual check |
+
+## Report
+
+The quality-gate results, the repository state, the open problems and the review requests at
+hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
+
+### Proposed Sprint 7 — live data (not started)
+
+The roadmap's Sprint 7 needs authorized live sources, and none exists (D-0025). Two options for the
+Project Owner:
+
+| Option                                     | Content                                                                                                                                                            |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A. Live-data foundations                   | Provider contract for live updates, freshness and staleness states, fallback to schedule, cache, all on synthetic feeds, ready for a source when one is authorized |
+| B. Web experience first (roadmap Sprint 8) | The approved Claude Design integration: station, platform, walk and connection views in Italian, accessible, mobile-first, with the provenance and the notices     |

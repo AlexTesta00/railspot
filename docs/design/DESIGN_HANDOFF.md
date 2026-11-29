@@ -114,6 +114,7 @@ GET /api/v1/rolling-stock[/{id}]     train types, with their (mostly unknown) ge
 GET /api/v1/coach-positions?number=&service_date=&stop_id=   where the coaches will be at a stop
 GET /api/v1/stations/{id}/platforms  platform edges, from OpenStreetMap
 GET /api/v1/stations/{id}/paths?from_track=&to_track=&step_free=   walk between two platforms
+GET /api/v1/connections?number=&service_date=&station_id=&window_minutes=   connections after an arrival
 ```
 
 What designs must handle in these responses:
@@ -144,6 +145,11 @@ What designs must handle in these responses:
   and the side of its track can be unknown. A walk is a length with its stairs, escalators and
   lifts, optionally step-free: never a walking time, never "safe" or "guaranteed", and never across
   tracks. A station or a pair of tracks without a walk gets a reason to show.
+- **Connections** ([ADR-0016](../architecture/adr/0016-connections-and-walking-speeds.md)): each
+  departure has a scheduled window and, where the station has a layout, a walk, a walking time and
+  a margin as ranges, with a state: `fits`, `depends` (on the platforms or the pace) or
+  `too-short`. Show the notice that comes with every answer (on schedule only, delays unknown,
+  stairs and lifts not included), never a guarantee and never a countdown that suggests running.
 - **Errors**: problem details (`application/problem+json`); `503` means the service is temporarily
   unavailable and can be retried.
 

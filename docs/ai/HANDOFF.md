@@ -3,61 +3,49 @@
 Latest hand-over between contributors, following [`AGENTS.md`](../../AGENTS.md) §11. Earlier
 handoffs remain available in the Git history of this file.
 
-## Sprint 5 — station digital twin (2026-11-29)
+## Sprint 6 — transfer engine (2026-11-29)
 
-| Field         | Value                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Context       | The Project Owner approved Sprint 4 on 2026-11-29, decided to keep OpenStreetMap data in a separate layer (D-0041), allowed the extracts and asked to add Brescia; pull request #4 was merged. Plan and report: [`SPRINT_05.md`](../product/sprints/SPRINT_05.md).                                                                                                                                               |
-| Objective     | The platforms and walkways of the pilot stations from OpenStreetMap, in a separate layer: platform edges as axes with the side of their track, walkway graphs with stairs, escalators and lifts, shortest and step-free walks between platforms, and their API resources.                                                                                                                                        |
-| Branch        | `feat/s05-station-digital-twin`, merged into `main` on 2026-11-29 through pull request [AlexTesta00/railspot#5](https://github.com/AlexTesta00/railspot/pull/5) (rebase and merge) after the Project Owner approved the sprint.                                                                                                                                                                                  |
-| Commit SHA    | Work baseline `628077d`; this handoff and the sprint report are `f048686`, the head of `main` after the merge. All seven pull-request checks passed on the branch head.                                                                                                                                                                                                                                          |
-| Files changed | 48 files: the local plane, station layout and navigation graph of the domain, the OpenStreetMap adapter, codec, store and migration 0004, the station-layout use case and resources in `apps/api` with their tests and synthetic station, the regenerated contract and client, Brescia in the catalogue and coverage register, OpenStreetMap enabled, the CI smoke test, ADR-0015, and the guides and registers. |
-| Decisions     | ADR-0015 (accepted); decision-log entries D-0041 to D-0045 ([`DECISIONS.md`](DECISIONS.md)); risk R-20.                                                                                                                                                                                                                                                                                                          |
+| Field         | Value                                                                                                                                                                                                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Context       | The Project Owner approved Sprint 5 on 2026-11-29; pull request #5 was merged. Plan and report: [`SPRINT_06.md`](../product/sprints/SPRINT_06.md).                                                                                                                                                                                                       |
+| Objective     | Connections at a station between scheduled runs, with walks bounded over the station's platforms, walking times and margins as intervals from documented walking speeds, states that are never guarantees, the acceptance scenario AS-001 worked through, and a connection resource.                                                                     |
+| Branch        | `feat/s06-transfer-engine`, pull request [AlexTesta00/railspot#6](https://github.com/AlexTesta00/railspot/pull/6), based on `main` at `f048686`.                                                                                                                                                                                                         |
+| Commit SHA    | Work baseline `8a71cda`; the closing commits follow it as the head of the pull request, whose checks validate the whole branch.                                                                                                                                                                                                                          |
+| Files changed | 40 files: the transfer model and track walks of the domain, the walking-speed assumption, the departures query and the connection use case and resource in `apps/api` with their tests, the regenerated contract and client, the MUTCD registry entry, the AS-001 fixture and worked example, the CI smoke test, ADR-0016, and the guides and registers. |
+| Decisions     | ADR-0016 (accepted); decision-log entries D-0046 to D-0048 ([`DECISIONS.md`](DECISIONS.md)); risk R-21.                                                                                                                                                                                                                                                  |
 
 ### Tests executed
 
-| Gate                                               | Local run (macOS arm64, PostGIS under emulation, 2026-11-29)                                                                              | GitHub Actions                  |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Format, lint (3 import contracts kept), type-check | PASS                                                                                                                                      | Checks of the pull request head |
-| Dependency licences                                | PASS; no new dependency                                                                                                                   | Checks of the pull request head |
-| Unit, property, contract, database tests           | PASS: 470 pytest with the database, 21 Vitest                                                                                             | PostGIS service, mandatory      |
-| Coverage                                           | Python 98% (domain 98–100%, station use cases 100%), web 100%                                                                             | Checks of the pull request head |
-| Data and contract                                  | PASS: data files valid; `pnpm api:generate` leaves no diff                                                                                | Checks of the pull request head |
-| Real data (manual, not in CI)                      | The eight extracts (4.9 MB) imported into the development database; real platforms and walks read through the API                         | Not run: CI has no extract      |
-| End-to-end and accessibility                       | PASS: 10/10, desktop and mobile Chromium, axe WCAG 2.2 A/AA                                                                               | Checks of the pull request head |
-| Container stack                                    | PASS: migrate job (26 sources, 8 stations), `/ready`, real platforms and a step-free walk at Riccione through NGINX, 422 and 404 problems | Smoke test extended             |
-| Live data-source tests                             | NOT RUN by design: no live source exists                                                                                                  | NOT RUN                         |
+| Gate                                               | Local run (macOS arm64, PostGIS under emulation, 2026-11-29)                                                     | GitHub Actions                  |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Format, lint (3 import contracts kept), type-check | PASS                                                                                                             | Checks of the pull request head |
+| Dependency licences                                | PASS; no new dependency                                                                                          | Checks of the pull request head |
+| Unit, property, contract, database tests           | PASS: 485 pytest with the database (coverage 97.9%), 21 Vitest                                                   | PostGIS service, mandatory      |
+| Real data (manual, not in CI)                      | Connections of Trenord 2931 at Milano Centrale through the API; AS-001 on the real layout                        | Not run                         |
+| End-to-end and accessibility                       | PASS: 10/10, desktop and mobile Chromium, axe WCAG 2.2 A/AA                                                      | Checks of the pull request head |
+| Container stack                                    | PASS: migrate job, the eight real connections of Trenord 2931 at Milano Centrale through NGINX with their notice | Smoke test extended             |
 
 ### Open problems
 
-1. **Data gate unchanged** for real-time status, platform assignment, formations and stopping
-   positions (R-01, R-17, R-19): coach positions stay unknown at every real stop.
-2. **Map quality** (R-20): walks are as reliable as OpenStreetMap; walks are missing between some
-   tracks at Bologna and Roma, sides are unknown where tracks are not numbered, and nothing has
-   been checked on site.
-3. **Brescia's RINF identifier** is unknown until looked up; its other coverage entries follow
-   the evidence at hand.
-4. **Refreshing data is manual**: the Trenord timetable from 2026-12-13 (R-15) and the
-   OpenStreetMap extracts when stations change; both need the Project Owner's go-ahead to
-   download.
-5. **Local environment**: PostGIS runs under emulation, and local commands sometimes wait many
-   minutes outside the test session; CI is unaffected.
-6. **Decisions awaiting the Project Owner**: D-0025 (data-acquisition track and legal opinion, which
-   also confirms the OpenStreetMap layer), D-0022, and from Sprint 0 D-0003, D-0010 (exceptions
-   expiring on 2027-01-31), D-0015, D-0016; Renovate is still not installed.
-7. Technical debt, scheduled: licences of container OS packages; OpenAPI breaking-change
+1. **Data gate unchanged** for platform assignment, formations, stopping positions and real-time
+   data (R-01, R-17, R-19): connections are assessed on schedule and mostly "depend" on platforms.
+2. **Walking speeds are an assumption** (R-21): U.S. design speeds, not validated in Italian
+   stations; time on stairs, escalators and lifts is not included.
+3. **Map quality** (R-20) and **manual data refresh** (Trenord from 2026-12-13, OpenStreetMap when
+   stations change; both need the Project Owner's go-ahead to download).
+4. **Sprint 7 needs a choice**: live data has no authorized source; see the proposal in the report.
+5. **Decisions awaiting the Project Owner**: D-0025, D-0022, D-0003, D-0010 (exceptions expiring on
+   2027-01-31), D-0015, D-0016; Renovate is still not installed.
+6. Technical debt, scheduled: licences of container OS packages; OpenAPI breaking-change
    detection; rate limiting before any public deployment; image scanning and deployment workflows;
-   OpenTelemetry; human review not enforced by rules while the Project Owner is the only
-   maintainer.
+   OpenTelemetry; human review not enforced by rules.
 
 ### Review requested
 
-- **Claude** — independent review of `git diff main...feat/s05-station-digital-twin`, with
-  priority on: the derivation rules of `infrastructure/osm.py` against ADR-0015 (platforms, axes,
-  sides, walkways, the exclusion of track crossings); the local plane and its error bound; the
-  graph search and its property tests; the separation of the OpenStreetMap layer; the provenance,
-  attribution and display policy of the station resources; anything that could route a passenger
-  across tracks or through a closed area.
-- **ChatGPT** — architectural supervision of ADR-0015 and of the proposed Sprint 6 scope, in
-  particular walking times without validated speeds.
-- **Project Owner** — approve Sprint 5, decide the open items above, and install Renovate.
+- **Claude** — independent review of `git diff main...feat/s06-transfer-engine`, with priority on:
+  the interval formulas and states of `domain/transfer.py`; the walk bounds; the departures query
+  (service-day times, the same-date limit); the stop-to-station matching rule; that no answer can
+  read as a guarantee.
+- **ChatGPT** — architectural supervision of ADR-0016, in particular the walking-speed assumption
+  and the treatment of vertical movement, and the choice for Sprint 7.
+- **Project Owner** — approve Sprint 6 and choose the Sprint 7 option.
