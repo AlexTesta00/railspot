@@ -4,7 +4,7 @@
     {
       "source": "openstreetmap",
       "text": "© OpenStreetMap contributors",
-      "licence": "ODbL 1.0 (https://www.openstreetmap.org/copyright). Insubstantial extract: seven features, extracted once on 2026-11-28."
+      "licence": "ODbL 1.0 (https://www.openstreetmap.org/copyright). Insubstantial extract: eight features, extracted on 2026-11-28 and 2026-11-29."
     },
     {
       "source": "era-rinf",
@@ -211,6 +211,66 @@
             "validation": "verified",
             "note": "Operational point http://data.europa.eu/949/operationalPoint/3ec1d6e8b7."
           }
+        }
+      }
+    },
+    {
+      "id": "brescia",
+      "pilot": true,
+      "name": {
+        "value": "Brescia",
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-29T10:47:50Z",
+          "observed_at": "2026-10-28T20:46:30Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/4553822557",
+          "validation": "unverified",
+          "note": "Name of the station node as mapped in OpenStreetMap."
+        }
+      },
+      "location": {
+        "value": {
+          "lat": 45.5321653,
+          "lon": 10.2128181
+        },
+        "provenance": {
+          "source": "openstreetmap",
+          "retrieved_at": "2026-11-29T10:47:50Z",
+          "observed_at": "2026-10-28T20:46:30Z",
+          "status": "observed",
+          "evidence": "https://www.openstreetmap.org/node/4553822557",
+          "validation": "unverified",
+          "note": "Position of the station node as mapped in OpenStreetMap, not of any platform."
+        }
+      },
+      "identifiers": {
+        "osm": {
+          "value": "node/4553822557",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-29T10:47:50Z",
+            "observed_at": "2026-10-28T20:46:30Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/4553822557",
+            "validation": "verified"
+          }
+        },
+        "uic": {
+          "value": "8301717",
+          "provenance": {
+            "source": "openstreetmap",
+            "retrieved_at": "2026-11-29T10:47:50Z",
+            "observed_at": "2026-10-28T20:46:30Z",
+            "status": "observed",
+            "evidence": "https://www.openstreetmap.org/node/4553822557",
+            "validation": "unverified",
+            "note": "Community-mapped uic_ref, not checked against another source."
+          }
+        },
+        "rinf": {
+          "value": null,
+          "unknown_reason": "Not looked up: the RINF operational point of Brescia was not queried when the station was added on 2026-11-29."
         }
       }
     },
