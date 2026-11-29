@@ -10,7 +10,8 @@
   synthetic data, declared as such, and the prediction resource answers every real stop with
   explicit unknowns and their reasons.
 - Branch: `feat/s04-geometric-prediction`, merged into `main` through one pull request.
-- Status: **completed on 2026-11-29, awaiting the Project Owner's approval.**
+- Status: **completed and approved by the Project Owner on 2026-11-29**; merged into `main`
+  through pull request [AlexTesta00/railspot#4](https://github.com/AlexTesta00/railspot/pull/4).
 
 ## Rules for this sprint
 
@@ -92,19 +93,18 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives the commits new identifiers on
-`main`, which the first task of the next sprint records.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                       | Outcome                                                                                                                                                                            | Commits                         |
 | ------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| S04-C01 | Close the Sprint 3 handoff | Approval, merge and commit references on `main` recorded                                                                                                                           | `95bd557`                       |
-| S04-C02 | Plan the sprint            | This plan                                                                                                                                                                          | `cf1a248`                       |
-| S04-C03 | Platform axis              | Closed intervals with hull and union; platform edges with usable length and sectors; invalid axes rejected                                                                         | `ebb703d`                       |
-| S04-C04 | Geometric engine           | Cars and doors placed from the stopping range and the direction of travel, with their sectors and reach; property tests for exact stops, translations, mirror images and reversals | `9f2c6f5`, `ff505ab`            |
-| S04-C05 | Initial uncertainty        | Possible and certain positions; hypotheses summarised per coach without weights; property tests for widths, containment, monotonicity and summaries                                | `ff505ab`                       |
-| S04-C06 | Mathematical validation    | ADR-0014, the validation note and a synthetic worked example checked by the tests                                                                                                  | `cdb4917`, `be2c3e7`            |
-| S04-C07 | Prediction resource        | `GET /api/v1/coach-positions`, the registry entry of the engine, contract and client regenerated, smoke test                                                                       | `68d15ae`, `cd98b2a`, `10437fa` |
-| S04-C08 | Report and handoff         | Decisions D-0038 to D-0040, the design brief, this report, the handoff and the pull request                                                                                        | the closing commit              |
+| S04-C01 | Close the Sprint 3 handoff | Approval, merge and commit references on `main` recorded                                                                                                                           | `8e7e960`                       |
+| S04-C02 | Plan the sprint            | This plan                                                                                                                                                                          | `8c22b85`                       |
+| S04-C03 | Platform axis              | Closed intervals with hull and union; platform edges with usable length and sectors; invalid axes rejected                                                                         | `13db5f1`                       |
+| S04-C04 | Geometric engine           | Cars and doors placed from the stopping range and the direction of travel, with their sectors and reach; property tests for exact stops, translations, mirror images and reversals | `1ae666c`, `051a518`            |
+| S04-C05 | Initial uncertainty        | Possible and certain positions; hypotheses summarised per coach without weights; property tests for widths, containment, monotonicity and summaries                                | `051a518`                       |
+| S04-C06 | Mathematical validation    | ADR-0014, the validation note and a synthetic worked example checked by the tests                                                                                                  | `f053648`, `6a9bf49`            |
+| S04-C07 | Prediction resource        | `GET /api/v1/coach-positions`, the registry entry of the engine, contract and client regenerated, smoke test                                                                       | `e0a7a3b`, `107bbff`, `912b685` |
+| S04-C08 | Report and handoff         | Decisions D-0038 to D-0040, the design brief, this report, the handoff and the pull request                                                                                        | `9b57f7d`                       |
 
 ### Deviations from the plan
 
@@ -112,8 +112,8 @@ Commit references are those of the branch; the rebase merge gives the commits ne
   anticipated: no source describes the marks, and the side belongs to the station model. Doors
   keep their sides relative to the direction of travel.
 - S04-C04 and S04-C05 share one module and one commit; the shared test helpers moved first
-  (`9f2c6f5`).
-- Added: the container smoke test reads the new resource (`10437fa`).
+  (`1ae666c`).
+- Added: the container smoke test reads the new resource (`912b685`).
 
 ## What the work showed
 
