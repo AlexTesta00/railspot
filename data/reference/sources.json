@@ -572,7 +572,7 @@
       "commercial_reuse_basis": "Attribution \"© OpenStreetMap contributors\" with a link to the copyright page; a derivative database used publicly must be offered under ODbL.",
       "retention": "No limit.",
       "authorization": "not-required",
-      "enabled": false,
+      "enabled": true,
       "needs": ["station-identity", "platform-geometry", "station-navigation"],
       "study": "docs/research/DATA_SOURCES.md#openstreetmap",
       "open_questions": [

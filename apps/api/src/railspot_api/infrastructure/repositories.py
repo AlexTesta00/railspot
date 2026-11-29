@@ -24,11 +24,13 @@ from railspot_api.domain.service_time import ServiceTime
 from railspot_api.domain.stations import Station, StationIdentifiers
 from railspot_api.domain.timetable import Mode, ScheduledStop, ScheduledTrip
 from railspot_api.infrastructure.json_codec import geometry_from_json, provenance_from_json
+from railspot_api.infrastructure.layout_codec import layout_from_json
 from railspot_api.infrastructure.schema import (
     GeographyPoint,
     coverage_entries,
     coverage_entry_sources,
     data_sources,
+    osm_station_layouts,
     rolling_stock_types,
     stations,
     timetable_agencies,
@@ -41,6 +43,7 @@ from railspot_api.infrastructure.schema import (
     timetable_trips,
 )
 lazy from railspot_api.application.catalogue import StationQuery
+lazy from railspot_api.domain.station_layout import StationLayout
 
 
 @contextmanager
@@ -164,6 +167,24 @@ class SqlRollingStockRepository:
             async with self._engine.connect() as connection:
                 row = (await connection.execute(statement)).mappings().one_or_none()
         return None if row is None else _unit_type(row)
+
+
+class SqlStationLayoutRepository:
+    """The OpenStreetMap layer of station layouts in PostgreSQL (D-0041)."""
+
+    def __init__(self, engine: AsyncEngine) -> None:
+        """Read through ``engine``."""
+        self._engine = engine
+
+    async def layout(self, station_id: str) -> StationLayout | None:
+        """The imported layout of ``station_id``, if any."""
+        statement = select(osm_station_layouts.c.layout).where(
+            osm_station_layouts.c.station_id == station_id
+        )
+        with _database_errors():
+            async with self._engine.connect() as connection:
+                document = (await connection.execute(statement)).scalar_one_or_none()
+        return None if document is None else layout_from_json(document, f"/{station_id}")
 
 
 class SqlCoverageRepository:
@@ -475,4 +496,9 @@ class UnconfiguredDatabase:
     async def scheduled_runs(self, number: str, service_date: date) -> list[ScheduledRun]:
         """Report the missing database."""
         del number, service_date
+        raise self._unavailable()
+
+    async def layout(self, station_id: str) -> StationLayout | None:
+        """Report the missing database."""
+        del station_id
         raise self._unavailable()

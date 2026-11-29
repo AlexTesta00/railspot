@@ -4,6 +4,7 @@ lazy from collections.abc import Callable
 import pytest
 
 from railspot_api.cli import main
+from station_testing import write_station
 
 REPOSITORY_DATA = Path(__file__).resolve().parents[3] / "data"
 
@@ -114,3 +115,28 @@ def test_the_download_time_must_be_a_past_utc_instant(
 
     assert raised.value.code == 2
     assert "--retrieved-at" in capsys.readouterr().err
+
+
+def test_import_the_openstreetmap_layout_of_a_station(
+    clean_database: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("RAILSPOT_DATABASE_URL", clean_database)
+    extract = write_station(tmp_path)
+    assert main(["import-reference", "--data-root", str(REPOSITORY_DATA)]) == 0
+    capsys.readouterr()
+
+    arguments = ["import-osm", "--station", "riccione", "--retrieved-at", "2026-11-29T10:02:56Z"]
+    assert main([*arguments, str(extract)]) == 0
+    report = capsys.readouterr().out
+    assert report.startswith("imported the OpenStreetMap layout of riccione: 3 platform edges")
+    assert "(2 with the side of the track)" in report
+    assert report.endswith("and 2 lifts\n")
+
+    unknown = ["import-osm", "--station", "atlantis", "--retrieved-at", "2026-11-29T10:02:56Z"]
+    assert main([*unknown, str(extract)]) == 1
+    assert "station 'atlantis' is not in the catalogue" in capsys.readouterr().err
+    assert main([*arguments, str(tmp_path / "missing.json")]) == 1
+    assert "cannot read" in capsys.readouterr().err

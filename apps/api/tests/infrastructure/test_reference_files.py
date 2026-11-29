@@ -35,7 +35,10 @@ def test_the_repository_reference_data_is_read() -> None:
     rimini = next(station for station in data.stations if station.id == "rimini")
     assert isinstance(rimini.identifiers.uic, Known)
     assert rimini.identifiers.uic.provenance.validation is Validation.CONFLICTING
-    assert [source.id for source in data.registry.sources if source.enabled] == ["trenord-gtfs"]
+    assert [source.id for source in data.registry.sources if source.enabled] == [
+        "trenord-gtfs",
+        "openstreetmap",
+    ]
 
 
 @pytest.mark.parametrize(
