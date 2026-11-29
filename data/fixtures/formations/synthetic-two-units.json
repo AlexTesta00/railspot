@@ -1,0 +1,95 @@
+{
+  "$schema": "../../schemas/formation-fixture.schema.json",
+  "id": "synthetic-two-units",
+  "nature": "synthetic",
+  "description": "Two invented two-car units coupled with the second one turned round, so that its cars run in reverse order and its doors are mirrored and swap sides. The expected positions were worked out by hand from the formulas of the geometric model; they describe no real train.",
+  "units": [
+    {
+      "id": "synthetic-two-car-unit",
+      "name": "Synthetic two-car unit",
+      "geometry": {
+        "cars": [
+          {
+            "length_m": 20.0,
+            "doors": [
+              { "offset_m": 2.0, "width_m": 1.0, "sides": ["left", "right"] },
+              { "offset_m": 18.0, "width_m": 1.0, "sides": ["left"] }
+            ]
+          },
+          {
+            "length_m": 25.0,
+            "doors": [{ "offset_m": 12.5, "width_m": 1.3, "sides": ["right"] }]
+          }
+        ]
+      }
+    }
+  ],
+  "formations": [
+    {
+      "id": "coupled-pair",
+      "units": [
+        { "unit": "synthetic-two-car-unit", "orientation": "a-first", "coach_numbers": ["1", "2"] },
+        { "unit": "synthetic-two-car-unit", "orientation": "b-first", "coach_numbers": ["3", "4"] }
+      ]
+    }
+  ],
+  "expected": [
+    {
+      "formation": "coupled-pair",
+      "reversed": false,
+      "coach": "1",
+      "front_m": 0.0,
+      "rear_m": 20.0,
+      "doors": [
+        { "centre_m": 2.0, "sides": ["left", "right"] },
+        { "centre_m": 18.0, "sides": ["left"] }
+      ]
+    },
+    {
+      "formation": "coupled-pair",
+      "reversed": false,
+      "coach": "2",
+      "front_m": 20.0,
+      "rear_m": 45.0,
+      "doors": [{ "centre_m": 32.5, "sides": ["right"] }]
+    },
+    {
+      "formation": "coupled-pair",
+      "reversed": false,
+      "coach": "4",
+      "front_m": 45.0,
+      "rear_m": 70.0,
+      "doors": [{ "centre_m": 57.5, "sides": ["left"] }]
+    },
+    {
+      "formation": "coupled-pair",
+      "reversed": false,
+      "coach": "3",
+      "front_m": 70.0,
+      "rear_m": 90.0,
+      "doors": [
+        { "centre_m": 72.0, "sides": ["right"] },
+        { "centre_m": 88.0, "sides": ["left", "right"] }
+      ]
+    },
+    {
+      "formation": "coupled-pair",
+      "reversed": true,
+      "coach": "1",
+      "front_m": 70.0,
+      "rear_m": 90.0,
+      "doors": [
+        { "centre_m": 72.0, "sides": ["right"] },
+        { "centre_m": 88.0, "sides": ["left", "right"] }
+      ]
+    },
+    {
+      "formation": "coupled-pair",
+      "reversed": true,
+      "coach": "4",
+      "front_m": 20.0,
+      "rear_m": 45.0,
+      "doors": [{ "centre_m": 32.5, "sides": ["right"] }]
+    }
+  ]
+}

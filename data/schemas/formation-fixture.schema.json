@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic formation fixture",
+  "description": "Invented units and formations for testing the geometric model, with positions worked out by hand. Never real data: the nature is always synthetic.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "nature", "description", "units", "formations", "expected"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "common.schema.json#/$defs/slug" },
+    "nature": { "const": "synthetic" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "geometry"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/slug" },
+          "name": { "$ref": "common.schema.json#/$defs/text" },
+          "geometry": { "$ref": "rolling-stock.schema.json#/$defs/geometry" }
+        }
+      }
+    },
+    "formations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "units"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/slug" },
+          "units": {
+            "description": "Units in running order, from the front of the train.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["unit", "orientation", "coach_numbers"],
+              "properties": {
+                "unit": { "$ref": "common.schema.json#/$defs/slug" },
+                "orientation": { "enum": ["a-first", "b-first"] },
+                "coach_numbers": {
+                  "description": "One per car, in the unit's own order from end A; null for a car without a public number.",
+                  "type": "array",
+                  "items": { "type": ["string", "null"], "minLength": 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "expected": {
+      "description": "Positions worked out by hand, in metres from the front of the train.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["formation", "reversed", "coach", "front_m", "rear_m", "doors"],
+        "properties": {
+          "formation": { "$ref": "common.schema.json#/$defs/slug" },
+          "reversed": { "type": "boolean" },
+          "coach": { "type": "string", "minLength": 1 },
+          "front_m": { "type": "number", "minimum": 0 },
+          "rear_m": { "type": "number", "exclusiveMinimum": 0 },
+          "doors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["centre_m", "sides"],
+              "properties": {
+                "centre_m": { "type": "number", "minimum": 0 },
+                "sides": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "enum": ["left", "right"] }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
