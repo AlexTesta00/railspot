@@ -5,7 +5,7 @@ RailSpot starts as an **API-first modular monolith** in a monorepo
 into its own service, but no distributed-system complexity is paid for until a measured need
 exists.
 
-## Components today (Sprint 5)
+## Components today (Sprint 6)
 
 ```text
                        ┌──────────────────────────────────────────────┐
@@ -19,7 +19,7 @@ exists.
                        │  /health, /ready, /api/v1 (stations,         │
                        │  coverage, train runs, rolling stock,        │
                        │  coach positions, station platforms and      │
-                       │  walks)                                      │
+                       │  walks, connections)                         │
                        └───────────────┬──────────────────────────────┘
                                        │ asyncpg
                        ┌───────────────▼──────────────────────────────┐
@@ -74,7 +74,9 @@ http (FastAPI routers) ──► application (use cases) ──► domain (railw
   internally with explicit `Europe/Rome` service dates. Train geometry is one-dimensional, in
   metres from the front of the train ([ADR-0013](adr/0013-geometric-model-of-trains.md)); the
   geometric engine places it along a platform with interval uncertainty
-  ([ADR-0014](adr/0014-placement-along-a-platform.md), [validation note](GEOMETRIC_ENGINE.md)).
+  ([ADR-0014](adr/0014-placement-along-a-platform.md), [validation note](GEOMETRIC_ENGINE.md)),
+  and connections are assessed with walking times and margins as intervals
+  ([ADR-0016](adr/0016-connections-and-walking-speeds.md)).
 - **Application**: use cases that orchestrate the domain through ports (interfaces) and return
   results carrying provenance, freshness and uncertainty.
 - **Infrastructure**: adapters for persistence, each railway data source (one adapter per

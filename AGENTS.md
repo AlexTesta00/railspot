@@ -11,14 +11,15 @@ RailSpot is a commercial platform for predictive railway navigation: where a tra
 coach will be on the platform, which door to use and how to reach a connecting train. The vision,
 scope and roadmap live in [`docs/product/`](docs/product/).
 
-Current state (Sprint 5 — station digital twin): a FastAPI service with a pure railway domain
+Current state (Sprint 6 — transfer engine): a FastAPI service with a pure railway domain
 model that includes the geometry of cars, doors, units and formations, a geometric engine that
 places them along a platform with interval uncertainty and alternative hypotheses, and station
 layouts (platform edges and walkway graphs with shortest and step-free walks) derived from
-OpenStreetMap in a separate layer for the eight pilot stations; PostgreSQL/PostGIS
+OpenStreetMap in a separate layer for the eight pilot stations, and connections between scheduled
+runs assessed with walking times and margins as intervals; PostgreSQL/PostGIS
 persistence with reversible migrations, importers for the reviewed reference data and for openly
 licensed GTFS timetables, and read-only `/api/v1` resources (station search, coverage, scheduled
-train runs, rolling-stock catalogue, coach positions, station platforms and walks) with
+train runs, rolling-stock catalogue, coach positions, station platforms and walks, connections) with
 provenance and attributions, which
 withhold values of sources not authorized for display; plus the data contracts, the source
 registry, the station and rolling-stock catalogues, the coverage register, synthetic formation and
