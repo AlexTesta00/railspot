@@ -629,8 +629,10 @@ Wikidata, the structured knowledge base of the Wikimedia projects.
 - **Access:** documented public API and SPARQL query service.
 - **Formats:** JSON, RDF.
 - **Update frequency:** continuous.
-- **Coverage:** OpenStreetMap links each pilot station to a Wikidata item; rolling-stock items not
-  examined in detail.
+- **Coverage:** OpenStreetMap links each pilot station to a Wikidata item. The items of the main
+  Italian rolling-stock types (checked on 2026-11-29) state almost no geometry: only the ETR.610
+  has a length (187.4 m, without a reference); none states a car count, car lengths or door
+  positions.
 - **Authentication:** none. **Rate limits:** per the Wikimedia query-service policy (not examined).
 - **Licence:** CC0 1.0 for structured data.
 - **Commercial reuse: allowed.** RailSpot still records the source.

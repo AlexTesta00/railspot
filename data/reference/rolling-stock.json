@@ -1,0 +1,294 @@
+{
+  "$schema": "../schemas/rolling-stock.schema.json",
+  "attribution": [],
+  "types": [
+    {
+      "id": "frecciarossa-1000",
+      "name": {
+        "value": "Frecciarossa 1000",
+        "provenance": {
+          "source": "wikidata",
+          "retrieved_at": "2026-11-29T00:17:05Z",
+          "observed_at": "2026-10-30T16:55:07Z",
+          "status": "observed",
+          "evidence": "https://www.wikidata.org/wiki/Q370895",
+          "validation": "unverified",
+          "note": "Italian label of the Wikidata item."
+        }
+      },
+      "length": {
+        "value": null,
+        "unknown_reason": "Wikidata states no length for this type; the figures published by manufacturers and operators wait for a legal opinion (licence register)."
+      },
+      "car_count": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use states the number of cars (the Wikidata quantity counts units built, not cars)."
+      },
+      "cars": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use publishes the car lengths and door positions of this type."
+      },
+      "identifiers": {
+        "wikidata": {
+          "value": "Q370895",
+          "provenance": {
+            "source": "wikidata",
+            "retrieved_at": "2026-11-29T00:17:05Z",
+            "observed_at": "2026-10-30T16:55:07Z",
+            "status": "observed",
+            "evidence": "https://www.wikidata.org/wiki/Q370895",
+            "validation": "verified"
+          }
+        }
+      }
+    },
+    {
+      "id": "etr-500",
+      "name": {
+        "value": "treno FS ETR 500",
+        "provenance": {
+          "source": "wikidata",
+          "retrieved_at": "2026-11-29T00:17:05Z",
+          "observed_at": "2026-09-19T13:10:27Z",
+          "status": "observed",
+          "evidence": "https://www.wikidata.org/wiki/Q987422",
+          "validation": "unverified",
+          "note": "Italian label of the Wikidata item."
+        }
+      },
+      "length": {
+        "value": null,
+        "unknown_reason": "Wikidata states no length for this type; the figures published by manufacturers and operators wait for a legal opinion (licence register)."
+      },
+      "car_count": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use states the number of cars (the Wikidata quantity counts units built, not cars)."
+      },
+      "cars": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use publishes the car lengths and door positions of this type."
+      },
+      "identifiers": {
+        "wikidata": {
+          "value": "Q987422",
+          "provenance": {
+            "source": "wikidata",
+            "retrieved_at": "2026-11-29T00:17:05Z",
+            "observed_at": "2026-09-19T13:10:27Z",
+            "status": "observed",
+            "evidence": "https://www.wikidata.org/wiki/Q987422",
+            "validation": "verified"
+          }
+        }
+      }
+    },
+    {
+      "id": "etr-700",
+      "name": {
+        "value": "FS ETR 700",
+        "provenance": {
+          "source": "wikidata",
+          "retrieved_at": "2026-11-29T00:17:05Z",
+          "observed_at": "2026-08-30T04:41:25Z",
+          "status": "observed",
+          "evidence": "https://www.wikidata.org/wiki/Q141219030",
+          "validation": "unverified",
+          "note": "Italian label of the Wikidata item."
+        }
+      },
+      "length": {
+        "value": null,
+        "unknown_reason": "Wikidata states no length for this type; the figures published by manufacturers and operators wait for a legal opinion (licence register)."
+      },
+      "car_count": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use states the number of cars (the Wikidata quantity counts units built, not cars)."
+      },
+      "cars": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use publishes the car lengths and door positions of this type."
+      },
+      "identifiers": {
+        "wikidata": {
+          "value": "Q141219030",
+          "provenance": {
+            "source": "wikidata",
+            "retrieved_at": "2026-11-29T00:17:05Z",
+            "observed_at": "2026-08-30T04:41:25Z",
+            "status": "observed",
+            "evidence": "https://www.wikidata.org/wiki/Q141219030",
+            "validation": "verified"
+          }
+        }
+      }
+    },
+    {
+      "id": "etr-675",
+      "name": {
+        "value": "elettrotreno NTV ETR.675",
+        "provenance": {
+          "source": "wikidata",
+          "retrieved_at": "2026-11-29T00:17:05Z",
+          "observed_at": "2026-09-19T21:03:44Z",
+          "status": "observed",
+          "evidence": "https://www.wikidata.org/wiki/Q48011456",
+          "validation": "unverified",
+          "note": "Italian label of the Wikidata item."
+        }
+      },
+      "length": {
+        "value": null,
+        "unknown_reason": "Wikidata states no length for this type; the figures published by manufacturers and operators wait for a legal opinion (licence register)."
+      },
+      "car_count": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use states the number of cars (the Wikidata quantity counts units built, not cars)."
+      },
+      "cars": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use publishes the car lengths and door positions of this type."
+      },
+      "identifiers": {
+        "wikidata": {
+          "value": "Q48011456",
+          "provenance": {
+            "source": "wikidata",
+            "retrieved_at": "2026-11-29T00:17:05Z",
+            "observed_at": "2026-09-19T21:03:44Z",
+            "status": "observed",
+            "evidence": "https://www.wikidata.org/wiki/Q48011456",
+            "validation": "verified"
+          }
+        }
+      }
+    },
+    {
+      "id": "etr-610",
+      "name": {
+        "value": "elettrotreni Cisalpino ETR.610",
+        "provenance": {
+          "source": "wikidata",
+          "retrieved_at": "2026-11-29T00:17:05Z",
+          "observed_at": "2026-08-19T18:19:47Z",
+          "status": "observed",
+          "evidence": "https://www.wikidata.org/wiki/Q1023756",
+          "validation": "unverified",
+          "note": "Italian label of the Wikidata item."
+        }
+      },
+      "length": {
+        "value": 187.4,
+        "provenance": {
+          "source": "wikidata",
+          "retrieved_at": "2026-11-29T00:17:05Z",
+          "observed_at": "2026-08-19T18:19:47Z",
+          "status": "observed",
+          "evidence": "https://www.wikidata.org/wiki/Q1023756",
+          "validation": "corroborated",
+          "note": "Wikidata gives no reference; SBB's fleet page gives 187 m (read on 2026-11-28)."
+        }
+      },
+      "car_count": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use states the number of cars (the Wikidata quantity counts units built, not cars)."
+      },
+      "cars": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use publishes the car lengths and door positions of this type."
+      },
+      "identifiers": {
+        "wikidata": {
+          "value": "Q1023756",
+          "provenance": {
+            "source": "wikidata",
+            "retrieved_at": "2026-11-29T00:17:05Z",
+            "observed_at": "2026-08-19T18:19:47Z",
+            "status": "observed",
+            "evidence": "https://www.wikidata.org/wiki/Q1023756",
+            "validation": "verified"
+          }
+        }
+      }
+    },
+    {
+      "id": "caravaggio",
+      "name": {
+        "value": "Hitachi Caravaggio",
+        "provenance": {
+          "source": "wikidata",
+          "retrieved_at": "2026-11-29T00:17:05Z",
+          "observed_at": "2026-11-24T16:30:19Z",
+          "status": "observed",
+          "evidence": "https://www.wikidata.org/wiki/Q56653843",
+          "validation": "unverified",
+          "note": "Italian label of the Wikidata item."
+        }
+      },
+      "length": {
+        "value": null,
+        "unknown_reason": "Wikidata states no length for this type; the figures published by manufacturers and operators wait for a legal opinion (licence register)."
+      },
+      "car_count": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use states the number of cars (the Wikidata quantity counts units built, not cars)."
+      },
+      "cars": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use publishes the car lengths and door positions of this type."
+      },
+      "identifiers": {
+        "wikidata": {
+          "value": "Q56653843",
+          "provenance": {
+            "source": "wikidata",
+            "retrieved_at": "2026-11-29T00:17:05Z",
+            "observed_at": "2026-11-24T16:30:19Z",
+            "status": "observed",
+            "evidence": "https://www.wikidata.org/wiki/Q56653843",
+            "validation": "verified"
+          }
+        }
+      }
+    },
+    {
+      "id": "vivalto",
+      "name": {
+        "value": "Vivalto",
+        "provenance": {
+          "source": "wikidata",
+          "retrieved_at": "2026-11-29T00:17:05Z",
+          "observed_at": "2026-09-19T10:35:37Z",
+          "status": "observed",
+          "evidence": "https://www.wikidata.org/wiki/Q681965",
+          "validation": "unverified",
+          "note": "Italian label of the Wikidata item."
+        }
+      },
+      "length": {
+        "value": null,
+        "unknown_reason": "Wikidata states no length for this type; the figures published by manufacturers and operators wait for a legal opinion (licence register)."
+      },
+      "car_count": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use states the number of cars (the Wikidata quantity counts units built, not cars)."
+      },
+      "cars": {
+        "value": null,
+        "unknown_reason": "No source RailSpot may use publishes the car lengths and door positions of this type."
+      },
+      "identifiers": {
+        "wikidata": {
+          "value": "Q681965",
+          "provenance": {
+            "source": "wikidata",
+            "retrieved_at": "2026-11-29T00:17:05Z",
+            "observed_at": "2026-09-19T10:35:37Z",
+            "status": "observed",
+            "evidence": "https://www.wikidata.org/wiki/Q681965",
+            "validation": "verified"
+          }
+        }
+      }
+    }
+  ]
+}

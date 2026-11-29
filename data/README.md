@@ -86,3 +86,26 @@ The API's command line loads these files: `railspot-api import-reference` replac
 registry, the station catalogue and the coverage register in one transaction, after checking them
 again ([CONTRIBUTING](../CONTRIBUTING.md#7-railway-data)). The API image ships `reference/` with the
 code of each release, and the Compose `migrate` job imports it before the API starts.
+
+## How the rolling-stock catalogue was built
+
+[`reference/rolling-stock.json`](reference/rolling-stock.json) lists the main types that serve the
+pilot stations. It was built once, on 2026-11-29, from one Wikidata request (CC0), retrieved at
+2026-11-29T00:17:05Z:
+
+```text
+https://www.wikidata.org/w/api.php?action=wbgetentities&props=info|labels|claims&languages=it&format=json&ids=Q370895|Q987422|Q141219030|Q48011456|Q1023756|Q56653843|Q681965
+```
+
+Field rules: the name is the Italian label of the item; the Wikidata id is `verified`; the overall
+length is the item's length (P2043) when it has one, in metres, `unverified` or `corroborated`
+when another source agrees. Wikidata states no car count, car length or door position for any of
+these types, and the figures of manufacturers and operators wait for a legal opinion (licence
+register), so those facts are unknown, each with its reason. `observed_at` is the last edit of the
+item.
+
+## Synthetic formations
+
+[`fixtures/formations/`](fixtures/formations/) holds invented units and formations for testing the
+geometric model, with positions worked out by hand. Their nature is always `synthetic`: they never
+enter the reference catalogue or an API response.
