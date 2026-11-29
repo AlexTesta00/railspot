@@ -153,6 +153,41 @@ second Sunday of December (next on 2026-12-13), with a further change in mid-Jun
    source and prints the service dates it covers; check that they include the coming weeks.
 4. Never commit the downloaded file.
 
+The OpenStreetMap layout of a pilot station (platform edges and walkways, D-0041) comes from one
+Overpass API request per station, made by hand within the service's usage limits (about 10,000
+requests and 1 GB a day; never as a backend of an application). The query takes the station's
+position from the catalogue and selects, within 800 m, the railway platforms, platform edges,
+stops, stations and tracks, and, within 500 m, the walkways, stairs, corridors, lifts, escalators,
+track crossings and entrances, with every node they use:
+
+```text
+[out:json][timeout:120];
+(
+  nwr["railway"~"^(platform|platform_edge|stop|station|halt|platform_section)$"](around:800,LAT,LON);
+  nwr["public_transport"~"^(platform|stop_position|station|stop_area)$"](around:800,LAT,LON);
+  way["railway"="rail"](around:800,LAT,LON);
+  way["highway"~"^(footway|pedestrian|steps|corridor|elevator)$"](around:500,LAT,LON);
+  nwr["highway"="elevator"](around:500,LAT,LON);
+  nwr["conveying"](around:500,LAT,LON);
+  node["railway"="crossing"](around:800,LAT,LON);
+  node["entrance"](around:500,LAT,LON);
+);
+(._; >;);
+out body qt;
+```
+
+Post it to `https://overpass-api.de/api/interpreter` (as `data=`), retry with growing pauses when
+the server answers 502 or 504, note the time of the successful answer in UTC, and import the file:
+
+```bash
+uv run railspot-api import-osm --station brescia --retrieved-at 2026-11-29T11:07:28Z osm-brescia.json
+```
+
+The import replaces the station's layout and prints its platform edges, the sides found and the
+walkways. Refresh a layout when the station changes or before guidance depends on it, never
+commit the extract, and keep the attribution "© OpenStreetMap contributors" wherever the layer
+is shown; the derivation rules are those of `apps/api/src/railspot_api/infrastructure/osm.py`.
+
 A new
 data source needs a record in the [source study](docs/research/DATA_SOURCES.md), an entry in
 `data/reference/sources.json` and a row in the [licence register](docs/research/LICENSING.md) in
