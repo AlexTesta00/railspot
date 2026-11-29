@@ -151,6 +151,27 @@ class NavigationGraph:
                     heapq.heappush(queue, (candidate, arc.target))
         return None
 
+    def distances(self, origins: Collection[int], *, step_free: bool = False) -> dict[int, float]:
+        """The length of the shortest walk from any origin to every node it reaches.
+
+        With ``step_free``, only arcs and lifts a step-free path may use are considered, as in
+        :meth:`shortest_path`.
+        """
+        distance: dict[int, float] = {}
+        queue = [(0.0, node) for node in sorted(set(origins))]
+        heapq.heapify(queue)
+        while queue:
+            reached, node = heapq.heappop(queue)
+            if node in distance:
+                continue
+            distance[node] = reached
+            if step_free and node in self.unusable_lifts:
+                continue
+            for arc in self._outgoing.get(node, ()):
+                if (not step_free or arc.step_free) and arc.target not in distance:
+                    heapq.heappush(queue, (reached + arc.length_m, arc.target))
+        return distance
+
     @staticmethod
     def _path(end: int, previous: dict[int, Arc]) -> Path:
         arcs: list[Arc] = []

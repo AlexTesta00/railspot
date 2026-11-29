@@ -202,6 +202,23 @@ class StationLayout:
         )
 
 
+def walking_distances(
+    layout: StationLayout, *, step_free: bool = False
+) -> dict[tuple[str, str], float]:
+    """The length of the shortest walk between the platforms of every pair of tracks.
+
+    Pairs the map does not connect are left out; the walk from a platform to itself is zero.
+    """
+    walks: dict[tuple[str, str], float] = {}
+    for origin, nodes in layout.platform_nodes.items():
+        reached = layout.graph.distances(nodes, step_free=step_free)
+        for destination, targets in layout.platform_nodes.items():
+            lengths = [reached[node] for node in targets if node in reached]
+            if lengths:
+                walks[origin, destination] = min(lengths)
+    return walks
+
+
 def _natural(track: str) -> tuple[bool, int, str]:
     """Order track numbers as people do: 2 before 10, numbered before unnumbered, then by text."""
     digits = "".join(itertools.takewhile(str.isdigit, track))

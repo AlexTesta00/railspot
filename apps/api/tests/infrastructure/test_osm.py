@@ -8,7 +8,7 @@ import pytest
 from railspot_api.domain.navigation import Movement
 from railspot_api.domain.provenance import Known, Status, Unknown
 from railspot_api.domain.rolling_stock import Side
-from railspot_api.domain.station_layout import EdgeOrigin, StationLayout
+from railspot_api.domain.station_layout import EdgeOrigin, StationLayout, walking_distances
 from railspot_api.infrastructure.layout_codec import layout_from_json, layout_to_json
 from railspot_api.infrastructure.osm import OsmError, read_osm
 from station_testing import (
@@ -258,3 +258,16 @@ def test_extracts_without_a_timestamp_and_degenerate_platforms(tmp_path: Path) -
                 },
             ),
         )
+
+
+def test_walks_between_every_pair_of_tracks(tmp_path: Path) -> None:
+    layout = _layout(tmp_path)
+
+    walks = walking_distances(layout)
+    step_free = walking_distances(layout, step_free=True)
+
+    assert walks["1", "1"] == 0.0
+    assert math.isclose(walks["1", "3"], SHORTEST_1_TO_3_M, abs_tol=1e-6)
+    assert math.isclose(walks["3", "1"], SHORTEST_1_TO_3_M, abs_tol=1e-6)
+    assert math.isclose(step_free["1", "3"], STEP_FREE_1_TO_3_M, abs_tol=1e-6)
+    assert set(walks) == {(a, b) for a in ("1", "2", "3") for b in ("1", "2", "3")}
