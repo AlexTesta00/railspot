@@ -491,6 +491,88 @@
           }
         }
       }
+    },
+    "/api/v1/coach-positions": {
+      "get": {
+        "tags": [
+          "prediction"
+        ],
+        "summary": "Where the coaches of a train will be along the platform at a stop",
+        "description": "Coach positions of every run of ``number`` on ``service_date`` at ``stop_id``.\n\nEach result holds the positions computed by RailSpot, or why they cannot be computed.",
+        "operationId": "find_coach_positions",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12,
+              "description": "Public number.",
+              "title": "Number"
+            },
+            "description": "Public number."
+          },
+          {
+            "name": "service_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Service date in the operator's time zone (YYYY-MM-DD).",
+              "title": "Service Date"
+            },
+            "description": "Service date in the operator's time zone (YYYY-MM-DD)."
+          },
+          {
+            "name": "stop_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Id of the stop, as given in the calls of the train runs.",
+              "title": "Stop Id"
+            },
+            "description": "Id of the stop, as given in the calls of the train runs."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachPositionList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The query cannot be answered as asked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -603,6 +685,193 @@
         "title": "CarModel",
         "description": "A car: length over couplers and doors from end A."
       },
+      "CarPlacementModel": {
+        "properties": {
+          "unit_index": {
+            "type": "integer",
+            "title": "Unit Index"
+          },
+          "car_index": {
+            "type": "integer",
+            "title": "Car Index",
+            "description": "Index of the car in its unit, from end A."
+          },
+          "coach_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach Number",
+            "description": "Public coach number; null for a car without one, such as a locomotive."
+          },
+          "possible": {
+            "$ref": "#/components/schemas/IntervalModel",
+            "description": "Every position the car may occupy."
+          },
+          "certain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalModel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Positions the car occupies wherever the train stops in the range; null when there are none."
+          },
+          "reach": {
+            "$ref": "#/components/schemas/Reach"
+          },
+          "sectors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sectors",
+            "description": "Sectors the car may occupy."
+          },
+          "doors": {
+            "items": {
+              "$ref": "#/components/schemas/DoorPlacementModel"
+            },
+            "type": "array",
+            "title": "Doors",
+            "description": "Doors from the front of the train."
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_index",
+          "car_index",
+          "coach_number",
+          "possible",
+          "certain",
+          "reach",
+          "sectors",
+          "doors"
+        ],
+        "title": "CarPlacementModel",
+        "description": "A car along the platform."
+      },
+      "CoachPositionList": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "The number searched, in canonical form."
+          },
+          "service_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Service Date"
+          },
+          "stop_id": {
+            "type": "string",
+            "title": "Stop Id"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CoachPositionResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "timetables": {
+            "items": {
+              "$ref": "#/components/schemas/TimetableModel"
+            },
+            "type": "array",
+            "title": "Timetables"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionModel"
+            },
+            "type": "array",
+            "title": "Attributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "service_date",
+          "stop_id",
+          "results",
+          "timetables",
+          "attributions"
+        ],
+        "title": "CoachPositionList",
+        "description": "Coach positions of the runs of a number at a stop.\n\nRuns that do not call at the stop have no result; the timetables tell whether an empty list\nmeans \"no such run\" or \"not covered\"."
+      },
+      "CoachPositionResult": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/TrainRunSummaryModel"
+          },
+          "call": {
+            "$ref": "#/components/schemas/CallModel"
+          },
+          "coach_positions": {
+            "$ref": "#/components/schemas/SourcedPlacement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "call",
+          "coach_positions"
+        ],
+        "title": "CoachPositionResult",
+        "description": "A run at the requested stop, and where its coaches will be."
+      },
+      "CoachPositionsModel": {
+        "properties": {
+          "coach_number": {
+            "type": "string",
+            "title": "Coach Number"
+          },
+          "possible": {
+            "items": {
+              "$ref": "#/components/schemas/IntervalModel"
+            },
+            "type": "array",
+            "title": "Possible",
+            "description": "Positions the coach may occupy under some hypothesis, ordered and disjoint."
+          },
+          "certain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalModel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Positions the coach occupies under every hypothesis wherever the train stops; null when there are none."
+          },
+          "hypotheses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hypotheses",
+            "description": "Hypotheses in which the coach is part of the train."
+          }
+        },
+        "type": "object",
+        "required": [
+          "coach_number",
+          "possible",
+          "certain",
+          "hypotheses"
+        ],
+        "title": "CoachPositionsModel",
+        "description": "Where a coach may be, and certainly is, over all hypotheses; no probability is implied."
+      },
       "CoverageEntryModel": {
         "properties": {
           "station": {
@@ -698,6 +967,15 @@
         "title": "Dimension",
         "description": "What a coverage entry is about."
       },
+      "Direction": {
+        "type": "string",
+        "enum": [
+          "increasing",
+          "decreasing"
+        ],
+        "title": "Direction",
+        "description": "Direction of travel along the platform axis."
+      },
       "DoorModel": {
         "properties": {
           "offset_m": {
@@ -724,6 +1002,48 @@
         ],
         "title": "DoorModel",
         "description": "A door: centre line from end A of its car, clear width and sides (seen from end A)."
+      },
+      "DoorPlacementModel": {
+        "properties": {
+          "centre": {
+            "$ref": "#/components/schemas/IntervalModel",
+            "description": "Positions the door's centre line may have."
+          },
+          "width_m": {
+            "type": "number",
+            "title": "Width M"
+          },
+          "sides": {
+            "items": {
+              "$ref": "#/components/schemas/Side"
+            },
+            "type": "array",
+            "title": "Sides",
+            "description": "Sides it opens on, relative to the direction of travel."
+          },
+          "reach": {
+            "$ref": "#/components/schemas/Reach",
+            "description": "Whether the door is on the platform wherever the train stops."
+          },
+          "sectors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sectors",
+            "description": "Sectors its centre line may be in."
+          }
+        },
+        "type": "object",
+        "required": [
+          "centre",
+          "width_m",
+          "sides",
+          "reach",
+          "sectors"
+        ],
+        "title": "DoorPlacementModel",
+        "description": "A door along the platform."
       },
       "GeometryModel": {
         "properties": {
@@ -777,6 +1097,52 @@
         "title": "HealthStatus",
         "description": "Liveness information about the running API process."
       },
+      "HypothesisPlacementModel": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "stopping_position": {
+            "$ref": "#/components/schemas/StoppingPositionModel"
+          },
+          "cars": {
+            "items": {
+              "$ref": "#/components/schemas/CarPlacementModel"
+            },
+            "type": "array",
+            "title": "Cars",
+            "description": "Cars from the front of the train."
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "stopping_position",
+          "cars"
+        ],
+        "title": "HypothesisPlacementModel",
+        "description": "Every car of one hypothesis (a formation with a stopping position)."
+      },
+      "IntervalModel": {
+        "properties": {
+          "start_m": {
+            "type": "number",
+            "title": "Start M"
+          },
+          "end_m": {
+            "type": "number",
+            "title": "End M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_m",
+          "end_m"
+        ],
+        "title": "IntervalModel",
+        "description": "A closed interval of positions along the platform, in metres from its start."
+      },
       "Mode": {
         "type": "string",
         "enum": [
@@ -786,6 +1152,57 @@
         ],
         "title": "Mode",
         "description": "Transport mode of a trip, from the timetable's route type."
+      },
+      "PlacementModel": {
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/PlatformAxisModel"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/HypothesisPlacementModel"
+            },
+            "type": "array",
+            "title": "Hypotheses"
+          },
+          "coaches": {
+            "items": {
+              "$ref": "#/components/schemas/CoachPositionsModel"
+            },
+            "type": "array",
+            "title": "Coaches"
+          }
+        },
+        "type": "object",
+        "required": [
+          "platform",
+          "hypotheses",
+          "coaches"
+        ],
+        "title": "PlacementModel",
+        "description": "A train along a platform: every hypothesis, and every coach over all of them."
+      },
+      "PlatformAxisModel": {
+        "properties": {
+          "length_m": {
+            "type": "number",
+            "title": "Length M"
+          },
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/SectorModel"
+            },
+            "type": "array",
+            "title": "Sectors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "length_m",
+          "sectors"
+        ],
+        "title": "PlatformAxisModel",
+        "description": "The platform edge: its usable length and its sectors from its start."
       },
       "PointModel": {
         "properties": {
@@ -941,6 +1358,16 @@
         "title": "ProvenanceModel",
         "description": "Origin, timing and status of a value."
       },
+      "Reach": {
+        "type": "string",
+        "enum": [
+          "within",
+          "partly",
+          "beyond"
+        ],
+        "title": "Reach",
+        "description": "Where a stretch of the axis lies with respect to the platform."
+      },
       "ReadinessStatus": {
         "properties": {
           "status": {
@@ -1010,6 +1437,24 @@
         ],
         "title": "RollingStockList",
         "description": "The rolling-stock catalogue."
+      },
+      "SectorModel": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "span": {
+            "$ref": "#/components/schemas/IntervalModel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "span"
+        ],
+        "title": "SectorModel",
+        "description": "A lettered sector of the platform."
       },
       "Side": {
         "type": "string",
@@ -1144,6 +1589,47 @@
         ],
         "title": "SourcedNumber",
         "description": "A number with its provenance, or null with the reason it is unknown."
+      },
+      "SourcedPlacement": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacementModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedPlacement",
+        "description": "Coach positions computed by RailSpot with their provenance, or null with the reason."
       },
       "SourcedPoint": {
         "properties": {
@@ -1398,6 +1884,25 @@
         "title": "StopModel",
         "description": "A stop as published by the timetable."
       },
+      "StoppingPositionModel": {
+        "properties": {
+          "front": {
+            "$ref": "#/components/schemas/IntervalModel",
+            "description": "Positions the front of the train may stop at."
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction",
+            "description": "Direction of travel along the platform."
+          }
+        },
+        "type": "object",
+        "required": [
+          "front",
+          "direction"
+        ],
+        "title": "StoppingPositionModel",
+        "description": "Where the front of the train may come to rest, and which way the train travels."
+      },
       "TimetableModel": {
         "properties": {
           "source": {
@@ -1524,12 +2029,74 @@
             ],
             "title": "Headsign"
           },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceModel"
+          },
           "calls": {
             "items": {
               "$ref": "#/components/schemas/CallModel"
             },
             "type": "array",
             "title": "Calls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operator",
+          "numbers",
+          "service_date",
+          "mode",
+          "route",
+          "headsign",
+          "provenance",
+          "calls"
+        ],
+        "title": "TrainRunModel",
+        "description": "A scheduled train run."
+      },
+      "TrainRunSummaryModel": {
+        "properties": {
+          "operator": {
+            "type": "string",
+            "title": "Operator"
+          },
+          "numbers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Numbers",
+            "description": "Public numbers; several when the train changes number."
+          },
+          "service_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Service Date"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "headsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headsign"
           },
           "provenance": {
             "$ref": "#/components/schemas/ProvenanceModel"
@@ -1543,11 +2110,10 @@
           "mode",
           "route",
           "headsign",
-          "calls",
           "provenance"
         ],
-        "title": "TrainRunModel",
-        "description": "A scheduled train run."
+        "title": "TrainRunSummaryModel",
+        "description": "A scheduled train run, without its calls."
       },
       "UncertaintyModel": {
         "properties": {
