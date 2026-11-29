@@ -8,7 +8,8 @@
   static data only. No real-time status, platform assignment or train formation; RINF and National
   Access Point data are not shown to users.
 - Branch: `feat/s02-railway-domain`, merged into `main` through one pull request.
-- Status: **completed — awaiting Project Owner approval before Sprint 3.**
+- Status: **completed and approved by the Project Owner on 2026-11-29**; merged into `main`
+  through pull request [AlexTesta00/railspot#2](https://github.com/AlexTesta00/railspot/pull/2).
 
 ## Rules for this sprint
 
@@ -116,32 +117,31 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives them new identifiers on `main`,
-which the first task of Sprint 3 records, as for Sprint 1.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                           | Outcome                                                                                                        | Commits                         |
 | ------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| S02-C01 | Close the Sprint 1 handoff     | Approval, merge and commit references on `main` recorded                                                       | `b4a40b3`                       |
-| S02-C02 | Plan the sprint                | This plan                                                                                                      | `3f88f00`                       |
-| S02-C03 | Persistence stack              | ADR-0011; versions verified (PostgreSQL 18.7, PostGIS 3.7.0, SQLAlchemy 2.1.9, asyncpg 0.32.0, Alembic 1.20.1) | `c42c0af`                       |
-| S02-C04 | Domain model                   | Pure domain; 95 domain tests including Hypothesis properties; 100% domain coverage                             | `6d82e60`, `1cfca61`            |
-| S02-C05 | Database in development and CI | Settings, engine, `GET /ready`, hardened PostGIS in Compose with a separate test database, PostGIS in CI       | `e500a2f`, `7dbd351`            |
-| S02-C06 | Schema and migrations          | Migration 0002 with sourced-shape and authorization checks; drift, downgrade and constraint tests              | `8e2e41f`                       |
-| S02-C07 | Reference importer             | `railspot-api migrate` and `import-reference`; problems reported with file and JSON pointer                    | `b549007`                       |
-| S02-C08 | Regional timetable importer    | Trenord enabled with attributions; `import-gtfs`; the real Trenord timetable imports completely in about 4 s   | `242fbab`, `35a9cc6`            |
-| S02-C09 | First API resources            | Stations (name and proximity), station detail, coverage, train runs; problem details; contract regenerated     | `bf3ad72`                       |
-| S02-C10 | Module boundaries              | Three import-linter contracts in `pnpm lint`; they also catch lazy imports                                     | `7df5641`, `342c7cb`, `7034920` |
-| S02-C11 | Containers                     | Reference data in the image, Compose migrate job, smoke test of readiness and search through NGINX             | `cb8a213`                       |
+| S02-C01 | Close the Sprint 1 handoff     | Approval, merge and commit references on `main` recorded                                                       | `6507505`                       |
+| S02-C02 | Plan the sprint                | This plan                                                                                                      | `3d4ea59`                       |
+| S02-C03 | Persistence stack              | ADR-0011; versions verified (PostgreSQL 18.7, PostGIS 3.7.0, SQLAlchemy 2.1.9, asyncpg 0.32.0, Alembic 1.20.1) | `cbdadba`                       |
+| S02-C04 | Domain model                   | Pure domain; 95 domain tests including Hypothesis properties; 100% domain coverage                             | `8793214`, `e133d49`            |
+| S02-C05 | Database in development and CI | Settings, engine, `GET /ready`, hardened PostGIS in Compose with a separate test database, PostGIS in CI       | `db87e13`, `63b84cc`            |
+| S02-C06 | Schema and migrations          | Migration 0002 with sourced-shape and authorization checks; drift, downgrade and constraint tests              | `cb91cac`                       |
+| S02-C07 | Reference importer             | `railspot-api migrate` and `import-reference`; problems reported with file and JSON pointer                    | `022f44d`                       |
+| S02-C08 | Regional timetable importer    | Trenord enabled with attributions; `import-gtfs`; the real Trenord timetable imports completely in about 4 s   | `b387e0a`, `5fb774d`            |
+| S02-C09 | First API resources            | Stations (name and proximity), station detail, coverage, train runs; problem details; contract regenerated     | `e5e5d2e`                       |
+| S02-C10 | Module boundaries              | Three import-linter contracts in `pnpm lint`; they also catch lazy imports                                     | `a583c03`, `a28aa40`, `3704420` |
+| S02-C11 | Containers                     | Reference data in the image, Compose migrate job, smoke test of readiness and search through NGINX             | `de4ac09`                       |
 | S02-C12 | Report and handoff             | ADR-0012, guides, threat model, this report, the handoff and the pull request                                  | the closing commits             |
 
 ### Deviations from the plan
 
-- The registry change (S02-C08, `242fbab`) came before the reference importer (S02-C07), which
+- The registry change (S02-C08, `b387e0a`) came before the reference importer (S02-C07), which
   needed the new `attribution` field.
 - Migration 0002 was changed during the sprint, before reaching `main`, to add
   `timetable_trip_numbers`: real feeds showed trains with two numbers.
 - Added: per-source numbering rules for the GTFS feeds, an ADR for the API conventions
-  (ADR-0012), a licence-check fix for spelled-out BSD names (`7df5641`), and coverage measured by
+  (ADR-0012), a licence-check fix for spelled-out BSD names (`a583c03`), and coverage measured by
   directory so that migrations are measured.
 - The station search does not use a trigram index: seven stations do not need one.
 
