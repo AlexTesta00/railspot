@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rolling-stock catalogue",
+  "description": "Types of trainsets, coaches and locomotives. Every fact carries its provenance or the reason it is unknown. Lengths are in metres; positions inside a car are measured from its end A, and sides are seen from end A towards end B.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "attribution", "types"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "attribution": {
+      "description": "Attribution required by the licences of third-party data in this file.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "text", "licence"],
+        "properties": {
+          "source": { "$ref": "common.schema.json#/$defs/slug" },
+          "text": { "$ref": "common.schema.json#/$defs/text" },
+          "licence": { "$ref": "common.schema.json#/$defs/text" }
+        }
+      }
+    },
+    "types": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/unit_type" }
+    }
+  },
+  "$defs": {
+    "door": {
+      "description": "A passenger door: the centre line's distance from end A of its car, its clear width and the sides it opens on.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["offset_m", "width_m", "sides"],
+      "properties": {
+        "offset_m": { "type": "number", "minimum": 0 },
+        "width_m": { "type": "number", "exclusiveMinimum": 0, "maximum": 3 },
+        "sides": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["left", "right"] }
+        }
+      }
+    },
+    "car": {
+      "description": "A car: its length over couplers and its doors, ordered from end A.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["length_m", "doors"],
+      "properties": {
+        "length_m": { "type": "number", "exclusiveMinimum": 0, "maximum": 40 },
+        "doors": { "type": "array", "items": { "$ref": "#/$defs/door" } }
+      }
+    },
+    "geometry": {
+      "description": "The cars of a unit, from its end A to its end B.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cars"],
+      "properties": {
+        "cars": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/car" } }
+      }
+    },
+    "unit_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "length", "car_count", "cars", "identifiers"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/slug" },
+        "name": {
+          "allOf": [
+            { "$ref": "provenance.schema.json#/$defs/sourced" },
+            { "properties": { "value": { "type": ["string", "null"], "minLength": 1 } } }
+          ]
+        },
+        "length": {
+          "description": "Overall length over couplers, in metres.",
+          "allOf": [
+            { "$ref": "provenance.schema.json#/$defs/sourced" },
+            {
+              "properties": {
+                "value": {
+                  "oneOf": [
+                    { "type": "null" },
+                    { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "car_count": {
+          "allOf": [
+            { "$ref": "provenance.schema.json#/$defs/sourced" },
+            {
+              "properties": {
+                "value": { "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 1 }] }
+              }
+            }
+          ]
+        },
+        "cars": {
+          "description": "Car-by-car geometry, from end A.",
+          "allOf": [
+            { "$ref": "provenance.schema.json#/$defs/sourced" },
+            {
+              "properties": {
+                "value": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/geometry" }] }
+              }
+            }
+          ]
+        },
+        "identifiers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["wikidata"],
+          "properties": {
+            "wikidata": {
+              "allOf": [
+                { "$ref": "provenance.schema.json#/$defs/sourced" },
+                {
+                  "properties": {
+                    "value": {
+                      "oneOf": [
+                        { "type": "null" },
+                        { "type": "string", "pattern": "^Q[1-9][0-9]*$" }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

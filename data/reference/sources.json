@@ -587,7 +587,7 @@
       "access": "documented-public-api",
       "formats": ["JSON", "RDF"],
       "update_frequency": "Continuous.",
-      "coverage": "Items for the seven pilot stations (linked from OpenStreetMap); rolling-stock items not examined in detail.",
+      "coverage": "Items for the seven pilot stations (linked from OpenStreetMap) and for the main Italian rolling-stock types, which state almost no geometry (only the ETR.610 has a length).",
       "authentication": "None.",
       "rate_limits": "Wikimedia query-service policy (not examined).",
       "licence": {
