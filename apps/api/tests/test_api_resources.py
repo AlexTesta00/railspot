@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 lazy from httpx2 import Response
 
 from railspot_api.application.catalogue import Attribution, Catalogue, StationMatch, StationQuery
+from railspot_api.application.display import DISPLAYABLE_AUTHORIZATIONS, DisplayPolicy
 from railspot_api.application.errors import InvalidQueryError, NotFoundError
 from railspot_api.application.services import Services
 from railspot_api.application.timetable import ScheduledRun, Timetable, TimetableQueries
@@ -103,6 +104,16 @@ class InMemory:
             if s is not None and s.attribution is not None
         ]
 
+    async def display_policy(self) -> DisplayPolicy:
+        """Sources whose authorization lets their values be shown."""
+        return DisplayPolicy(
+            frozenset(
+                source.id
+                for source in self.data.registry.sources
+                if source.authorization in DISPLAYABLE_AUTHORIZATIONS
+            )
+        )
+
     async def timetables(self) -> list[Timetable]:
         """The one synthetic timetable."""
         return [TIMETABLE]
@@ -155,7 +166,19 @@ def test_stations_are_found_by_name_with_their_attributions(api: TestClient) -> 
     station = body["results"][0]["station"]
     assert station["identifiers"]["uic"]["provenance"]["validation"] == "conflicting"
     assert station["location"]["value"] == {"lat": 44.0639662, "lon": 12.5738207}
-    assert [a["source"] for a in body["attributions"]] == ["era-rinf", "openstreetmap"]
+    assert [a["source"] for a in body["attributions"]] == ["openstreetmap"]
+
+
+def test_values_of_sources_not_authorized_for_display_are_withheld(api: TestClient) -> None:
+    searched = api.get("/api/v1/stations", params={"q": "rimini"}).json()["results"][0]["station"]
+    detail = api.get("/api/v1/stations/rimini").json()
+
+    for station in (searched, detail["station"]):
+        rinf = station["identifiers"]["rinf"]
+        assert rinf["value"] is None
+        assert rinf["provenance"] is None
+        assert "'era-rinf'" in rinf["unknown_reason"]
+    assert [a["source"] for a in detail["attributions"]] == ["openstreetmap"]
 
 
 @pytest.mark.parametrize(
@@ -232,6 +255,28 @@ def test_train_runs_have_utc_instants_provenance_and_no_platform(api: TestClient
     assert run["provenance"]["valid_until"] == "2026-12-12T23:00:00Z"
     assert body["timetables"][0]["covers_service_date"] is True
     assert body["attributions"][0]["text"].startswith("Timetable data: Trenord")
+
+
+def test_runs_of_sources_not_authorized_for_display_are_withheld(memory: InMemory) -> None:
+    class Withheld(InMemory):
+        async def display_policy(self) -> DisplayPolicy:
+            """No source may be shown."""
+            return DisplayPolicy(frozenset())
+
+    withheld = Withheld(memory.data)
+    services = Services(
+        catalogue=Catalogue(withheld, withheld, withheld),
+        timetable=TimetableQueries(withheld, withheld),
+    )
+    client = TestClient(create_app(Settings(environment="test"), services=services))
+
+    body = client.get(
+        "/api/v1/train-runs", params={"number": "2612", "service_date": "2026-12-01"}
+    ).json()
+
+    assert body["runs"] == []
+    assert body["timetables"] == []
+    assert body["attributions"] == []
 
 
 def test_dates_outside_the_timetables_are_reported_as_not_covered(api: TestClient) -> None:

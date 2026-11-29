@@ -6,6 +6,7 @@ lazy from collections.abc import Iterable
 
 from railspot_api.application.errors import InvalidQueryError, NotFoundError
 from railspot_api.domain.stations import search_key
+lazy from railspot_api.application.display import DisplayPolicy
 lazy from railspot_api.domain.coverage import CoverageRegister
 lazy from railspot_api.domain.geo import GeoPoint
 lazy from railspot_api.domain.stations import Station
@@ -86,11 +87,15 @@ class CoverageRepository(Protocol):
         ...
 
 
-class AttributionRepository(Protocol):
-    """Reads the attribution texts of the source registry."""
+class SourceRepository(Protocol):
+    """Reads the source registry: attribution texts and authorizations."""
 
     async def attributions(self, source_ids: Iterable[str]) -> list[Attribution]:
         """Attributions required by the given sources, ordered by source id."""
+        ...
+
+    async def display_policy(self) -> DisplayPolicy:
+        """Which sources' values may be shown, from their authorizations."""
         ...
 
 
@@ -101,18 +106,22 @@ class Catalogue:
         self,
         stations: StationRepository,
         coverage: CoverageRepository,
-        attributions: AttributionRepository,
+        sources: SourceRepository,
     ) -> None:
         """Read through the given repositories."""
         self._stations = stations
         self._coverage = coverage
-        self._attributions = attributions
+        self._sources = sources
 
     async def search(self, query: StationQuery) -> tuple[list[StationMatch], list[Attribution]]:
-        """Search the catalogue."""
-        matches = await self._stations.search(query)
+        """Search the catalogue; values RailSpot may not show are withheld."""
+        policy = await self._sources.display_policy()
+        matches = [
+            StationMatch(policy.station(match.station), match.distance_m)
+            for match in await self._stations.search(query)
+        ]
         sources = {source for match in matches for source in match.station.sources()}
-        return matches, await self._attributions.attributions(sources)
+        return matches, await self._sources.attributions(sources)
 
     async def station(self, station_id: str) -> tuple[Station, list[Attribution]]:
         """One station.
@@ -123,7 +132,8 @@ class Catalogue:
         station = await self._stations.get(station_id)
         if station is None:
             raise NotFoundError(resource="station", identifier=station_id)
-        return station, await self._attributions.attributions(station.sources())
+        shown = (await self._sources.display_policy()).station(station)
+        return shown, await self._sources.attributions(shown.sources())
 
     async def coverage(self, station_id: str | None) -> CoverageRegister:
         """The coverage register, for one station or for all.
