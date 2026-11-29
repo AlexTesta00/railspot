@@ -143,6 +143,8 @@ warn_required_dynamic_aliases = true
 minversion = "9.2"
 testpaths = ["apps/api/tests", "tools/tests"]
 addopts = ["-ra", "--import-mode=importlib"]
+# Shared test helpers, such as Hypothesis strategies, are imported from here.
+pythonpath = ["apps/api/tests"]
 strict = true
 # Warnings are errors: deprecations surface in the pull request that introduces them.
 filterwarnings = ["error"]
