@@ -111,6 +111,7 @@ GET /api/v1/stations/{id}            one station
 GET /api/v1/coverage?station=        what RailSpot can and cannot tell, per data dimension
 GET /api/v1/train-runs?number=&service_date=   scheduled runs of a number on a date
 GET /api/v1/rolling-stock[/{id}]     train types, with their (mostly unknown) geometry
+GET /api/v1/coach-positions?number=&service_date=&stop_id=   where the coaches will be at a stop
 ```
 
 What designs must handle in these responses:
@@ -127,11 +128,19 @@ What designs must handle in these responses:
 - **Not covered versus not found**: a train-run answer lists the timetables consulted and whether
   each covers the date, so "no such train" and "date not covered" are different messages.
 - **Platforms**: always unknown for now, with the reason; never invent one.
+- **Coach positions** ([ADR-0014](../architecture/adr/0014-placement-along-a-platform.md)):
+  positions are metres along the platform from its start. Every car and door has where it may
+  be and where it certainly is, which can be nothing; under alternatives (for example the
+  direction of arrival) a coach can have several separate stretches where it may be. Designs
+  must show ranges, never a single exact point, and must suggest no probability. Doors carry
+  their sides relative to the direction of travel and whether they are on the platform
+  (`within`, `partly` or `beyond` its ends); sectors are the letters on the platform signs.
+  Today every real stop answers with an unknown that lists the missing inputs.
 - **Errors**: problem details (`application/problem+json`); `503` means the service is temporarily
   unavailable and can be retried.
 
-**Draft, not implemented** — prediction responses are expected to carry these dimensions, to be
-specified in Sprints 4–6; designs should leave room for each of them:
+**Draft, not implemented** — responses for paths and transfers are expected to carry these
+dimensions, to be specified in Sprints 5–6; designs should leave room for each of them:
 
 ```text
 result        the guidance itself (zone, door, path, times)
