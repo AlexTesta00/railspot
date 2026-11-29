@@ -761,6 +761,22 @@ train are along a platform ([ADR-0014](../architecture/adr/0014-placement-along-
 - **Reliability:** inferred; as exact as its inputs, with no probability attached
   ([validation note](../architecture/GEOMETRIC_ENGINE.md)).
 
+### fhwa-mutcd
+
+The U.S. Manual on Uniform Traffic Control Devices, 2009 edition, read on 2026-11-29 at
+<https://mutcd.fhwa.dot.gov/htm/2009/part4/part4e.htm>. Section 4E.06 times pedestrian crossings
+with a walking speed of 3.5 feet per second, of 3 feet per second for slower pedestrians (paragraph
+14), and allows up to 4 feet per second where slower pedestrians can request more time (paragraph
+08).
+
+- **Use in RailSpot:** the range from 3 to 4 feet per second (0.9144 to 1.2192 m/s) is the walking
+  speed assumed for walking on the level in a connection (Sprint 6). It is a documented
+  assumption, not a model validated for Italian stations.
+- **Licence and commercial reuse:** a work of the U.S. federal government, not protected by
+  copyright in the United States (17 U.S.C. §105); two figures are used with their citation.
+- **Reliability:** official design values for signal timing; they say nothing about stairs, lifts,
+  luggage or crowds.
+
 ## Questions to ask, by owner
 
 | Owner                                   | Questions                                                                                                                                                                                                               |

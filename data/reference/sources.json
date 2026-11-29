@@ -770,6 +770,34 @@
       "needs": [],
       "study": "docs/research/DATA_SOURCES.md#railspot-geometric-engine",
       "open_questions": []
+    },
+    {
+      "id": "fhwa-mutcd",
+      "name": "Manual on Uniform Traffic Control Devices (MUTCD), 2009 edition",
+      "owner": "U.S. Federal Highway Administration",
+      "urls": ["https://mutcd.fhwa.dot.gov/htm/2009/part4/part4e.htm"],
+      "access": "public-web-page",
+      "formats": ["HTML"],
+      "update_frequency": "New editions every several years; the 11th edition of 2023 supersedes the 2009 edition.",
+      "coverage": "Design walking speeds for the pedestrian timing of signalized crossings in the United States (Section 4E.06).",
+      "authentication": "None.",
+      "rate_limits": "Not applicable: read once by a person.",
+      "licence": {
+        "name": "Work of the U.S. federal government, not protected by copyright in the United States (17 U.S.C. §105)",
+        "spdx": null,
+        "url": null
+      },
+      "attribution": null,
+      "commercial_reuse": "allowed",
+      "commercial_reuse_basis": "Only two design figures of a U.S. federal government work are used, with their citation.",
+      "retention": "No limit.",
+      "authorization": "not-required",
+      "enabled": false,
+      "needs": [],
+      "study": "docs/research/DATA_SOURCES.md#fhwa-mutcd",
+      "open_questions": [
+        "Do the design speeds of U.S. signal timing hold for passengers changing trains in Italian stations? Observations are needed to validate them."
+      ]
     }
   ]
 }
