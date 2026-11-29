@@ -11,7 +11,8 @@
   offered under ODbL when used publicly and always carry the attribution. Platform assignment,
   formations and stopping positions still have no source, so coach positions stay unknown.
 - Branch: `feat/s05-station-digital-twin`, merged into `main` through one pull request.
-- Status: **completed on 2026-11-29, awaiting the Project Owner's approval.**
+- Status: **completed and approved by the Project Owner on 2026-11-29**; merged into `main`
+  through pull request [AlexTesta00/railspot#5](https://github.com/AlexTesta00/railspot/pull/5).
 
 ## Rules for this sprint
 
@@ -84,18 +85,17 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives the commits new identifiers on
-`main`, which the first task of the next sprint records.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                                    | Outcome                                                                                                                             | Commits                         |
 | ------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| S05-C01 | Close the Sprint 4 handoff              | Approval, merge and commit references on `main` recorded                                                                            | `d04a688`                       |
-| S05-C02 | Plan the sprint                         | This plan and decision D-0041                                                                                                       | `478daf5`                       |
-| S05-C03 | Station graph and local geometry        | Local plane checked against Vincenty and PostGIS geodesics; Dijkstra compared with an exhaustive search on random graphs            | `eabbe8c`                       |
-| S05-C04 | OpenStreetMap layer and importer        | Extracts of the eight pilot stations; adapter with documented derivation rules; migration 0004; `import-osm`; OpenStreetMap enabled | `0449a1a`, `eef5910`            |
-| S05-C05 | Platform edges                          | 152 edges, 134 with the side of the track; axis convention tested in every direction                                                | `0449a1a`                       |
-| —       | Brescia, at the Project Owner's request | Eighth pilot station: catalogue entry from OpenStreetMap, coverage entries, extract                                                 | `8b59ac4`                       |
-| S05-C06 | Station resources                       | Platforms and walks of the stations; coverage register updated; contract and client regenerated                                     | `88ca3b5`, `1a929ca`, `5e46895` |
+| S05-C01 | Close the Sprint 4 handoff              | Approval, merge and commit references on `main` recorded                                                                            | `d7e0a42`                       |
+| S05-C02 | Plan the sprint                         | This plan and decision D-0041                                                                                                       | `99e9642`                       |
+| S05-C03 | Station graph and local geometry        | Local plane checked against Vincenty and PostGIS geodesics; Dijkstra compared with an exhaustive search on random graphs            | `88b5ea9`                       |
+| S05-C04 | OpenStreetMap layer and importer        | Extracts of the eight pilot stations; adapter with documented derivation rules; migration 0004; `import-osm`; OpenStreetMap enabled | `27f0e38`, `ab8017e`            |
+| S05-C05 | Platform edges                          | 152 edges, 134 with the side of the track; axis convention tested in every direction                                                | `27f0e38`                       |
+| —       | Brescia, at the Project Owner's request | Eighth pilot station: catalogue entry from OpenStreetMap, coverage entries, extract                                                 | `ef1cdda`                       |
+| S05-C06 | Station resources                       | Platforms and walks of the stations; coverage register updated; contract and client regenerated                                     | `118bfea`, `3820f7b`, `628077d` |
 | S05-C07 | Report and handoff                      | ADR-0015, decisions D-0042 to D-0045, risk R-20, the extract procedure, this report, the handoff and the pull request               | the closing commits             |
 
 ### Deviations from the plan
