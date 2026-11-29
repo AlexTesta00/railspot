@@ -4,10 +4,12 @@ Predictive railway navigation for passengers: where your coach will stop, where 
 platform, which door to use and how to reach your connection in time — with honest uncertainty and
 visible data provenance.
 
-> **Status — Sprint 2, railway domain.** The API serves station search, the coverage register and
-> scheduled train runs from openly licensed regional timetables, with the provenance of every value,
-> over PostgreSQL/PostGIS. No live data, platform, formation or prediction is available yet, and the
-> web application still shows a neutral page and the live status of the API.
+> **Status — Sprint 3, train digital twin.** The API serves station search, the coverage register,
+> scheduled train runs from openly licensed regional timetables and a rolling-stock catalogue, with
+> the provenance of every value, over PostgreSQL/PostGIS. The geometric model of trains (cars,
+> doors, units, formations) is validated on synthetic data only, because no source RailSpot may use
+> publishes the geometry of the Italian fleets yet. No live data, platform, formation or prediction
+> is available, and the web application still shows a neutral page and the live status of the API.
 
 ## What is here
 
@@ -52,7 +54,7 @@ docker compose up --build --wait
 
 (with `RAILSPOT_DB_PASSWORD` set in `.env`, see [`.env.example`](.env.example)) and open
 <http://127.0.0.1:8080>; <http://127.0.0.1:8080/api/v1/stations?q=milano> searches the station
-catalogue. Full setup, workflow and troubleshooting:
+catalogue and <http://127.0.0.1:8080/api/v1/rolling-stock> lists the rolling-stock catalogue. Full setup, workflow and troubleshooting:
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Main commands
