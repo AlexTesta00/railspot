@@ -41,7 +41,10 @@ third-party data, which keeps the licence of its source.
   every API response that contains a source's data carries that text.
 - OpenStreetMap-derived data stays in a separate, attributable layer, so that ODbL share-alike
   applies only to it; mixing it with proprietary data needs a documented decision and a legal
-  opinion.
+  opinion. The Project Owner adopted this layer on 2026-11-29 (D-0041): the station layer of
+  Sprint 5 (platform edges and walkways) is a derivative database, offered under ODbL when used
+  publicly, either as a machine-readable copy or as the documented query and derivation rules that
+  rebuild it (ODbL 1.0 §4.6).
 - A source can feed RailSpot only when its registry entry allows it
   ([`sources.json`](../../data/reference/sources.json): `enabled` requires an authorization of
   `not-required` or `obtained`), and its adapter implements the obligations above from the start
