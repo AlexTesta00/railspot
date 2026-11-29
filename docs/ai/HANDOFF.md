@@ -9,8 +9,8 @@ handoffs remain available in the Git history of this file.
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Context       | The Project Owner approved Sprint 3 on 2026-11-29; pull request #3 was merged. Plan and report: [`SPRINT_04.md`](../product/sprints/SPRINT_04.md).                                                                                                                                                                                                             |
 | Objective     | The geometric engine that places a formation along a platform with interval uncertainty and alternative hypotheses, its mathematical validation, and a coach-position resource that answers real stops with explicit unknowns while no authorized source exists.                                                                                               |
-| Branch        | `feat/s04-geometric-prediction`, pull request [AlexTesta00/railspot#4](https://github.com/AlexTesta00/railspot/pull/4), based on `main` at `b68fc29`.                                                                                                                                                                                                          |
-| Commit SHA    | Work baseline `10437fa`; this handoff and the sprint report are committed on top of it as the head of the pull request, whose checks validate the whole branch.                                                                                                                                                                                                |
+| Branch        | `feat/s04-geometric-prediction`, merged into `main` on 2026-11-29 through pull request [AlexTesta00/railspot#4](https://github.com/AlexTesta00/railspot/pull/4) (rebase and merge) after the Project Owner approved the sprint.                                                                                                                                |
+| Commit SHA    | Work baseline `912b685`; this handoff and the sprint report are `9b57f7d`, the head of `main` after the merge. All seven pull-request checks passed on the branch head.                                                                                                                                                                                        |
 | Files changed | 41 files: the platform axis, intervals and placement engine of the domain, the coach-position use case and resource in `apps/api` with their tests and shared helpers, the regenerated contract and client, the placement fixture and its schema, the engine's registry entry, the CI smoke test, ADR-0014, the validation note, and the guides and registers. |
 | Decisions     | ADR-0014 (adopted); decision-log entries D-0038 to D-0040 ([`DECISIONS.md`](DECISIONS.md)); the validation note [`GEOMETRIC_ENGINE.md`](../architecture/GEOMETRIC_ENGINE.md).                                                                                                                                                                                  |
 
@@ -36,9 +36,9 @@ handoffs remain available in the Git history of this file.
 1. **Data gate unchanged**: no lawful source for formations, platform assignment, platform
    geometry or stopping positions (R-01, R-17, R-19), so every real stop gets coach positions as
    explicit unknowns; their accuracy against real stops cannot be measured yet.
-2. **OpenStreetMap for Sprint 5**: the station digital twin needs OpenStreetMap geometry; storing a
-   derived database raises ODbL's share-alike terms (R-02), a licensing decision for the Project
-   Owner before Sprint 5 starts.
+2. **OpenStreetMap for Sprint 5**: the Project Owner decided on 2026-11-29 to keep
+   OpenStreetMap-derived data in a separate layer, offered under ODbL when used publicly (D-0041,
+   Sprint 5).
 3. **Timetable refresh is due**: the Trenord file covers service dates until 2026-12-12. The
    procedure of [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §7 must be followed from 2026-12-13
    (R-15); the download is a manual step that needs the Project Owner's go-ahead.
