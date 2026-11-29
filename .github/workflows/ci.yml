@@ -233,6 +233,8 @@ jobs:
           stations="$(curl --fail --silent --show-error 'http://127.0.0.1:8080/api/v1/stations?q=rimini')"
           grep --quiet '"id":"rimini"' <<< "$stations"
           grep --quiet 'OpenStreetMap contributors' <<< "$stations"
+          notices="$(curl --fail --silent --show-error http://127.0.0.1:8080/third-party-notices.txt)"
+          grep --quiet '^vue-router ' <<< "$notices"
       - name: Show container logs
         if: failure()
         run: docker compose logs

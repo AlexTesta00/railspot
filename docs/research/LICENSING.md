@@ -76,5 +76,7 @@ dependency against [`tools/license-policy.json`](../../tools/license-policy.json
 
 - The check reads declared licences; it does not scan source files for embedded third-party code.
 - Operating-system packages of the container base images are not covered.
-- Distributing the web bundle requires keeping the copyright notices of the bundled packages; a
-  third-party notices file must be generated before the first public deployment.
+- The web build emits `third-party-notices.txt`, served next to the application, with the name,
+  version, licence and licence text of every bundled package and of the API client runtime that
+  `@hey-api/openapi-ts` generates into `packages/api-client`; a bundled package without a licence
+  text fails the build.
