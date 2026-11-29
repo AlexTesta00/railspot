@@ -102,11 +102,33 @@ The live implementation already shows loading, success and error for the service
 
 ## 8. API responses
 
-Implemented today:
+Implemented today (conventions: [ADR-0012](../architecture/adr/0012-api-conventions-for-railway-data.md)):
 
-```json
-GET /health → { "status": "ok", "version": "0.0.1" }
+```text
+GET /health                          liveness
+GET /api/v1/stations?q=&lat=&lon=    station search by name and by distance
+GET /api/v1/stations/{id}            one station
+GET /api/v1/coverage?station=        what RailSpot can and cannot tell, per data dimension
+GET /api/v1/train-runs?number=&service_date=   scheduled runs of a number on a date
+GET /api/v1/rolling-stock[/{id}]     train types, with their (mostly unknown) geometry
 ```
+
+What designs must handle in these responses:
+
+- **Sourced values**: every railway value is either `{value, provenance}` or
+  `{value: null, unknown_reason}`. An unknown is a normal state with a reason to show, not an
+  error; the provenance says where the value comes from, when it was obtained and its status.
+- **Withheld values**: some values exist but may not be shown (their source's terms are not
+  confirmed); they arrive as unknowns whose reason says so.
+- **Attributions**: each response lists the credits its sources require (for example
+  "© OpenStreetMap contributors"); they must be visible wherever the data is shown.
+- **Several runs for one number**: a train number can name two runs on the same date; the
+  interface must let the passenger pick the right one (line, route, headsign, times).
+- **Not covered versus not found**: a train-run answer lists the timetables consulted and whether
+  each covers the date, so "no such train" and "date not covered" are different messages.
+- **Platforms**: always unknown for now, with the reason; never invent one.
+- **Errors**: problem details (`application/problem+json`); `503` means the service is temporarily
+  unavailable and can be retried.
 
 **Draft, not implemented** — prediction responses are expected to carry these dimensions, to be
 specified in Sprints 4–6; designs should leave room for each of them:
