@@ -20,6 +20,7 @@ from railspot_api.domain.provenance import (
     UnknownUncertainty,
     Validation,
 )
+from railspot_api.domain.rolling_stock import CarGeometry, DoorGeometry, Side, UnitGeometry
 
 type JsonObject = Mapping[str, object]
 
@@ -119,7 +120,7 @@ def _uncertainty(document: JsonObject, location: str) -> Uncertainty:
     raise JsonShapeError(location=f"{location}/kind", problem=f"unknown uncertainty kind {kind!r}")
 
 
-def _enum[E: (Status, Validation, Unit)](kind: type[E], value: str, location: str) -> E:
+def _enum[E: (Status, Validation, Unit, Side)](kind: type[E], value: str, location: str) -> E:
     try:
         return kind(value)
     except ValueError as error:
@@ -206,3 +207,58 @@ def sourced_from_json[T](
     parsed = parse_value(document["value"], f"{location}/value")
     provenance = provenance_from_json(document.get("provenance"), f"{location}/provenance")
     return Known(parsed, provenance)
+
+
+def geometry_from_json(value: object, location: str) -> UnitGeometry:
+    """Parse the car-by-car geometry of a unit: ``{"cars": [{length_m, doors}, ...]}``."""
+    document = require_object(value, location)
+    cars: list[CarGeometry] = []
+    for index, item in enumerate(require_list(document, "cars", location)):
+        where = f"{location}/cars/{index}"
+        car = require_object(item, where)
+        doors: list[DoorGeometry] = []
+        for position, door_item in enumerate(require_list(car, "doors", where)):
+            door_where = f"{where}/doors/{position}"
+            door = require_object(door_item, door_where)
+            sides = frozenset(
+                _enum(Side, side, f"{door_where}/sides")
+                for side in require_str_list(door, "sides", door_where)
+            )
+            try:
+                doors.append(
+                    DoorGeometry(
+                        require_number(door, "offset_m", door_where),
+                        require_number(door, "width_m", door_where),
+                        sides,
+                    )
+                )
+            except DomainError as error:
+                raise JsonShapeError(location=door_where, problem=str(error)) from error
+        try:
+            cars.append(CarGeometry(require_number(car, "length_m", where), tuple(doors)))
+        except DomainError as error:
+            raise JsonShapeError(location=where, problem=str(error)) from error
+    try:
+        return UnitGeometry(tuple(cars))
+    except DomainError as error:
+        raise JsonShapeError(location=location, problem=str(error)) from error
+
+
+def geometry_to_json(geometry: UnitGeometry) -> dict[str, object]:
+    """Render the car-by-car geometry of a unit."""
+    return {
+        "cars": [
+            {
+                "length_m": car.length_m,
+                "doors": [
+                    {
+                        "offset_m": door.offset_m,
+                        "width_m": door.width_m,
+                        "sides": sorted(side.value for side in door.sides),
+                    }
+                    for door in car.doors
+                ],
+            }
+            for car in geometry.cars
+        ]
+    }

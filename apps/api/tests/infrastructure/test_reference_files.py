@@ -31,6 +31,7 @@ def test_the_repository_reference_data_is_read() -> None:
     assert len(data.registry.sources) == 25
     assert len(data.stations) == 7
     assert len(data.coverage.entries) == 42
+    assert len(data.rolling_stock) == 7
     rimini = next(station for station in data.stations if station.id == "rimini")
     assert isinstance(rimini.identifiers.uic, Known)
     assert rimini.identifiers.uic.provenance.validation is Validation.CONFLICTING
@@ -96,6 +97,79 @@ def test_the_repository_reference_data_is_read() -> None:
             "duplicate coverage entry",
         ),
         ("coverage.json", lambda d: d.pop("entries"), "coverage.json: /entries: expected an array"),
+        (
+            "rolling-stock.json",
+            lambda d: d["types"][0]["car_count"].update(
+                value=True, provenance=d["types"][0]["name"]["provenance"]
+            ),
+            "/types/0/car_count/value: expected an integer",
+        ),
+        (
+            "rolling-stock.json",
+            lambda d: d["types"][0]["length"].update(
+                value="long", provenance=d["types"][0]["name"]["provenance"]
+            ),
+            "/types/0/length/value: expected a number",
+        ),
+        (
+            "rolling-stock.json",
+            lambda d: d["types"][0]["cars"].update(
+                value={
+                    "cars": [
+                        {
+                            "length_m": 20,
+                            "doors": [{"offset_m": 30, "width_m": 1, "sides": ["left"]}],
+                        }
+                    ]
+                },
+                provenance=d["types"][0]["name"]["provenance"],
+            ),
+            "/types/0/cars/value/cars/0: the door at 30.0 m does not fit",
+        ),
+        (
+            "rolling-stock.json",
+            lambda d: d["types"][0]["cars"].update(
+                value={
+                    "cars": [
+                        {"length_m": 20, "doors": [{"offset_m": 2, "width_m": 1, "sides": ["up"]}]}
+                    ]
+                },
+                provenance=d["types"][0]["name"]["provenance"],
+            ),
+            "/types/0/cars/value/cars/0/doors/0/sides: unknown value 'up'",
+        ),
+        (
+            "rolling-stock.json",
+            lambda d: d["types"][0]["cars"].update(
+                value={
+                    "cars": [
+                        {
+                            "length_m": 20,
+                            "doors": [{"offset_m": 2, "width_m": 0, "sides": ["left"]}],
+                        }
+                    ]
+                },
+                provenance=d["types"][0]["name"]["provenance"],
+            ),
+            "/types/0/cars/value/cars/0/doors/0: door width",
+        ),
+        (
+            "rolling-stock.json",
+            lambda d: d["types"][0]["cars"].update(
+                value={"cars": []}, provenance=d["types"][0]["name"]["provenance"]
+            ),
+            "/types/0/cars/value: a unit has at least one car",
+        ),
+        (
+            "rolling-stock.json",
+            lambda d: d["types"].append(d["types"][0]),
+            "duplicate rolling-stock type ids",
+        ),
+        (
+            "rolling-stock.json",
+            lambda d: d["types"][0]["name"]["provenance"].update(source="nowhere"),
+            "rolling-stock type 'frecciarossa-1000' cites unknown sources ['nowhere']",
+        ),
     ],
 )
 def test_problems_are_reported_with_their_location(

@@ -9,7 +9,12 @@ lazy from sqlalchemy.ext.asyncio import AsyncEngine
 
 from railspot_api.infrastructure.reference_files import ReferenceData, read_reference_data
 from railspot_api.infrastructure.reference_store import ReferenceStore, ReferenceStoreError
-from railspot_api.infrastructure.schema import coverage_entry_sources, data_sources, stations
+from railspot_api.infrastructure.schema import (
+    coverage_entry_sources,
+    data_sources,
+    rolling_stock_types,
+    stations,
+)
 
 pytestmark = pytest.mark.anyio
 
@@ -36,6 +41,20 @@ async def test_reference_data_is_imported_and_reimported_identically(
 
     assert first == second
     assert (first.sources, first.stations, first.coverage_entries) == (25, 7, 42)
+    assert first.rolling_stock_types == 7
+    async with database_engine.connect() as connection:
+        etr610 = (
+            (
+                await connection.execute(
+                    select(rolling_stock_types).where(rolling_stock_types.c.id == "etr-610")
+                )
+            )
+            .mappings()
+            .one()
+        )
+    assert etr610["length_m"] == 187.4
+    assert etr610["cars"] is None
+    assert "door positions" in etr610["cars_unknown_reason"]
     assert await _count(database_engine, coverage_entry_sources) == sum(
         len(entry.sources) for entry in reference_data.coverage.entries
     )

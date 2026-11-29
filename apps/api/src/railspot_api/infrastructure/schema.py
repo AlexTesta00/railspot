@@ -13,6 +13,7 @@ from sqlalchemy import (
     Column,
     Date,
     DateTime,
+    Double,
     ForeignKeyConstraint,
     Identity,
     Index,
@@ -85,11 +86,15 @@ class GeographyPoint(UserDefinedType[GeoPoint]):
 metadata = MetaData()
 
 
+# Python None must be SQL NULL, not the JSON value null: the sourced-shape checks test IS NULL.
+NULLABLE_JSONB = JSONB(none_as_null=True)
+
+
 def _sourced(name: str, column_type: Any) -> list[Column[Any]]:  # noqa: ANN401 # Any SQLAlchemy type.
     """The three columns of a sourced attribute."""
     return [
         Column(name, column_type),
-        Column(f"{name}_provenance", JSONB),
+        Column(f"{name}_provenance", NULLABLE_JSONB),
         Column(f"{name}_unknown_reason", Text),
     ]
 
@@ -122,6 +127,17 @@ stations = Table(
     *_sourced("uic_code", Text),
     *_sourced("rinf_id", Text),
     Index("stations_location_idx", "location", postgresql_using="gist"),
+)
+
+rolling_stock_types = Table(
+    "rolling_stock_types",
+    metadata,
+    Column("id", Text, primary_key=True),
+    *_sourced("name", Text),
+    *_sourced("length_m", Double),
+    *_sourced("car_count", Integer),
+    *_sourced("cars", NULLABLE_JSONB),
+    *_sourced("wikidata_id", Text),
 )
 
 coverage_entries = Table(

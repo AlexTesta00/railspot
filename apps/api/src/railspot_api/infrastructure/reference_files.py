@@ -14,6 +14,7 @@ lazy from collections.abc import Callable
 from railspot_api.domain.coverage import CoverageEntry, CoverageRegister, CoverageStatus, Dimension
 from railspot_api.domain.errors import DomainError
 from railspot_api.domain.geo import GeoPoint
+from railspot_api.domain.rolling_stock import UnitType
 from railspot_api.domain.sources import (
     Access,
     Authorization,
@@ -27,6 +28,7 @@ from railspot_api.domain.stations import Station, StationIdentifiers
 from railspot_api.infrastructure.json_codec import (
     JsonObject,
     JsonShapeError,
+    geometry_from_json,
     optional_str,
     require_bool,
     require_list,
@@ -40,6 +42,7 @@ from railspot_api.infrastructure.json_codec import (
 SOURCES_FILE = Path("reference/sources.json")
 STATIONS_FILE = Path("reference/stations.json")
 COVERAGE_FILE = Path("reference/coverage.json")
+ROLLING_STOCK_FILE = Path("reference/rolling-stock.json")
 
 
 class ReferenceDataError(ValueError):
@@ -48,26 +51,25 @@ class ReferenceDataError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class ReferenceData:
-    """The source registry, the station catalogue and the coverage register, consistent together."""
+    """The reference files, consistent together: registry, stations, coverage, rolling stock."""
 
     registry: SourceRegistry
     stations: tuple[Station, ...]
     coverage: CoverageRegister
+    rolling_stock: tuple[UnitType, ...]
 
     def __post_init__(self) -> None:
-        """Every reference between the three parts resolves."""
+        """Every reference between the parts resolves."""
         source_ids = {source.id for source in self.registry.sources}
-        station_ids = [station.id for station in self.stations]
-        if len(set(station_ids)) != len(station_ids):
-            message = f"{STATIONS_FILE}: duplicate station ids"
-            raise ReferenceDataError(message)
-        for station in self.stations:
-            cited = station.sources() - source_ids
-            if cited:
-                message = (
-                    f"{STATIONS_FILE}: station {station.id!r} cites unknown sources {sorted(cited)}"
-                )
-                raise ReferenceDataError(message)
+        station_ids = _check_cited(
+            STATIONS_FILE, "station", [(s.id, s.sources()) for s in self.stations], source_ids
+        )
+        _check_cited(
+            ROLLING_STOCK_FILE,
+            "rolling-stock type",
+            [(t.id, t.sources()) for t in self.rolling_stock],
+            source_ids,
+        )
         for entry in self.coverage.entries:
             if entry.station not in station_ids:
                 message = f"{COVERAGE_FILE}: unknown station {entry.station!r}"
@@ -79,6 +81,22 @@ class ReferenceData:
                     f"cites unknown sources {unknown}"
                 )
                 raise ReferenceDataError(message)
+
+
+def _check_cited(
+    file: Path, kind: str, items: list[tuple[str, frozenset[str]]], source_ids: set[str]
+) -> set[str]:
+    """Check that ids are unique and every cited source is registered; return the ids."""
+    ids = [identifier for identifier, _ in items]
+    if len(set(ids)) != len(ids):
+        message = f"{file}: duplicate {kind} ids"
+        raise ReferenceDataError(message)
+    for identifier, cited in items:
+        unknown = sorted(cited - source_ids)
+        if unknown:
+            message = f"{file}: {kind} {identifier!r} cites unknown sources {unknown}"
+            raise ReferenceDataError(message)
+    return set(ids)
 
 
 def _date(value: str, location: str) -> date:
@@ -179,6 +197,34 @@ def _identifiers(document: JsonObject, location: str) -> StationIdentifiers:
         raise JsonShapeError(location=location, problem=str(error)) from error
 
 
+def _count(value: object, location: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise JsonShapeError(location=location, problem="expected an integer")
+    return value
+
+
+def _length(value: object, location: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise JsonShapeError(location=location, problem="expected a number")
+    return float(value)
+
+
+def unit_type_from_json(value: object, location: str) -> UnitType:
+    """Parse one rolling-stock type."""
+    document = require_object(value, location)
+    identifiers = require_object(document.get("identifiers"), f"{location}/identifiers")
+    return UnitType(
+        id=require_str(document, "id", location),
+        name=sourced_from_json(document.get("name"), f"{location}/name", _text),
+        length=sourced_from_json(document.get("length"), f"{location}/length", _length),
+        car_count=sourced_from_json(document.get("car_count"), f"{location}/car_count", _count),
+        cars=sourced_from_json(document.get("cars"), f"{location}/cars", geometry_from_json),
+        wikidata=sourced_from_json(
+            identifiers.get("wikidata"), f"{location}/identifiers/wikidata", _text
+        ),
+    )
+
+
 def _coverage_entry(value: object, location: str) -> CoverageEntry:
     document = require_object(value, location)
     return CoverageEntry(
@@ -230,13 +276,14 @@ def _items[T](
 
 
 def read_reference_data(data_root: Path) -> ReferenceData:
-    """Read and cross-check the three reference files under ``data_root``.
+    """Read and cross-check the reference files under ``data_root``.
 
     Raises:
         ReferenceDataError: if a file is missing or malformed, or the files disagree.
     """
     sources_document, sources = _items(data_root, SOURCES_FILE, "sources", source_from_json)
     _, stations = _items(data_root, STATIONS_FILE, "stations", _station)
+    _, rolling_stock = _items(data_root, ROLLING_STOCK_FILE, "types", unit_type_from_json)
     coverage_document, entries = _items(data_root, COVERAGE_FILE, "entries", _coverage_entry)
     try:
         reviewed_on = _date(require_str(sources_document, "reviewed_on", ""), "/reviewed_on")
@@ -250,4 +297,4 @@ def read_reference_data(data_root: Path) -> ReferenceData:
     except (JsonShapeError, DomainError) as error:
         message = f"{COVERAGE_FILE}: {error}"
         raise ReferenceDataError(message) from error
-    return ReferenceData(registry, stations, coverage)
+    return ReferenceData(registry, stations, coverage, rolling_stock)
