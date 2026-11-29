@@ -33,16 +33,16 @@
     {
       "station": "riccione",
       "dimension": "platform-geometry",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
-      "note": "RINF: 2 platform edges, 400 m, 550 mm. OpenStreetMap: 2 platforms with references, no platform edges. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+      "note": "RINF: 2 platform edges, 400 m, 550 mm. OpenStreetMap layer of 2026-11-29: 2 platform edges (2 platform lines), 401–409 m as mapped, with the side of the track for 0. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
     },
     {
       "station": "riccione",
       "dimension": "station-navigation",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap: 2 elevators mapped, no indoor mapping. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 2 lifts in the walkway graph; walks found between 1 of 1 pairs of tracks, 1 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "rimini",
@@ -75,16 +75,16 @@
     {
       "station": "rimini",
       "dimension": "platform-geometry",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
-      "note": "RINF: 9 platform edges, 234–780 m (780 m to be checked), 250 and 550 mm. OpenStreetMap: 6 platforms and 6 platform edges, all with references. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+      "note": "RINF: 9 platform edges, 234–780 m (780 m to be checked), 250 and 550 mm. OpenStreetMap layer of 2026-11-29: 10 platform edges (6 mapped edges, 4 platform lines), 235–559 m as mapped, with the side of the track for 8. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
     },
     {
       "station": "rimini",
       "dimension": "station-navigation",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap: 4 elevators mapped, no indoor mapping. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 4 lifts in the walkway graph; walks found between 36 of 36 pairs of tracks, 36 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "milano-centrale",
@@ -117,16 +117,16 @@
     {
       "station": "milano-centrale",
       "dimension": "platform-geometry",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
-      "note": "RINF: 24 platform edges, 156–418 m, 550 mm. OpenStreetMap: 24 platforms (14 with references) and 24 platform edges. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+      "note": "RINF: 24 platform edges, 156–418 m, 550 mm. OpenStreetMap layer of 2026-11-29: 24 platform edges (24 mapped edges), 169–443 m as mapped, with the side of the track for 24. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
     },
     {
       "station": "milano-centrale",
       "dimension": "station-navigation",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap: 1 elevator mapped. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 2 lifts in the walkway graph; walks found between 276 of 276 pairs of tracks, 276 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "bologna-centrale",
@@ -159,16 +159,16 @@
     {
       "station": "bologna-centrale",
       "dimension": "platform-geometry",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
-      "note": "RINF: 25 platform edges, 140–475 m, 250 and 550 mm, plus 4 at the high-speed station (IT05046). OpenStreetMap: 13 platforms (12 with references) and 24 platform edges. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+      "note": "RINF: 25 platform edges, 140–475 m, 250 and 550 mm, plus 4 at the high-speed station (IT05046). OpenStreetMap layer of 2026-11-29: 29 platform edges (24 mapped edges, 5 platform areas), 163–629 m as mapped, with the side of the track for 25. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
     },
     {
       "station": "bologna-centrale",
       "dimension": "station-navigation",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap: 15 elevators mapped; rich indoor mapping. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 11 lifts in the walkway graph; walks found between 279 of 406 pairs of tracks, 279 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "roma-termini",
@@ -201,16 +201,16 @@
     {
       "station": "roma-termini",
       "dimension": "platform-geometry",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
-      "note": "RINF: 58 platform edges, 30–551 m (30 m to be checked), 250 and 550 mm. OpenStreetMap: 38 platforms (25 with references) and 13 platform edges. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+      "note": "RINF: 58 platform edges, 30–551 m (30 m to be checked), 250 and 550 mm. OpenStreetMap layer of 2026-11-29: 34 platform edges (13 mapped edges, 19 platform lines, 2 platform areas), 84–536 m as mapped, with the side of the track for 32. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
     },
     {
       "station": "roma-termini",
       "dimension": "station-navigation",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap: 2 elevators mapped. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 3 lifts in the walkway graph; walks found between 465 of 496 pairs of tracks, 465 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "firenze-santa-maria-novella",
@@ -243,16 +243,16 @@
     {
       "station": "firenze-santa-maria-novella",
       "dimension": "platform-geometry",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
-      "note": "RINF: 20 platform edges, 130–498 m, 250 and 550 mm. OpenStreetMap: 15 platforms (12 with references), no platform edges. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+      "note": "RINF: 20 platform edges, 130–498 m, 250 and 550 mm. OpenStreetMap layer of 2026-11-29: 12 platform edges (12 platform lines), 113–477 m as mapped, with the side of the track for 5. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
     },
     {
       "station": "firenze-santa-maria-novella",
       "dimension": "station-navigation",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap: 1 elevator mapped. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 1 lifts in the walkway graph; walks found between 66 of 66 pairs of tracks, 66 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "napoli-centrale",
@@ -285,16 +285,16 @@
     {
       "station": "napoli-centrale",
       "dimension": "platform-geometry",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
-      "note": "RINF: 23 platform edges, 143–511 m, 250 and 550 mm. OpenStreetMap: 5 platforms without references and 24 platform edges with references. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+      "note": "RINF: 23 platform edges, 143–511 m, 250 and 550 mm. OpenStreetMap layer of 2026-11-29: 25 platform edges (24 mapped edges, 1 platform line), 78–510 m as mapped, with the side of the track for 24. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
     },
     {
       "station": "napoli-centrale",
       "dimension": "station-navigation",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap: No elevator mapped. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 0 lifts in the walkway graph; walks found between 300 of 300 pairs of tracks, 276 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "brescia",
@@ -327,16 +327,16 @@
     {
       "station": "brescia",
       "dimension": "platform-geometry",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap (extract of 2026-11-29): 10 platforms (9 with references) and 16 platform edges (15 with references). RINF was not examined for this station, and its reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+      "note": "RINF was not examined for this station. OpenStreetMap layer of 2026-11-29: 16 platform edges (15 mapped edges, 1 platform area), 121–506 m as mapped, with the side of the track for 16. RINF reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
     },
     {
       "station": "brescia",
       "dimension": "station-navigation",
-      "status": "candidate",
+      "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap (extract of 2026-11-29): 19 elevators mapped, little indoor mapping. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 18 lifts in the walkway graph; walks found between 120 of 120 pairs of tracks, 120 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     }
   ]
 }

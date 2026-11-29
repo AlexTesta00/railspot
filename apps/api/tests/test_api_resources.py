@@ -311,7 +311,12 @@ def test_the_coverage_register_is_served_per_station(api: TestClient) -> None:
         "platform-geometry",
         "station-navigation",
     }
-    assert {entry["status"] for entry in everything["entries"]} == {"candidate"}
+    statuses = {(entry["dimension"], entry["status"]) for entry in everything["entries"]}
+    assert {status for _, status in statuses} == {"candidate", "integrated"}
+    assert {dimension for dimension, status in statuses if status == "integrated"} == {
+        "platform-geometry",
+        "station-navigation",
+    }
     _problem(api.get("/api/v1/coverage", params={"station": "atlantis"}), HTTPStatus.NOT_FOUND)
 
 
