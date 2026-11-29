@@ -112,6 +112,8 @@ GET /api/v1/coverage?station=        what RailSpot can and cannot tell, per data
 GET /api/v1/train-runs?number=&service_date=   scheduled runs of a number on a date
 GET /api/v1/rolling-stock[/{id}]     train types, with their (mostly unknown) geometry
 GET /api/v1/coach-positions?number=&service_date=&stop_id=   where the coaches will be at a stop
+GET /api/v1/stations/{id}/platforms  platform edges, from OpenStreetMap
+GET /api/v1/stations/{id}/paths?from_track=&to_track=&step_free=   walk between two platforms
 ```
 
 What designs must handle in these responses:
@@ -136,6 +138,12 @@ What designs must handle in these responses:
   their sides relative to the direction of travel and whether they are on the platform
   (`within`, `partly` or `beyond` its ends); sectors are the letters on the platform signs.
   Today every real stop answers with an unknown that lists the missing inputs.
+- **Platforms and walks** ([ADR-0015](../architecture/adr/0015-station-layer-from-openstreetmap.md)):
+  they come from OpenStreetMap, as mapped and not checked on site, with "© OpenStreetMap
+  contributors" always visible. A platform's length is its mapped length, not where doors open,
+  and the side of its track can be unknown. A walk is a length with its stairs, escalators and
+  lifts, optionally step-free: never a walking time, never "safe" or "guaranteed", and never across
+  tracks. A station or a pair of tracks without a walk gets a reason to show.
 - **Errors**: problem details (`application/problem+json`); `503` means the service is temporarily
   unavailable and can be retried.
 

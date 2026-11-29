@@ -601,6 +601,12 @@ OpenStreetMap, the collaborative world map.
   Firenze. Elevators mapped: Riccione 2, Rimini 4, Milano Centrale 1, Bologna Centrale 15, Roma
   Termini 2, Firenze 1, Napoli 0. Indoor mapping is rich at Bologna and absent at Riccione and
   Rimini.
+- **Station layer (2026-11-29):** enabled for the station digital twin in a separate layer
+  (D-0041, [ADR-0015](../architecture/adr/0015-station-layer-from-openstreetmap.md)). One Overpass
+  extract per pilot station (eight, with Brescia), 4.9 MB in all; the public server refused many
+  requests with 502 or 504 before answering. The layer holds 152 platform edges, 134 with the side
+  of their track, and walkway graphs with 41 lifts; walks connect every pair of tracks at six
+  stations, 465 of 496 pairs at Roma Termini and 279 of 406 at Bologna Centrale.
 - **Authentication:** none. **Rate limits:** public Overpass instances allow about 10,000 requests a
   day and expect commercial users to run their own instance; Nominatim allows one request per
   second and no bulk geocoding

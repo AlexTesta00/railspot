@@ -5,7 +5,7 @@ RailSpot starts as an **API-first modular monolith** in a monorepo
 into its own service, but no distributed-system complexity is paid for until a measured need
 exists.
 
-## Components today (Sprint 4)
+## Components today (Sprint 5)
 
 ```text
                        ┌──────────────────────────────────────────────┐
@@ -18,7 +18,8 @@ exists.
                        │ api container: uvicorn + FastAPI             │
                        │  /health, /ready, /api/v1 (stations,         │
                        │  coverage, train runs, rolling stock,        │
-                       │  coach positions)                            │
+                       │  coach positions, station platforms and      │
+                       │  walks)                                      │
                        └───────────────┬──────────────────────────────┘
                                        │ asyncpg
                        ┌───────────────▼──────────────────────────────┐
@@ -46,7 +47,9 @@ fixtures (including synthetic formations), validated in CI by the `railspot-tool
 ([ADR-0009](adr/0009-data-contracts-and-reference-data.md)). The
 API image ships the reference data of its release, and `railspot-api import-reference` loads them;
 `railspot-api import-gtfs` loads the timetable of an enabled source from a file a person
-downloaded. Future adapters follow the [provider contract](PROVIDER_CONTRACT.md). The use cases
+downloaded, and `railspot-api import-osm` the OpenStreetMap layout of a station, kept in a separate
+layer ([ADR-0015](adr/0015-station-layer-from-openstreetmap.md)). Future adapters follow the
+[provider contract](PROVIDER_CONTRACT.md). The use cases
 apply a display policy: a value whose source is not authorized for display reaches clients as an
 unknown that names the source ([ADR-0012](adr/0012-api-conventions-for-railway-data.md)).
 
