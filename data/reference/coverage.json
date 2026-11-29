@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/coverage.schema.json",
-  "as_of": "2026-11-28",
+  "as_of": "2026-11-29",
   "entries": [
     {
       "station": "riccione",
@@ -295,6 +295,48 @@
       "status": "candidate",
       "sources": ["openstreetmap", "rfi-epir"],
       "note": "OpenStreetMap: No elevator mapped. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+    },
+    {
+      "station": "brescia",
+      "dimension": "timetable",
+      "status": "candidate",
+      "sources": ["nap-trenitalia-netex", "trenord-gtfs", "trenitalia-partner-api"],
+      "note": "The Trenord GTFS (CC BY 4.0, stop S09999) covers Trenord regional services only, until 2026-12-12. Trenitalia's NeTEx file on the National Access Point states no licence; whether it includes the station was not checked."
+    },
+    {
+      "station": "brescia",
+      "dimension": "realtime",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. RFI's real-time services are offered to railway undertakings, and Regulation (EU) 2021/782 Art. 10 names railway undertakings, ticket vendors, tour operators and station managers as recipients; the RFI boards and ViaggiaTreno forbid reuse."
+    },
+    {
+      "station": "brescia",
+      "dimension": "platform-assignment",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services"],
+      "note": "No lawful source today. The National Access Point NeTEx files have one quay per station, so even scheduled platforms are missing; live platforms appear only on the RFI boards, whose terms forbid reuse."
+    },
+    {
+      "station": "brescia",
+      "dimension": "formation",
+      "status": "candidate",
+      "sources": ["rfi-passenger-information-services", "trenitalia-partner-api"],
+      "note": "No lawful source today. Railway undertakings send actual compositions to RFI (Network Statement 2027, §5.3.1), but no access for third parties is documented; the operators' seat maps are not reusable, and the scope of Trenitalia's partner programme is not public."
+    },
+    {
+      "station": "brescia",
+      "dimension": "platform-geometry",
+      "status": "candidate",
+      "sources": ["era-rinf", "openstreetmap", "rfi-epir"],
+      "note": "OpenStreetMap (extract of 2026-11-29): 10 platforms (9 with references) and 16 platform edges (15 with references). RINF was not examined for this station, and its reuse is to be confirmed with ERA and RFI; ePIR needs an account. No source publishes platform sectors or stopping marks."
+    },
+    {
+      "station": "brescia",
+      "dimension": "station-navigation",
+      "status": "candidate",
+      "sources": ["openstreetmap", "rfi-epir"],
+      "note": "OpenStreetMap (extract of 2026-11-29): 19 elevators mapped, little indoor mapping. Mapping is uneven and unvalidated; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     }
   ]
 }

@@ -290,7 +290,7 @@ def test_the_coverage_register_is_served_per_station(api: TestClient) -> None:
     everything = api.get("/api/v1/coverage").json()
     rimini = api.get("/api/v1/coverage", params={"station": "rimini"}).json()
 
-    assert len(everything["entries"]) == 42
+    assert len(everything["entries"]) == 48
     assert {entry["dimension"] for entry in rimini["entries"]} == {
         "timetable",
         "realtime",

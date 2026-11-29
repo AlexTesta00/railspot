@@ -40,7 +40,7 @@ async def test_reference_data_is_imported_and_reimported_identically(
     second = await store.replace(reference_data)
 
     assert first == second
-    assert (first.sources, first.stations, first.coverage_entries) == (26, 7, 42)
+    assert (first.sources, first.stations, first.coverage_entries) == (26, 8, 48)
     assert first.rolling_stock_types == 7
     async with database_engine.connect() as connection:
         etr610 = (
@@ -84,7 +84,7 @@ async def test_removed_entries_are_deleted(
 
     await store.replace(dataclasses.replace(reference_data, stations=kept, coverage=coverage))
 
-    assert await _count(database_engine, stations) == 6
+    assert await _count(database_engine, stations) == 7
 
 
 async def test_a_source_with_a_timetable_cannot_be_removed(

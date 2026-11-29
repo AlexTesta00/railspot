@@ -29,8 +29,8 @@ def test_the_repository_reference_data_is_read() -> None:
     data = read_reference_data(REPOSITORY_DATA)
 
     assert len(data.registry.sources) == 26
-    assert len(data.stations) == 7
-    assert len(data.coverage.entries) == 42
+    assert len(data.stations) == 8
+    assert len(data.coverage.entries) == 48
     assert len(data.rolling_stock) == 7
     rimini = next(station for station in data.stations if station.id == "rimini")
     assert isinstance(rimini.identifiers.uic, Known)
