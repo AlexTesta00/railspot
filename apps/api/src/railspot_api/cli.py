@@ -83,8 +83,9 @@ async def _import_reference(url: str, data_root: Path) -> str:
     finally:
         await database.dispose()
     return (
-        f"imported {summary.sources} sources, {summary.stations} stations and "
-        f"{summary.coverage_entries} coverage entries\n"
+        f"imported {summary.sources} sources, {summary.stations} stations, "
+        f"{summary.coverage_entries} coverage entries and "
+        f"{summary.rolling_stock_types} rolling-stock types\n"
     )
 
 

@@ -1,7 +1,7 @@
 """Write the reference data into the database, replacing what was there in one transaction."""
 
 from dataclasses import dataclass
-from typing import Any
+lazy from collections.abc import Callable
 
 from sqlalchemy import delete
 from sqlalchemy.dialects.postgresql import insert
@@ -9,13 +9,15 @@ from sqlalchemy.exc import IntegrityError
 lazy from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from railspot_api.domain.provenance import Known, Sourced, Unknown
-from railspot_api.infrastructure.json_codec import provenance_to_json
+from railspot_api.infrastructure.json_codec import geometry_to_json, provenance_to_json
 from railspot_api.infrastructure.schema import (
     coverage_entries,
     coverage_entry_sources,
     data_sources,
+    rolling_stock_types,
     stations,
 )
+lazy from railspot_api.domain.rolling_stock import UnitType
 lazy from railspot_api.domain.sources import DataSource
 lazy from railspot_api.domain.stations import Station
 lazy from railspot_api.infrastructure.reference_files import ReferenceData
@@ -32,6 +34,7 @@ class ReferenceSummary:
     sources: int
     stations: int
     coverage_entries: int
+    rolling_stock_types: int
 
 
 def _source_entry(source: DataSource) -> dict[str, object]:
@@ -61,16 +64,30 @@ def _source_entry(source: DataSource) -> dict[str, object]:
     }
 
 
-def _sourced_columns(name: str, value: Sourced[Any]) -> dict[str, object]:
+def _sourced_columns[T](
+    name: str, value: Sourced[T], encode: Callable[[T], object] | None = None
+) -> dict[str, object]:
+    """The value, provenance and unknown-reason columns of one sourced attribute."""
     match value:
         case Known(value=known, provenance=provenance):
             return {
-                name: known,
+                name: known if encode is None else encode(known),
                 f"{name}_provenance": provenance_to_json(provenance),
                 f"{name}_unknown_reason": None,
             }
         case Unknown(reason=reason):
             return {name: None, f"{name}_provenance": None, f"{name}_unknown_reason": reason}
+
+
+def _unit_type_row(unit_type: UnitType) -> dict[str, object]:
+    return {
+        "id": unit_type.id,
+        **_sourced_columns("name", unit_type.name),
+        **_sourced_columns("length_m", unit_type.length),
+        **_sourced_columns("car_count", unit_type.car_count),
+        **_sourced_columns("cars", unit_type.cars, geometry_to_json),
+        **_sourced_columns("wikidata_id", unit_type.wikidata),
+    }
 
 
 def _station_row(station: Station) -> dict[str, object]:
@@ -107,6 +124,7 @@ class ReferenceStore:
                 await self._replace_sources(connection, data)
                 await self._replace_stations(connection, data)
                 await self._insert_coverage(connection, data)
+                await self._replace_rolling_stock(connection, data)
         except IntegrityError as error:
             message = f"the database refused the reference data: {error.orig}"
             raise ReferenceStoreError(message) from error
@@ -114,6 +132,7 @@ class ReferenceStore:
             sources=len(data.registry.sources),
             stations=len(data.stations),
             coverage_entries=len(data.coverage.entries),
+            rolling_stock_types=len(data.rolling_stock),
         )
 
     @staticmethod
@@ -190,3 +209,21 @@ class ReferenceStore:
         ]
         if sources:
             await connection.execute(insert(coverage_entry_sources), sources)
+
+    @staticmethod
+    async def _replace_rolling_stock(connection: AsyncConnection, data: ReferenceData) -> None:
+        rows = [_unit_type_row(unit_type) for unit_type in data.rolling_stock]
+        if rows:
+            statement = insert(rolling_stock_types).values(rows)
+            await connection.execute(
+                statement.on_conflict_do_update(
+                    index_elements=[rolling_stock_types.c.id],
+                    set_={
+                        column: statement.excluded[column] for column in rows[0] if column != "id"
+                    },
+                )
+            )
+        ids = [unit_type.id for unit_type in data.rolling_stock]
+        await connection.execute(
+            delete(rolling_stock_types).where(rolling_stock_types.c.id.not_in(ids))
+        )

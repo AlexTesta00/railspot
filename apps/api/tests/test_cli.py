@@ -29,7 +29,10 @@ def test_migrate_and_import_the_reference_data(
 
     assert main(["migrate"]) == 0
     assert main(["import-reference", "--data-root", str(REPOSITORY_DATA)]) == 0
-    assert "imported 25 sources, 7 stations and 42 coverage entries" in capsys.readouterr().out
+    assert (
+        "imported 25 sources, 7 stations, 42 coverage entries and 7 rolling-stock types"
+        in capsys.readouterr().out
+    )
 
 
 def test_invalid_reference_data_fails_the_import(
