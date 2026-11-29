@@ -5,7 +5,7 @@ RailSpot starts as an **API-first modular monolith** in a monorepo
 into its own service, but no distributed-system complexity is paid for until a measured need
 exists.
 
-## Components today (Sprint 2)
+## Components today (Sprint 3)
 
 ```text
                        ┌──────────────────────────────────────────────┐
@@ -17,7 +17,7 @@ exists.
                        ┌───────────────▼──────────────────────────────┐
                        │ api container: uvicorn + FastAPI             │
                        │  /health, /ready, /api/v1 (stations,         │
-                       │  coverage, train runs)                       │
+                       │  coverage, train runs, rolling stock)        │
                        └───────────────┬──────────────────────────────┘
                                        │ asyncpg
                        ┌───────────────▼──────────────────────────────┐
@@ -40,11 +40,14 @@ exists.
 | `infra/docker`          | Multi-stage images, NGINX, PostGIS                            | Read-only, non-root, digests pinned                                                                                                                 |
 
 Data contracts and curated data live outside the services, in `data/`: JSON Schemas, the source
-registry, the pilot station catalogue, the coverage register and fixtures, validated in CI by the
-`railspot-tools` workspace member ([ADR-0009](adr/0009-data-contracts-and-reference-data.md)). The
+registry, the pilot station catalogue, the rolling-stock catalogue, the coverage register and
+fixtures (including synthetic formations), validated in CI by the `railspot-tools` workspace member
+([ADR-0009](adr/0009-data-contracts-and-reference-data.md)). The
 API image ships the reference data of its release, and `railspot-api import-reference` loads them;
 `railspot-api import-gtfs` loads the timetable of an enabled source from a file a person
-downloaded. Future adapters follow the [provider contract](PROVIDER_CONTRACT.md).
+downloaded. Future adapters follow the [provider contract](PROVIDER_CONTRACT.md). The use cases
+apply a display policy: a value whose source is not authorized for display reaches clients as an
+unknown that names the source ([ADR-0012](adr/0012-api-conventions-for-railway-data.md)).
 
 Not present yet, by design: cache, background jobs, authentication, billing, live railway data
 providers. Each arrives in the sprint that needs it ([roadmap](../product/ROADMAP.md)); live
@@ -64,7 +67,8 @@ http (FastAPI routers) ──► application (use cases) ──► domain (railw
 - **Domain** (`railway`, `prediction`, `navigation`, `transfer` modules): pure Python and, for the
   prediction engine, NumPy/SciPy. It imports nothing from FastAPI, SQLAlchemy or provider clients,
   so it is testable without a database, a frontend or network access. Units are SI; time is UTC
-  internally with explicit `Europe/Rome` service dates.
+  internally with explicit `Europe/Rome` service dates. Train geometry is one-dimensional, in
+  metres from the front of the train ([ADR-0013](adr/0013-geometric-model-of-trains.md)).
 - **Application**: use cases that orchestrate the domain through ports (interfaces) and return
   results carrying provenance, freshness and uncertainty.
 - **Infrastructure**: adapters for persistence, each railway data source (one adapter per

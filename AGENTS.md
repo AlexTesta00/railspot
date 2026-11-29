@@ -11,14 +11,17 @@ RailSpot is a commercial platform for predictive railway navigation: where a tra
 coach will be on the platform, which door to use and how to reach a connecting train. The vision,
 scope and roadmap live in [`docs/product/`](docs/product/).
 
-Current state (Sprint 2 — railway domain): a FastAPI service with a pure railway domain model,
-PostgreSQL/PostGIS persistence with reversible migrations, importers for the reviewed reference
-data and for openly licensed GTFS timetables, and read-only `/api/v1` resources (station search,
-coverage, scheduled train runs) with provenance and attributions; plus the data contracts, the
-source registry, the station catalogue, the coverage register, the data-source and licence
-studies, a generated TypeScript client, a neutral Vue web application, tests at every level,
-containers, CI/CD, Renovate and semantic-release. **No live data, platform assignment, train
-formation or prediction exists yet**; only the Trenord timetable source is enabled.
+Current state (Sprint 3 — train digital twin): a FastAPI service with a pure railway domain model
+that includes the geometry of cars, doors, units and formations; PostgreSQL/PostGIS persistence
+with reversible migrations, importers for the reviewed reference data and for openly licensed GTFS
+timetables, and read-only `/api/v1` resources (station search, coverage, scheduled train runs,
+rolling-stock catalogue) with provenance and attributions, which withhold values of sources not
+authorized for display; plus the data contracts, the source registry, the station and rolling-stock
+catalogues, the coverage register, synthetic formation fixtures, the data-source and licence
+studies, a generated TypeScript client, a neutral Vue web application with generated third-party
+notices, tests at every level, containers, CI/CD, Renovate and semantic-release. **No live data,
+platform assignment, real formation or geometry of a train, or prediction exists yet**; only the
+Trenord timetable source is enabled.
 
 ## 2. Repository map
 
