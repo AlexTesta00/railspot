@@ -3174,6 +3174,47 @@
         "title": "SourcedWalkAssessment",
         "description": "A walk assessment with its provenance, or null with the reason."
       },
+      "SourcedWalkCheck": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WalkCheckModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedWalkCheck",
+        "description": "The check of a walk with its provenance, or null with the reason there is none."
+      },
       "SourcedWalkingPath": {
         "properties": {
           "value": {
@@ -3383,7 +3424,12 @@
             "description": "Whether the walk avoids stairs and escalators."
           },
           "path": {
-            "$ref": "#/components/schemas/SourcedWalkingPath"
+            "$ref": "#/components/schemas/SourcedWalkingPath",
+            "description": "The walk, or null with the reason: a walk the check finds implausible is withheld."
+          },
+          "check": {
+            "$ref": "#/components/schemas/SourcedWalkCheck",
+            "description": "The walk the map gives against the distance between the two platforms; null when the map gives none."
           },
           "attributions": {
             "items": {
@@ -3400,6 +3446,7 @@
           "to_track",
           "step_free",
           "path",
+          "check",
           "attributions"
         ],
         "title": "StationPath",
@@ -3938,7 +3985,7 @@
         "properties": {
           "distance": {
             "$ref": "#/components/schemas/IntervalModel",
-            "description": "Shortest and longest walk between any two platforms of the station, in m."
+            "description": "Shortest and longest plausible walk between any two platforms of the station, in m."
           },
           "walking_time": {
             "$ref": "#/components/schemas/TimeRangeModel",
@@ -3960,6 +4007,11 @@
             "type": "integer",
             "title": "Unconnected Pairs",
             "description": "Pairs of platforms the map connects with no walk."
+          },
+          "implausible_pairs": {
+            "type": "integer",
+            "title": "Implausible Pairs",
+            "description": "Pairs of platforms whose walk in the map is implausible (D-0084), left out of the distance."
           }
         },
         "type": "object",
@@ -3969,10 +4021,44 @@
           "margin",
           "state",
           "platform_pairs",
-          "unconnected_pairs"
+          "unconnected_pairs",
+          "implausible_pairs"
         ],
         "title": "WalkAssessmentModel",
         "description": "How the walk of a connection compares with its window."
+      },
+      "WalkCheckModel": {
+        "properties": {
+          "length_m": {
+            "type": "number",
+            "title": "Length M",
+            "description": "Length of the shortest walk the map gives, in metres."
+          },
+          "distance_m": {
+            "type": "number",
+            "title": "Distance M",
+            "description": "Straight distance between the nearest mapped points of the two platforms, in metres."
+          },
+          "limit_m": {
+            "type": "number",
+            "title": "Limit M",
+            "description": "Longest plausible walk: 3 times the distance plus 400 m (D-0084)."
+          },
+          "plausible": {
+            "type": "boolean",
+            "title": "Plausible",
+            "description": "Whether the walk is within the limit; an implausible walk is withheld."
+          }
+        },
+        "type": "object",
+        "required": [
+          "length_m",
+          "distance_m",
+          "limit_m",
+          "plausible"
+        ],
+        "title": "WalkCheckModel",
+        "description": "The walk the map gives between two platforms, against the distance between them."
       },
       "WalkStepModel": {
         "properties": {

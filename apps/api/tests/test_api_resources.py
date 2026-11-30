@@ -836,6 +836,11 @@ def test_stations_without_an_imported_layout_say_so(api: TestClient) -> None:
     }
     path = api.get("/api/v1/stations/rimini/paths", params={"from_track": "1", "to_track": "3"})
     assert path.json()["path"]["unknown_reason"] == NO_LAYOUT.reason
+    assert path.json()["check"] == {
+        "value": None,
+        "provenance": None,
+        "unknown_reason": NO_LAYOUT.reason,
+    }
 
 
 def test_platform_edges_come_with_their_provenance(memory: InMemory, tmp_path: Path) -> None:
@@ -888,6 +893,16 @@ def test_walks_between_platforms_follow_the_mapped_walkways(
         "walk",
         "lift",
     ]
+    # The island's outline comes within 28 m of the platform of track 3: 58 m is plausible.
+    check = shortest["check"]
+    assert check["value"] == {
+        "length_m": pytest.approx(SHORTEST_1_TO_3_M),
+        "distance_m": pytest.approx(28.0),
+        "limit_m": pytest.approx(3 * 28.0 + 400.0),
+        "plausible": True,
+    }
+    assert check["provenance"]["source"] == "openstreetmap"
+    assert "(D-0084)" in check["provenance"]["note"]
 
 
 def test_unwalkable_or_unknown_queries_are_explained(memory: InMemory, tmp_path: Path) -> None:
@@ -915,6 +930,8 @@ def test_unwalkable_or_unknown_queries_are_explained(memory: InMemory, tmp_path:
     assert unreachable["path"]["unknown_reason"] == (
         "The map connects no walkway between the platforms of tracks '1' and '9'."
     )
+    assert unreachable["check"]["value"] is None
+    assert unreachable["check"]["unknown_reason"] == unreachable["path"]["unknown_reason"]
     detail = _problem(unknown_track, HTTPStatus.UNPROCESSABLE_CONTENT)["detail"]
     assert detail == "track '77' has no platform reachable on foot in the map"
     _problem(unknown_station, HTTPStatus.NOT_FOUND)
@@ -925,13 +942,20 @@ def test_a_walk_the_map_makes_implausible_is_withheld(memory: InMemory, tmp_path
 
     body = client.get("/api/v1/stations/rimini/paths", params={"from_track": "1", "to_track": "9"})
 
-    path = body.json()["path"]
+    path, check = body.json()["path"], body.json()["check"]
     assert path["value"] is None
     assert path["unknown_reason"] == (
         "The map gives a walk of 2010 m between platforms 10 m apart, longer than the 430 m a "
         "plausible walk may measure (3 times the distance plus 400 m): a connection is probably "
         "missing from the map."
     )
+    assert check["value"] == {
+        "length_m": 2010.0,
+        "distance_m": pytest.approx(10.0),
+        "limit_m": pytest.approx(430.0),
+        "plausible": False,
+    }
+    assert check["provenance"]["status"] == "inferred"
 
 
 def test_layouts_of_sources_not_authorized_for_display_are_withheld(
@@ -1041,6 +1065,13 @@ def test_connections_are_assessed_on_schedule(memory: InMemory, tmp_path: Path) 
     assert comfortable["value"]["distance"] == {"start_m": 0.0, "end_m": pytest.approx(farthest)}
     assert comfortable["value"]["walking_time"]["upper_s"] == pytest.approx(farthest / 0.9144)
     assert comfortable["value"]["platform_pairs"] == 9
+    assert (
+        comfortable["value"]["unconnected_pairs"],
+        comfortable["value"]["implausible_pairs"],
+    ) == (
+        0,
+        0,
+    )
     assert comfortable["provenance"]["source"] == "railspot-geometric-engine"
     assert [a["source"] for a in body["attributions"]] == ["openstreetmap", "trenord-gtfs"]
 
@@ -1056,6 +1087,7 @@ def test_connections_leave_implausible_walks_out(memory: InMemory, tmp_path: Pat
     assert comfortable["distance"]["end_m"] == pytest.approx(2 * ISLAND_AXIS_M)
     assert comfortable["state"] == "depends", "six pairs of platforms have no plausible walk"
     assert comfortable["platform_pairs"] == 16
+    assert (comfortable["unconnected_pairs"], comfortable["implausible_pairs"]) == (0, 6)
 
 
 def test_connections_without_a_layout_have_no_assessment(memory: InMemory) -> None:

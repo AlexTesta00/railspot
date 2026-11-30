@@ -112,6 +112,10 @@ export const WALK: StationPath = {
     },
     provenance: OSM,
   },
+  check: {
+    value: { length_m: 182.6, distance_m: 46, limit_m: 538, plausible: true },
+    provenance: OSM,
+  },
   attributions: [OSM_CREDIT],
 };
 
@@ -268,6 +272,7 @@ export function departure(
         state: "depends",
         platform_pairs: 4,
         unconnected_pairs: 0,
+        implausible_pairs: 0,
       },
       provenance: ENGINE,
     },
@@ -323,6 +328,7 @@ export const LIVE_ARRIVAL = arrival({
           state: "too-short",
           platform_pairs: 4,
           unconnected_pairs: 0,
+          implausible_pairs: 0,
         },
         provenance: ENGINE,
       },
@@ -349,6 +355,7 @@ export const LIVE_ARRIVAL = arrival({
           state: "fits",
           platform_pairs: 4,
           unconnected_pairs: 2,
+          implausible_pairs: 0,
         },
         provenance: ENGINE,
       },

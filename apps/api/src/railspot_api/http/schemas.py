@@ -19,6 +19,7 @@ from railspot_api.domain.navigation import Incline, Movement, Passage
 from railspot_api.domain.observations import ObservationKind
 from railspot_api.domain.placement import Direction
 from railspot_api.domain.platform import Reach
+from railspot_api.domain.plausibility import ALLOWANCE_M, FACTOR
 from railspot_api.domain.provenance import (
     Known,
     Status,
@@ -45,6 +46,7 @@ lazy from railspot_api.domain.intervals import Interval
 lazy from railspot_api.domain.live import LiveCall, LiveEvent
 lazy from railspot_api.domain.observations import Observation
 lazy from railspot_api.domain.placement import Placement
+lazy from railspot_api.domain.plausibility import WalkCheck
 lazy from railspot_api.domain.provenance import Provenance, Sourced
 lazy from railspot_api.domain.rolling_stock import UnitGeometry, UnitType
 lazy from railspot_api.domain.station_layout import PlatformEdge
@@ -981,6 +983,52 @@ class SourcedWalkingPath(_Model):
     unknown_reason: str | None = None
 
 
+class WalkCheckModel(_Model):
+    """The walk the map gives between two platforms, against the distance between them."""
+
+    length_m: float = Field(description="Length of the shortest walk the map gives, in metres.")
+    distance_m: float = Field(
+        description="Straight distance between the nearest mapped points of the two platforms, "
+        "in metres."
+    )
+    limit_m: float = Field(
+        description=f"Longest plausible walk: {FACTOR:g} times the distance plus "
+        f"{ALLOWANCE_M:g} m (D-0084)."
+    )
+    plausible: bool = Field(
+        description="Whether the walk is within the limit; an implausible walk is withheld."
+    )
+
+    @classmethod
+    def of(cls, check: WalkCheck) -> Self:
+        """Render a check."""
+        return cls(
+            length_m=check.length_m,
+            distance_m=check.distance_m,
+            limit_m=check.limit_m,
+            plausible=check.plausible,
+        )
+
+
+class SourcedWalkCheck(_Model):
+    """The check of a walk with its provenance, or null with the reason there is none."""
+
+    value: WalkCheckModel | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+    @classmethod
+    def of(cls, sourced: Sourced[WalkCheck]) -> Self:
+        """Render a sourced check."""
+        match sourced:
+            case Known(value=value, provenance=provenance):
+                return cls(
+                    value=WalkCheckModel.of(value), provenance=ProvenanceModel.of(provenance)
+                )
+            case Unknown(reason=reason):
+                return cls(value=None, unknown_reason=reason)
+
+
 class StationPath(_Model):
     """The shortest walk between the platforms of two tracks of a station."""
 
@@ -988,7 +1036,14 @@ class StationPath(_Model):
     from_track: str
     to_track: str
     step_free: bool = Field(description="Whether the walk avoids stairs and escalators.")
-    path: SourcedWalkingPath
+    path: SourcedWalkingPath = Field(
+        description="The walk, or null with the reason: a walk the check finds implausible is "
+        "withheld."
+    )
+    check: SourcedWalkCheck = Field(
+        description="The walk the map gives against the distance between the two platforms; "
+        "null when the map gives none."
+    )
     attributions: list[AttributionModel]
 
     @classmethod
@@ -1009,6 +1064,7 @@ class StationPath(_Model):
             to_track=answer.destination,
             step_free=answer.step_free,
             path=path,
+            check=SourcedWalkCheck.of(answer.check),
             attributions=[AttributionModel.of(a) for a in answer.attributions],
         )
 
@@ -1034,7 +1090,8 @@ class WalkAssessmentModel(_Model):
     """How the walk of a connection compares with its window."""
 
     distance: IntervalModel = Field(
-        description="Shortest and longest walk between any two platforms of the station, in m."
+        description="Shortest and longest plausible walk between any two platforms of the "
+        "station, in m."
     )
     walking_time: TimeRangeModel = Field(description="Walking time over that distance.")
     margin: TimeRangeModel = Field(
@@ -1046,6 +1103,10 @@ class WalkAssessmentModel(_Model):
     )
     platform_pairs: int
     unconnected_pairs: int = Field(description="Pairs of platforms the map connects with no walk.")
+    implausible_pairs: int = Field(
+        description="Pairs of platforms whose walk in the map is implausible (D-0084), left out "
+        "of the distance."
+    )
 
 
 class SourcedWalkAssessment(_Model):
@@ -1138,6 +1199,7 @@ class ConnectionModel(_Model):
                     state=walk.state,
                     platform_pairs=walk.platform_pairs,
                     unconnected_pairs=walk.unconnected_pairs,
+                    implausible_pairs=walk.implausible_pairs,
                 ),
                 provenance=ProvenanceModel.of(sourced.provenance),
             )
