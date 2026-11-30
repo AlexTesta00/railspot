@@ -15,6 +15,7 @@ import AttributionList from "@/components/AttributionList.vue";
 import ResultState from "@/components/ResultState.vue";
 import CoverageList from "@/components/station/CoverageList.vue";
 import PlatformList from "@/components/station/PlatformList.vue";
+import ReportForm from "@/components/station/ReportForm.vue";
 import WalkFinder from "@/components/station/WalkFinder.vue";
 import { useRequest } from "@/composables/useRequest";
 
@@ -111,6 +112,12 @@ const attributions = computed(() => {
             :tracks="tracks"
             @answered="lastWalk = $event"
           />
+        </section>
+
+        <section aria-labelledby="report-heading">
+          <h2 id="report-heading">{{ t("report.heading") }}</h2>
+          <p>{{ t("report.intro") }}</p>
+          <ReportForm :key="stationId" :station-id="stationId" :tracks="tracks" />
         </section>
 
         <p>

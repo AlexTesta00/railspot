@@ -252,3 +252,9 @@ select {
 .connection p {
   margin-block: var(--rs-space-1);
 }
+
+.report-form fieldset {
+  display: grid;
+  gap: var(--rs-space-1);
+  border: 1px solid var(--rs-color-border);
+}
