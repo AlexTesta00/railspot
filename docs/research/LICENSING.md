@@ -74,7 +74,10 @@ dependency against [`tools/license-policy.json`](../../tools/license-policy.json
 - **Waivers** name the ecosystem, the package and the exact licence, with a reason and a review
   date. Current waivers, both development-only tooling of semantic-release that is never
   distributed: `npm` (Artistic-2.0) and `spdx-exceptions` (CC-BY-3.0).
-- **Result on 2026-11-28:** 479 third-party packages (441 npm, 38 PyPI), 2 waived, 0 violations.
+- **Result on 2026-11-30:** 493 third-party packages (441 npm, 52 PyPI), 2 waived, 0 violations.
+  `httpx2` (BSD-3-Clause), already checked as a test dependency, ships in the API image since
+  Sprint 7 with `httpcore2` and `idna` (BSD-3-Clause) and `truststore` (MIT); `anyio` and `h11` were
+  already there.
 
 ### Limits
 

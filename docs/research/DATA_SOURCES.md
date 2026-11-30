@@ -534,7 +534,11 @@ Trenord's real-time feed (GTFS-Realtime) through the E015 digital ecosystem of R
 - **Alternatives:** none for Trenord real time.
 - **RailSpot needs:** real-time status.
 - **Open questions (Trenord, Regione Lombardia):** full terms; certification process; whether
-  derived information (connection margins) counts as modification.
+  derived information (connection margins) counts as modification; the authentication scheme;
+  whether its trip ids are those of the open Trenord GTFS timetable.
+- **RailSpot status:** not enabled. A GTFS-Realtime adapter exists since Sprint 7 (ADR-0017) and
+  was validated on synthetic feeds only; connecting it needs the E015 contract, the registry entry
+  enabled and the feed configured with the interval its terms allow.
 
 ### toscana-trenitalia-gtfs
 

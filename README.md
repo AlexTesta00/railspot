@@ -4,13 +4,15 @@ Predictive railway navigation for passengers: where your coach will stop, where 
 platform, which door to use and how to reach your connection in time — with honest uncertainty and
 visible data provenance.
 
-> **Status — Sprint 6, transfer engine.** The API serves station search, the coverage register,
-> scheduled train runs from openly licensed regional timetables, a rolling-stock catalogue, coach
-> positions at a stop, the platforms and walks of the eight pilot stations from OpenStreetMap, and
-> the connections after an arrival with walking times and margins as ranges, never a guarantee.
-> No source RailSpot may use publishes formations, platform assignments, stopping positions or
-> real-time data yet, so coach positions are explicit unknowns and connections are assessed on
-> schedule. The web application still shows a neutral page and the live status of the API.
+> **Status — Sprint 7, live-data foundations.** The API serves station search, the coverage
+> register, scheduled train runs from openly licensed regional timetables, a rolling-stock
+> catalogue, coach positions at a stop, the platforms and walks of the eight pilot stations from
+> OpenStreetMap, and the connections after an arrival with walking times and margins as ranges,
+> never a guarantee. A live-data layer (GTFS-Realtime trip updates, polled under the provider
+> contract, with freshness states) is built and tested on synthetic feeds only. No source RailSpot
+> may use publishes formations, platform assignments, stopping positions or real-time data yet, so
+> coach positions are explicit unknowns and runs and connections stay on schedule, saying why. The
+> web application still shows a neutral page and the live status of the API.
 
 ## What is here
 

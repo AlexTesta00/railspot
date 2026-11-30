@@ -5,7 +5,7 @@ RailSpot starts as an **API-first modular monolith** in a monorepo
 into its own service, but no distributed-system complexity is paid for until a measured need
 exists.
 
-## Components today (Sprint 6)
+## Components today (Sprint 7)
 
 ```text
                        ┌──────────────────────────────────────────────┐
@@ -19,7 +19,9 @@ exists.
                        │  /health, /ready, /api/v1 (stations,         │
                        │  coverage, train runs, rolling stock,        │
                        │  coach positions, station platforms and      │
-                       │  walks, connections)                         │
+                       │  walks, connections, live feeds)             │
+                       │  live-feed pollers ──HTTPS──► live sources   │
+                       │  (none configured: no source is authorized)  │
                        └───────────────┬──────────────────────────────┘
                                        │ asyncpg
                        ┌───────────────▼──────────────────────────────┐
@@ -48,14 +50,17 @@ fixtures (including synthetic formations), validated in CI by the `railspot-tool
 API image ships the reference data of its release, and `railspot-api import-reference` loads them;
 `railspot-api import-gtfs` loads the timetable of an enabled source from a file a person
 downloaded, and `railspot-api import-osm` the OpenStreetMap layout of a station, kept in a separate
-layer ([ADR-0015](adr/0015-station-layer-from-openstreetmap.md)). Future adapters follow the
-[provider contract](PROVIDER_CONTRACT.md). The use cases
+layer ([ADR-0015](adr/0015-station-layer-from-openstreetmap.md)). Live feeds are polled in the
+background by adapters that follow the [provider contract](PROVIDER_CONTRACT.md), only while the
+registry enables their source; none is configured ([ADR-0017](adr/0017-live-data-layer.md)). The
+use cases
 apply a display policy: a value whose source is not authorized for display reaches clients as an
 unknown that names the source ([ADR-0012](adr/0012-api-conventions-for-railway-data.md)).
 
-Not present yet, by design: cache, background jobs, authentication, billing, live railway data
-providers. Each arrives in the sprint that needs it ([roadmap](../product/ROADMAP.md)); live
-providers wait for authorized sources ([ADR-0010](adr/0010-data-source-strategy-for-the-pilot.md)).
+Not present yet, by design: a shared cache, authentication, billing. Each arrives in the sprint
+that needs it ([roadmap](../product/ROADMAP.md)); live sources wait for an authorization
+([ADR-0010](adr/0010-data-source-strategy-for-the-pilot.md)), and their only background jobs are
+the live-feed pollers, which keep the last valid feed in memory.
 
 ## Module boundaries
 
@@ -76,7 +81,9 @@ http (FastAPI routers) ──► application (use cases) ──► domain (railw
   geometric engine places it along a platform with interval uncertainty
   ([ADR-0014](adr/0014-placement-along-a-platform.md), [validation note](GEOMETRIC_ENGINE.md)),
   and connections are assessed with walking times and margins as intervals
-  ([ADR-0016](adr/0016-connections-and-walking-speeds.md)).
+  ([ADR-0016](adr/0016-connections-and-walking-speeds.md)) on the expected times of fresh live
+  updates where they exist; live updates follow the propagation rules of GTFS-Realtime and have
+  a freshness ([ADR-0017](adr/0017-live-data-layer.md)).
 - **Application**: use cases that orchestrate the domain through ports (interfaces) and return
   results carrying provenance, freshness and uncertainty.
 - **Infrastructure**: adapters for persistence, each railway data source (one adapter per

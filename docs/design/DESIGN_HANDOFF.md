@@ -115,6 +115,7 @@ GET /api/v1/coach-positions?number=&service_date=&stop_id=   where the coaches w
 GET /api/v1/stations/{id}/platforms  platform edges, from OpenStreetMap
 GET /api/v1/stations/{id}/paths?from_track=&to_track=&step_free=   walk between two platforms
 GET /api/v1/connections?number=&service_date=&station_id=&window_minutes=   connections after an arrival
+GET /api/v1/live-feeds               state of the configured live feeds (none today)
 ```
 
 What designs must handle in these responses:
@@ -150,6 +151,14 @@ What designs must handle in these responses:
   a margin as ranges, with a state: `fits`, `depends` (on the platforms or the pace) or
   `too-short`. Show the notice that comes with every answer (on schedule only, delays unknown,
   stairs and lifts not included), never a guarantee and never a countdown that suggests running.
+- **Live states** ([ADR-0017](../architecture/adr/0017-live-data-layer.md)): a train run keeps its
+  scheduled calls and has a `live` value: expected times per call (stated, or carried over from an
+  earlier call), skipped stops and cancellations, with the source, its time, a freshness (`fresh`
+  or `stale`) and an age; or a reason why there are none. A stale value must stay visible but
+  clearly marked old; "no live information" is not "on time". In connections each side says
+  whether it uses a live or a scheduled time, a cancelled or skipped departure has no assessment,
+  and the notice changes when expected times are used. No source is enabled today, so every
+  real answer carries the reason.
 - **Errors**: problem details (`application/problem+json`); `503` means the service is temporarily
   unavailable and can be retried.
 
