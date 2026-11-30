@@ -3,7 +3,8 @@
     "name": "RailSpot",
     "skipToContent": "Vai al contenuto principale",
     "homeLink": "RailSpot, pagina iniziale",
-    "developmentNotice": "Prototipo tecnico in sviluppo: orari programmati e mappe aperte, senza dati in tempo reale autorizzati e senza alcuna garanzia."
+    "developmentNotice": "Prototipo tecnico in sviluppo: orari programmati e mappe aperte, senza dati in tempo reale autorizzati e senza alcuna garanzia.",
+    "privacyLink": "Privacy: come RailSpot tratta i dati"
   },
   "pageTitle": {
     "home": "RailSpot",
@@ -11,7 +12,8 @@
     "stations": "Stazioni · RailSpot",
     "station": "Stazione · RailSpot",
     "trains": "Treni · RailSpot",
-    "connections": "Coincidenze · RailSpot"
+    "connections": "Coincidenze · RailSpot",
+    "privacy": "Privacy · RailSpot"
   },
   "home": {
     "heading": "RailSpot",
@@ -206,6 +208,7 @@
     "sectorHint": "La lettera sui cartelli del marciapiede, per esempio C.",
     "coach": "Numero della carrozza",
     "notice": "Segnalazione anonima. RailSpot conserva solo la stazione, il treno, ciò che hai visto e il minuto dell'invio: nessun account, nessun indirizzo IP e nessuna posizione. Ogni segnalazione viene cancellata dopo 12 mesi; serve a studiare binari e punti di fermata, non viene mostrata ad altri passeggeri e non entra nelle indicazioni finché non sarà verificata.",
+    "privacyLink": "Come RailSpot tratta i dati",
     "confirm": "Ho letto e invio la segnalazione in forma anonima",
     "submit": "Invia la segnalazione",
     "invalidTrack": "Scrivi il binario come sui cartelli, per esempio 16 o 1 Est.",
@@ -220,6 +223,35 @@
       "too-many-reports": "Hai inviato molte segnalazioni in poco tempo: riprova tra qualche minuto.",
       "too-many-requests": "Troppe richieste in poco tempo da questa connessione: riprova tra qualche istante.",
       "invalid": "La segnalazione non è valida: controlla i dati inseriti."
+    }
+  },
+  "privacy": {
+    "heading": "Come RailSpot tratta i dati",
+    "intro": "Questa pagina descrive cosa fa oggi RailSpot, un prototipo in sviluppo. Non è ancora un'informativa definitiva: il titolare del trattamento non è stato designato, il fornitore che ospiterà il servizio non è stato scelto e il testo sarà rivisto con un parere legale prima dell'apertura al pubblico.",
+    "notCollected": {
+      "heading": "Cosa RailSpot non raccoglie",
+      "account": "Nessun account: RailSpot si usa senza registrazione, senza nome, email o telefono.",
+      "cookies": "Nessun cookie e nessun dato salvato nel browser.",
+      "tracking": "Nessuno strumento di analisi, di tracciamento o di pubblicità: le pagine non caricano risorse da altri siti.",
+      "location": "Nessuna posizione del dispositivo: la geolocalizzazione è disattivata."
+    },
+    "requests": {
+      "heading": "Ricerche e indirizzo IP",
+      "searches": "Le stazioni, i treni e le coincidenze che cerchi arrivano al server di RailSpot solo per ottenere la risposta: RailSpot non tiene un registro delle richieste.",
+      "address": "Il tuo indirizzo IP serve a ricevere la risposta e a limitare le richieste troppo frequenti. RailSpot lo usa soltanto nella memoria del servizio, trasformato in un codice cifrato con una chiave che cambia a ogni riavvio, e non lo scrive in alcun registro né nel database.",
+      "hosting": "Il fornitore che ospiterà RailSpot gestirà il traffico di rete del servizio: quando sarà scelto, questa pagina dirà chi è e che cosa registra."
+    },
+    "reports": {
+      "heading": "Le segnalazioni",
+      "kept": "Se invii una segnalazione da una stazione, RailSpot conserva la stazione, il treno e la data del viaggio, ciò che hai visto, il minuto dell'invio e la versione dell'informativa che hai confermato.",
+      "notKept": "Non conserva account, indirizzo IP, identificativi del dispositivo, il browser usato o la posizione.",
+      "retention": "Ogni segnalazione viene cancellata automaticamente dopo 12 mesi.",
+      "use": "Le segnalazioni servono a studiare binari e punti di fermata: non vengono mostrate ad altri passeggeri e non entrano nelle indicazioni finché non saranno verificate.",
+      "anonymous": "Poiché sono anonime, RailSpot non può ritrovare una tua segnalazione per correggerla o cancellarla su richiesta."
+    },
+    "open": {
+      "heading": "Cosa resta da decidere",
+      "text": "Prima dell'apertura al pubblico questa pagina indicherà il titolare del trattamento, i contatti per esercitare i diritti previsti dalla legge e il fornitore di hosting. RailSpot non dichiara ancora la conformità ad alcuna norma sulla protezione dei dati: sarà valutata con un parere legale."
     }
   }
 }

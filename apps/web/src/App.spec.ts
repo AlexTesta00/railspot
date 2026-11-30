@@ -47,6 +47,20 @@ describe("App", () => {
     expect(wrapper.get("nav").attributes("aria-label")).toBe("Navigazione principale");
   });
 
+  it("links every page to a privacy page that says what RailSpot keeps", async () => {
+    const home = await mountAt("/");
+    expect(home.get("footer a").attributes("href")).toBe("/privacy");
+
+    const privacy = await mountAt("/privacy");
+
+    expect(privacy.get("h1").text()).toBe("Come RailSpot tratta i dati");
+    expect(document.title).toBe("Privacy · RailSpot");
+    expect(privacy.text()).toContain("Nessun cookie e nessun dato salvato nel browser.");
+    expect(privacy.text()).toContain("non lo scrive in alcun registro né nel database");
+    expect(privacy.text()).toContain("cancellata automaticamente dopo 12 mesi");
+    expect(privacy.text()).toContain("RailSpot non dichiara ancora la conformità");
+  });
+
   it("renders a not-found page with a way back home for unknown paths", async () => {
     const wrapper = await mountAt("/binario/99");
 

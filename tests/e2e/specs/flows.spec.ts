@@ -73,6 +73,24 @@ test.describe("passenger flows on synthetic API answers", () => {
   });
 });
 
+test("read how RailSpot treats data, from the footer of any page", async ({ page }) => {
+  await page.goto("/coincidenze");
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Privacy: come RailSpot tratta i dati" })
+    .click();
+
+  await expect(page).toHaveTitle("Privacy · RailSpot");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Come RailSpot tratta i dati");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "Cosa RailSpot non raccoglie",
+    "Ricerche e indirizzo IP",
+    "Le segnalazioni",
+    "Cosa resta da decidere",
+  ]);
+  await expectNoAxeViolations(page);
+});
+
 test("an unavailable service is explained, with a way to try again", async ({ page }) => {
   // The end-to-end API runs without a database: its railway resources answer 503.
   await page.goto("/stazioni?q=rimini");
