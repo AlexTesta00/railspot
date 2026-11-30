@@ -121,6 +121,9 @@ const window = computed(() => {
         <p v-if="connection.assessment.value.unconnected_pairs > 0" class="hint">
           {{ t("connections.unconnected", connection.assessment.value.unconnected_pairs) }}
         </p>
+        <p v-if="connection.assessment.value.implausible_pairs > 0" class="hint">
+          {{ t("connections.implausible", connection.assessment.value.implausible_pairs) }}
+        </p>
         <ProvenanceNote
           v-if="connection.assessment.provenance"
           :provenance="connection.assessment.provenance"

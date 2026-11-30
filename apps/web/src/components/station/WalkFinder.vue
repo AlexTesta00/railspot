@@ -22,6 +22,19 @@ const from = ref(props.tracks[0] ?? "");
 const to = ref(props.tracks[1] ?? props.tracks[0] ?? "");
 const stepFree = ref(false);
 
+/** Why there is no walk: the map gives none, or gives one too long to be credible. */
+function unknownMessage(answer: StationPath): string {
+  const check = answer.check.value;
+  if (check?.plausible !== false) {
+    return t("walk.unknown");
+  }
+  return t("walk.implausible", {
+    length: wholeNumber(check.length_m),
+    distance: wholeNumber(check.distance_m),
+    limit: wholeNumber(check.limit_m),
+  });
+}
+
 async function find(): Promise<void> {
   await request.run(() => walk(props.stationId, from.value, to.value, stepFree.value));
   const outcome = request.result.value;
@@ -65,7 +78,7 @@ async function find(): Promise<void> {
       <div role="status">
         <UnknownValue
           v-if="data.path.value === null"
-          :message="t('walk.unknown')"
+          :message="unknownMessage(data)"
           :reason="data.path.unknown_reason"
         />
         <template v-else>
@@ -93,6 +106,7 @@ async function find(): Promise<void> {
       </div>
       <p class="hint">{{ t("walk.note") }}</p>
       <ProvenanceNote v-if="data.path.provenance" :provenance="data.path.provenance" />
+      <ProvenanceNote v-else-if="data.check.provenance" :provenance="data.check.provenance" />
     </template>
   </ResultState>
 </template>

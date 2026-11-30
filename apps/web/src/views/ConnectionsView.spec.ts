@@ -130,6 +130,10 @@ describe("ConnectionsView", () => {
     expect(reached?.text()).toContain(
       "Per 2 coppie di binari la mappa non mostra un percorso a piedi.",
     );
+    expect(reached?.text()).toContain(
+      "Per 3 coppie di binari il percorso della mappa non è credibile ed è escluso dal calcolo.",
+    );
+    expect(mixed?.text()).not.toContain("non è credibile");
     expect(wrapper.text()).toContain("Passo ipotizzato: da 3,2 a 4,4 km/h");
     expect(wrapper.text()).toContain("Fonte: fhwa-mutcd");
     expect(wrapper.text()).toContain("Synthetic timetable credit");

@@ -119,6 +119,22 @@ export const WALK: StationPath = {
   attributions: [OSM_CREDIT],
 };
 
+/** A walk withheld as implausible, with the figures of Napoli Centrale 13 to 25 (Sprint 14). */
+export const IMPLAUSIBLE_WALK = {
+  ...WALK,
+  path: {
+    value: null,
+    unknown_reason:
+      "The map gives a walk of 3578 m between platforms 177 m apart, longer than the 932 m a " +
+      "plausible walk may measure (3 times the distance plus 400 m): a connection is probably " +
+      "missing from the map.",
+  },
+  check: {
+    value: { length_m: 3578.4, distance_m: 177.2, limit_m: 931.6, plausible: false },
+    provenance: OSM,
+  },
+} satisfies StationPath;
+
 export const TIMETABLE: ProvenanceModel = {
   source: "synthetic-timetable",
   retrieved_at: "2026-11-30T06:00:00Z",
@@ -355,7 +371,7 @@ export const LIVE_ARRIVAL = arrival({
           state: "fits",
           platform_pairs: 4,
           unconnected_pairs: 2,
-          implausible_pairs: 0,
+          implausible_pairs: 3,
         },
         provenance: ENGINE,
       },
