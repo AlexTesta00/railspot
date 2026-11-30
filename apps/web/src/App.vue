@@ -11,6 +11,13 @@ const { t } = useI18n();
     <RouterLink class="app-name" to="/" :aria-label="t('app.homeLink')">
       {{ t("app.name") }}
     </RouterLink>
+    <nav :aria-label="t('nav.label')">
+      <ul class="app-nav">
+        <li>
+          <RouterLink :to="{ name: 'stations' }">{{ t("nav.stations") }}</RouterLink>
+        </li>
+      </ul>
+    </nav>
   </header>
   <main id="main-content" class="app-main" tabindex="-1">
     <RouterView />
