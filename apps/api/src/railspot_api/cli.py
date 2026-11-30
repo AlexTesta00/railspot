@@ -18,7 +18,7 @@ from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from railspot_api.application.errors import UnavailableError
-from railspot_api.application.observations import Observations
+from railspot_api.application.observations import ObservationRetention
 from railspot_api.application.station_layout import (
     LAYOUT_SOURCE,
     LayoutImportRefusedError,
@@ -160,10 +160,10 @@ async def _import_osm(url: str, station_id: str, retrieved_at: datetime, path: P
 async def _purge_observations(url: str) -> str:
     database = Database.connect(url, statement_timeout_ms=IMPORT_STATEMENT_TIMEOUT_MS)
     try:
-        observations = Observations(
+        retention = ObservationRetention(
             store=SqlObservationStore(database.engine), clock=lambda: datetime.now(UTC)
         )
-        deleted = await observations.purge()
+        deleted = await retention.purge()
     finally:
         await database.dispose()
     return f"deleted {deleted} expired passenger observations\n"

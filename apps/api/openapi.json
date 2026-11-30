@@ -167,7 +167,7 @@
             }
           },
           "422": {
-            "description": "The query cannot be answered as asked",
+            "description": "The query cannot be answered as asked; the type says why when it can",
             "content": {
               "application/json": {
                 "schema": {
@@ -373,7 +373,7 @@
             }
           },
           "422": {
-            "description": "The query cannot be answered as asked",
+            "description": "The query cannot be answered as asked; the type says why when it can",
             "content": {
               "application/json": {
                 "schema": {
@@ -552,7 +552,7 @@
             }
           },
           "422": {
-            "description": "The query cannot be answered as asked",
+            "description": "The query cannot be answered as asked; the type says why when it can",
             "content": {
               "application/json": {
                 "schema": {
@@ -722,7 +722,7 @@
             }
           },
           "422": {
-            "description": "The query cannot be answered as asked",
+            "description": "The query cannot be answered as asked; the type says why when it can",
             "content": {
               "application/json": {
                 "schema": {
@@ -817,7 +817,7 @@
             }
           },
           "422": {
-            "description": "The query cannot be answered as asked",
+            "description": "The query cannot be answered as asked; the type says why when it can",
             "content": {
               "application/json": {
                 "schema": {
@@ -864,6 +864,78 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LiveFeedList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations": {
+      "post": {
+        "tags": [
+          "observations"
+        ],
+        "summary": "Report anonymously what a passenger sees at a station",
+        "description": "Keep a report about the run of the train due at the station around now, for 12 months.\n\nNothing about the person is kept; the client address only counts reports, in memory.",
+        "operationId": "report_observation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObservationReportModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedObservationModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The query cannot be answered as asked; the type says why when it can",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many reports from this client; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -1982,6 +2054,111 @@
         "title": "Mode",
         "description": "Transport mode of a trip, from the timetable's route type."
       },
+      "ObservationKind": {
+        "type": "string",
+        "enum": [
+          "platform",
+          "coach-position"
+        ],
+        "title": "ObservationKind",
+        "description": "What a passenger reports."
+      },
+      "ObservationReportModel": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ObservationKind",
+            "description": "platform: the track the train used; coach-position: where a part stopped."
+          },
+          "station_id": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Station Id"
+          },
+          "train_number": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 1,
+            "title": "Train Number",
+            "description": "Public number."
+          },
+          "track": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Track",
+            "description": "The track as the platform signs name it."
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "front",
+                  "coach"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part",
+            "description": "For a coach position: the front of the train, or a coach."
+          },
+          "coach": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 99.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach",
+            "description": "The number the coach shows, for part coach."
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector",
+            "description": "For a coach position: the letter of the platform sector."
+          },
+          "notice": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Notice",
+            "description": "Version of the notice the passenger read."
+          },
+          "confirmed": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirmed",
+            "description": "The passenger confirmed the notice; reports without it are refused."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "station_id",
+          "train_number",
+          "track",
+          "notice",
+          "confirmed"
+        ],
+        "title": "ObservationReportModel",
+        "description": "An anonymous report of a passenger at a station (D-0058, D-0060)."
+      },
       "PlacementModel": {
         "properties": {
           "platform": {
@@ -2264,6 +2441,62 @@
         ],
         "title": "ReadinessStatus",
         "description": "Readiness of the API process and of its database."
+      },
+      "RecordedObservationModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ObservationKind"
+          },
+          "station_id": {
+            "type": "string",
+            "title": "Station Id"
+          },
+          "train_number": {
+            "type": "string",
+            "title": "Train Number",
+            "description": "The number, in canonical form."
+          },
+          "service_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Service Date",
+            "description": "Service date of the run the report was matched to."
+          },
+          "track": {
+            "type": "string",
+            "title": "Track"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At",
+            "description": "The minute the report arrived (UTC)."
+          },
+          "kept_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Kept Until",
+            "description": "When the report is deleted (UTC)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "station_id",
+          "train_number",
+          "service_date",
+          "track",
+          "received_at",
+          "kept_until"
+        ],
+        "title": "RecordedObservationModel",
+        "description": "A report as RailSpot keeps it: nothing about the person."
       },
       "RollingStockDetail": {
         "properties": {

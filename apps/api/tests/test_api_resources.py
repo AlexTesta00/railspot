@@ -34,7 +34,11 @@ from railspot_api.application.live import (
     LiveFeedPoller,
     LiveSourceError,
 )
-from railspot_api.application.observations import Observations
+from railspot_api.application.observations import (
+    NOTICE_VERSION,
+    ObservationRetention,
+    Observations,
+)
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
 from railspot_api.application.station_layout import NO_LAYOUT, StationLayouts
@@ -244,15 +248,19 @@ def memory() -> InMemory:
 NOW = datetime(2026, 11, 29, 12, tzinfo=UTC)
 
 
-def _client(
+def _client(  # noqa: PLR0913 # Each part of the API under test can be replaced.
     repository: InMemory,
     inputs: StopInputRepository | None = None,
     live: LiveData | None = None,
+    *,
     observations: MemoryObservationStore | None = None,
+    now: datetime = NOW,
+    settings: Settings | None = None,
 ) -> TestClient:
     """The API over ``repository``, with coach-position inputs, live data and observations.
 
-    Neither inputs nor live feeds exist by default, and observations go to an empty store.
+    Neither inputs nor live feeds exist by default, observations go to an empty store, and reports
+    arrive at ``now``.
     """
     live = live or LiveData((), clock=lambda: NOW)
     store = observations or MemoryObservationStore()
@@ -276,9 +284,12 @@ def _client(
             clock=lambda: NOW,
         ),
         live=live,
-        observations=Observations(store=store, clock=lambda: NOW),
+        observations=Observations(
+            store=store, runs=timetable, stations=repository, clock=lambda: now
+        ),
+        retention=ObservationRetention(store=store, clock=lambda: NOW),
     )
-    return TestClient(create_app(Settings(environment="test"), services=services))
+    return TestClient(create_app(settings or Settings(environment="test"), services=services))
 
 
 @pytest.fixture
@@ -1408,3 +1419,191 @@ def test_a_purge_without_database_is_logged_and_retried_later(
         client.get("/health")
 
     assert "Expired observations not deleted: the database is unavailable" in caplog.messages
+
+
+REPORT = {
+    "kind": "platform",
+    "station_id": "rimini",
+    "train_number": "3001",
+    "track": "3",
+    "notice": NOTICE_VERSION,
+    "confirmed": True,
+}
+ARRIVING = datetime(2026, 12, 1, 9, 30, tzinfo=UTC)
+"""Ten minutes after the synthetic 3001 is due at Rimini (10:20 in Italy, 09:20 UTC)."""
+
+
+def _reporting(
+    memory: InMemory, store: MemoryObservationStore, now: datetime = ARRIVING, *extra: ScheduledTrip
+) -> TestClient:
+    return _client(InMemory(memory.data, (*CONNECTING_TRIPS, *extra)), observations=store, now=now)
+
+
+def test_a_platform_report_is_kept_anonymously_for_twelve_months(memory: InMemory) -> None:
+    store = MemoryObservationStore()
+
+    response = _reporting(memory, store).post("/api/v1/observations", json=REPORT)
+
+    assert response.status_code == HTTPStatus.CREATED
+    body = response.json()
+    assert body["kind"] == "platform"
+    assert (body["station_id"], body["train_number"], body["track"]) == ("rimini", "3001", "3")
+    assert body["service_date"] == "2026-12-01"
+    assert (body["received_at"], body["kept_until"]) == (
+        "2026-12-01T09:30:00Z",
+        "2027-12-01T09:30:00Z",
+    )
+    (kept,) = store.reports
+    assert (kept.run.trip_id, kept.run.timetable) == ("3001-2026", "trenord-gtfs")
+    assert kept.notice == NOTICE_VERSION
+
+
+@pytest.mark.parametrize(
+    ("changes", "part", "coach"),
+    [
+        ({"part": "front", "sector": "c"}, "FrontOfTrain", None),
+        ({"part": "coach", "coach": 7, "sector": "D"}, "NumberedCoach", 7),
+    ],
+    ids=["front", "coach"],
+)
+def test_a_coach_position_names_the_part_of_the_train_and_the_sector(
+    memory: InMemory, changes: dict[str, object], part: str, coach: int | None
+) -> None:
+    store = MemoryObservationStore()
+    report = REPORT | {"kind": "coach-position"} | changes
+
+    response = _reporting(memory, store).post("/api/v1/observations", json=report)
+
+    assert response.status_code == HTTPStatus.CREATED
+    (kept,) = store.reports
+    assert kept.position is not None
+    assert type(kept.position.part).__name__ == part
+    assert getattr(kept.position.part, "number", None) == coach
+    assert kept.position.sector in {"C", "D"}
+
+
+def test_a_report_after_midnight_belongs_to_the_service_date_before(memory: InMemory) -> None:
+    late = _trip(
+        "3021",
+        [
+            ("S10", "Riccione", RICCIONE_STOP, None, "24:10:00"),
+            ("S20", "Rimini", RIMINI_STOP, "24:30:00", None),
+        ],
+    )
+    store = MemoryObservationStore()
+    client = _reporting(memory, store, datetime(2026, 11, 30, 23, 45, tzinfo=UTC), late)
+
+    response = client.post("/api/v1/observations", json=REPORT | {"train_number": "3021"})
+
+    assert response.json()["service_date"] == "2026-11-30", "00:45 in Italy on 1 December"
+
+
+@pytest.mark.parametrize(
+    ("now", "changes", "extra", "problem_type"),
+    [
+        (datetime(2026, 12, 1, 12, tzinfo=UTC), {}, (), "urn:railspot:problem:no-run-due"),
+        (ARRIVING, {"train_number": "9999"}, (), "urn:railspot:problem:no-run-due"),
+        (ARRIVING, {"notice": "2020-01-01"}, (), "urn:railspot:problem:outdated-notice"),
+        (ARRIVING, {"track": "!"}, (), "about:blank"),
+        (
+            ARRIVING,
+            {},
+            (
+                replace(
+                    _trip(
+                        "3001",
+                        [
+                            ("S10", "Riccione", RICCIONE_STOP, None, "10:05:00"),
+                            ("S20", "Rimini", RIMINI_STOP, "10:25:00", None),
+                        ],
+                    ),
+                    trip_id="3001-bis",
+                ),
+            ),
+            "urn:railspot:problem:ambiguous-run",
+        ),
+    ],
+    ids=["no-run-now", "no-such-train", "outdated-notice", "track", "ambiguous"],
+)
+def test_reports_that_cannot_be_kept_say_why(
+    memory: InMemory,
+    now: datetime,
+    changes: dict[str, object],
+    extra: tuple[ScheduledTrip, ...],
+    problem_type: str,
+) -> None:
+    store = MemoryObservationStore()
+    client = _reporting(memory, store, now, *extra)
+
+    response = client.post("/api/v1/observations", json=REPORT | changes)
+
+    assert _problem(response, HTTPStatus.UNPROCESSABLE_CONTENT)["type"] == problem_type
+    assert store.reports == []
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"confirmed": False},
+        {"part": "front", "sector": "C"},
+        {"kind": "coach-position"},
+        {"kind": "coach-position", "part": "coach", "sector": "C"},
+        {"kind": "coach-position", "part": "front", "coach": 3, "sector": "C"},
+        {"ip_address": "203.0.113.7"},
+    ],
+    ids=[
+        "unconfirmed",
+        "platform-with-position",
+        "no-position",
+        "no-coach",
+        "front-coach",
+        "extra",
+    ],
+)
+def test_malformed_reports_are_refused(memory: InMemory, changes: dict[str, object]) -> None:
+    response = _reporting(memory, MemoryObservationStore()).post(
+        "/api/v1/observations", json=REPORT | changes
+    )
+
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
+
+
+def test_reports_at_unknown_stations_or_without_the_store_fail(memory: InMemory) -> None:
+    client = _reporting(memory, MemoryObservationStore(available=False))
+
+    unknown = client.post("/api/v1/observations", json=REPORT | {"station_id": "atlantide"})
+    unavailable = client.post("/api/v1/observations", json=REPORT)
+
+    _problem(unknown, HTTPStatus.NOT_FOUND)
+    _problem(unavailable, HTTPStatus.SERVICE_UNAVAILABLE)
+
+
+def test_a_client_sending_too_many_reports_is_asked_to_wait(memory: InMemory) -> None:
+    client = _reporting(memory, MemoryObservationStore())
+
+    statuses = [client.post("/api/v1/observations", json=REPORT).status_code for _ in range(6)]
+    refused = client.post("/api/v1/observations", json=REPORT)
+
+    assert statuses == [HTTPStatus.CREATED] * 6
+    body = _problem(refused, HTTPStatus.TOO_MANY_REQUESTS)
+    assert body["type"] == "urn:railspot:problem:too-many-reports"
+    assert 0 < int(refused.headers["Retry-After"]) <= 600
+
+
+def test_behind_the_proxy_each_client_address_has_its_own_limit(memory: InMemory) -> None:
+    settings = Settings(environment="test", client_address_header="X-Real-IP")
+    client = _client(
+        InMemory(memory.data, CONNECTING_TRIPS),
+        observations=MemoryObservationStore(),
+        now=ARRIVING,
+        settings=settings,
+    )
+
+    first = [
+        client.post("/api/v1/observations", json=REPORT, headers={"X-Real-IP": "203.0.113.7"})
+        for _ in range(7)
+    ]
+    other = client.post("/api/v1/observations", json=REPORT, headers={"X-Real-IP": "198.51.100.4"})
+
+    assert first[-1].status_code == HTTPStatus.TOO_MANY_REQUESTS
+    assert other.status_code == HTTPStatus.CREATED

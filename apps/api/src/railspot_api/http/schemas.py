@@ -7,14 +7,16 @@ require.
 
 from datetime import date, datetime
 from typing import Literal, Self
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from railspot_api.application.connections import TimeBasis
 from railspot_api.application.live import Circuit, FailureKind, FeedState
 from railspot_api.domain.coverage import CoverageStatus, Dimension
 from railspot_api.domain.live import CallLiveState, Freshness
 from railspot_api.domain.navigation import Movement
+from railspot_api.domain.observations import ObservationKind
 from railspot_api.domain.placement import Direction
 from railspot_api.domain.platform import Reach
 from railspot_api.domain.provenance import (
@@ -40,6 +42,7 @@ lazy from railspot_api.domain.coverage import CoverageRegister
 lazy from railspot_api.domain.geo import GeoPoint
 lazy from railspot_api.domain.intervals import Interval
 lazy from railspot_api.domain.live import LiveCall, LiveEvent
+lazy from railspot_api.domain.observations import Observation
 lazy from railspot_api.domain.placement import Placement
 lazy from railspot_api.domain.provenance import Provenance, Sourced
 lazy from railspot_api.domain.rolling_stock import UnitGeometry, UnitType
@@ -1235,3 +1238,75 @@ class LiveFeedList(_Model):
     """The configured live feeds; empty while none is configured."""
 
     feeds: list[LiveFeedModel]
+
+
+class ObservationReportModel(BaseModel):
+    """An anonymous report of a passenger at a station (D-0058, D-0060)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    kind: ObservationKind = Field(
+        description="platform: the track the train used; coach-position: where a part stopped."
+    )
+    station_id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=64)
+    train_number: str = Field(min_length=1, max_length=12, description="Public number.")
+    track: str = Field(
+        min_length=1, max_length=40, description="The track as the platform signs name it."
+    )
+    part: Literal["front", "coach"] | None = Field(
+        default=None, description="For a coach position: the front of the train, or a coach."
+    )
+    coach: int | None = Field(
+        default=None, ge=1, le=99, description="The number the coach shows, for part coach."
+    )
+    sector: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=1,
+        description="For a coach position: the letter of the platform sector.",
+    )
+    notice: str = Field(max_length=32, description="Version of the notice the passenger read.")
+    confirmed: Literal[True] = Field(
+        description="The passenger confirmed the notice; reports without it are refused."
+    )
+
+    @model_validator(mode="after")
+    def _position_matches_kind(self) -> Self:
+        position = (self.part, self.sector)
+        if self.kind is ObservationKind.PLATFORM and position != (None, None):
+            message = "a platform report states no part of the train and no sector"
+            raise ValueError(message)
+        if self.kind is ObservationKind.COACH_POSITION and None in position:
+            message = "a coach position states the part of the train and the sector"
+            raise ValueError(message)
+        if (self.part == "coach") != (self.coach is not None):
+            message = "a coach number goes with part coach, and only with it"
+            raise ValueError(message)
+        return self
+
+
+class RecordedObservationModel(_Model):
+    """A report as RailSpot keeps it: nothing about the person."""
+
+    id: UUID
+    kind: ObservationKind
+    station_id: str
+    train_number: str = Field(description="The number, in canonical form.")
+    service_date: date = Field(description="Service date of the run the report was matched to.")
+    track: str
+    received_at: datetime = Field(description="The minute the report arrived (UTC).")
+    kept_until: datetime = Field(description="When the report is deleted (UTC).")
+
+    @classmethod
+    def of(cls, observation: Observation) -> Self:
+        """Render a kept report."""
+        return cls(
+            id=observation.id,
+            kind=observation.kind,
+            station_id=observation.station_id,
+            train_number=observation.run.number,
+            service_date=observation.run.service_date,
+            track=observation.track,
+            received_at=observation.received_at,
+            kept_until=observation.kept_until,
+        )

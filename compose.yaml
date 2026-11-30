@@ -71,6 +71,9 @@ services:
       RAILSPOT_ENVIRONMENT: ${RAILSPOT_ENVIRONMENT:-development}
       RAILSPOT_LOG_LEVEL: ${RAILSPOT_LOG_LEVEL:-INFO}
       RAILSPOT_DATABASE_URL: postgresql+asyncpg://railspot:${RAILSPOT_DB_PASSWORD:?set RAILSPOT_DB_PASSWORD, see .env.example}@db:5432/railspot
+      # NGINX overwrites this header with the client address; the API uses it only to limit
+      # reports per client, in memory (D-0061). The API port is published on loopback only.
+      RAILSPOT_CLIENT_ADDRESS_HEADER: X-Real-IP
     depends_on:
       migrate:
         condition: service_completed_successfully

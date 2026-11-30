@@ -21,7 +21,11 @@ from railspot_api.application.coach_positions import CoachPositionQueries, Uncov
 from railspot_api.application.connections import ConnectionQueries
 from railspot_api.application.errors import UnavailableError
 from railspot_api.application.live import LiveData, LiveFeedConfig, LiveFeedPoller
-from railspot_api.application.observations import PURGE_EVERY, Observations
+from railspot_api.application.observations import (
+    PURGE_EVERY,
+    ObservationRetention,
+    Observations,
+)
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
 from railspot_api.application.station_layout import StationLayouts
@@ -33,6 +37,8 @@ from railspot_api.http.connections import build_connection_router
 from railspot_api.http.errors import install_error_handlers
 from railspot_api.http.health import build_health_router
 from railspot_api.http.live_feeds import build_live_feed_router
+from railspot_api.http.observations import address_from, build_observation_router
+from railspot_api.http.rate_limit import RateLimiter
 from railspot_api.http.readiness import build_readiness_router
 from railspot_api.http.rolling_stock import build_rolling_stock_router
 from railspot_api.http.station_layout import build_station_layout_router
@@ -65,6 +71,9 @@ API_TITLE = "RailSpot API"
 # Version label of the HTTP contract (the REST resources live under /api/v1). Changes within v1
 # must stay backward compatible; the release version of the build is reported by /health.
 API_VERSION = "v1"
+REPORTS_PER_WINDOW = 6
+REPORT_WINDOW_S = 600.0
+"""At most six reports per client address in any ten minutes (D-0061)."""
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -97,7 +106,7 @@ def create_app(settings: Settings, *, services: Services | None = None) -> FastA
             _start(poller.run(), f"live-feed {poller.config.source}")
             for poller in served.live.pollers
         ]
-        tasks.append(_start(_purge_regularly(served.observations), "observation-purge"))
+        tasks.append(_start(_purge_regularly(served.retention), "observation-purge"))
         try:
             yield
         finally:
@@ -133,6 +142,13 @@ def create_app(settings: Settings, *, services: Services | None = None) -> FastA
     app.include_router(build_station_layout_router(served.station_layouts))
     app.include_router(build_connection_router(served.connections))
     app.include_router(build_live_feed_router(served.live))
+    app.include_router(
+        build_observation_router(
+            served.observations,
+            limiter=RateLimiter(limit=REPORTS_PER_WINDOW, window_s=REPORT_WINDOW_S),
+            client_address=address_from(settings.client_address_header),
+        )
+    )
     install_error_handlers(app)
     return app
 
@@ -163,7 +179,8 @@ def _services(database: Database | None, settings: Settings) -> tuple[Services, 
                 clock=_now,
             ),
             live=live,
-            observations=Observations(store=missing, clock=_now),
+            observations=Observations(store=missing, runs=timetable, stations=missing, clock=_now),
+            retention=ObservationRetention(store=missing, clock=_now),
         )
         return services, client
     engine = database.engine
@@ -189,7 +206,13 @@ def _services(database: Database | None, settings: Settings) -> tuple[Services, 
             clock=_now,
         ),
         live=live,
-        observations=Observations(store=SqlObservationStore(engine), clock=_now),
+        observations=Observations(
+            store=SqlObservationStore(engine),
+            runs=timetable,
+            stations=SqlStationRepository(engine),
+            clock=_now,
+        ),
+        retention=ObservationRetention(store=SqlObservationStore(engine), clock=_now),
     )
     return services, client
 
@@ -238,11 +261,11 @@ def _stopped(task: asyncio.Task[None]) -> None:
         logger.error("Background job stopped", exc_info=error, extra={"task": task.get_name()})
 
 
-async def _purge_regularly(observations: Observations) -> None:
+async def _purge_regularly(retention: ObservationRetention) -> None:
     """Delete expired passenger observations now and every :data:`PURGE_EVERY` (D-0059)."""
     while True:
         try:
-            deleted = await observations.purge()
+            deleted = await retention.purge()
         except UnavailableError:
             logger.warning("Expired observations not deleted: the database is unavailable")
         else:

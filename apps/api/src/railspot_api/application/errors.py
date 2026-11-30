@@ -17,3 +17,6 @@ class UnavailableError(RuntimeError):
 
 class InvalidQueryError(ValueError):
     """The query is well-formed but cannot be answered as asked."""
+
+    problem_type = "about:blank"
+    """The RFC 9457 type of the problem: a URI clients can act on, beyond the English detail."""
