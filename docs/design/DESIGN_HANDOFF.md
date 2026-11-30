@@ -4,7 +4,7 @@ This brief gives Claude Design what it needs to propose RailSpot's visual identi
 wireframes and user flows. **No visual decision has been taken yet**: the current web application
 uses deliberately neutral, provisional styles (`apps/web/src/styles/base.css`) for technical
 validation only. The final design is implemented only after the Project Owner approves it (roadmap
-Sprint 8).
+Sprint 11, D-0071).
 
 ## 1. Product vision
 
@@ -95,12 +95,13 @@ pricing table · trial status · subscription summary · B2B tables and usage ch
 | Stale data   | Data older than its validity; keep it visible but clearly marked           |
 | Error        | Request failed; explain and offer a retry without losing input             |
 | Offline      | No connectivity; show the last known result with its age                   |
+| Limited      | Too many requests in a short time; ask to wait a moment and offer a retry  |
 | Empty        | Nothing to show yet (no trips, no history); guide to the next action       |
 
 The live implementation already shows loading, success and error for the service status
 (`apps/web/src/components/ServiceStatus.vue`).
 
-## 8. What is implemented on the neutral style (Sprint 8)
+## 8. What is implemented on the neutral style (Sprints 8 to 10)
 
 The first passenger flows exist, in Italian, on the provisional neutral styles and routes (D-0054,
 D-0056); Claude Design may change their structure and must give them their identity:
@@ -117,6 +118,11 @@ D-0056); Claude Design may change their structure and must give them their ident
 On a station page, passengers can also report anonymously the platform of a train or the sector
 where its front or a numbered coach stopped (Sprint 9, ADR-0018): the notice and an explicit
 confirmation come before sending, and every refusal is explained in Italian.
+
+Sprint 10 added a privacy page (`/privacy`), linked from the footer of every page and from the
+report form, that says what RailSpot processes and what is still undecided; it needs the same
+identity as the rest. Every resource is limited per client (D-0067): a passenger who sends too many
+requests in a short time is asked to wait a moment, with a retry.
 
 Every screen has its loading, success, unknown, empty and error states, shows the sources and
 credits of the data, and passes automatic WCAG 2.2 A and AA checks. Unknown values are said in
@@ -138,6 +144,7 @@ GET /api/v1/stations/{id}/platforms  platform edges, from OpenStreetMap
 GET /api/v1/stations/{id}/paths?from_track=&to_track=&step_free=   walk between two platforms
 GET /api/v1/connections?number=&service_date=&station_id=&window_minutes=   connections after an arrival
 GET /api/v1/live-feeds               state of the configured live feeds (none today)
+POST /api/v1/observations           anonymous report of a passenger at a station
 ```
 
 What designs must handle in these responses:
@@ -182,7 +189,9 @@ What designs must handle in these responses:
   and the notice changes when expected times are used. No source is enabled today, so every
   real answer carries the reason.
 - **Errors**: problem details (`application/problem+json`); `503` means the service is temporarily
-  unavailable and can be retried.
+  unavailable and can be retried; `429` means the client sent too many requests (type
+  `urn:railspot:problem:too-many-requests`) or reports (`too-many-reports`) and should wait the
+  `Retry-After` delay.
 
 **Draft, not implemented** — responses for paths and transfers are expected to carry these
 dimensions, to be specified in Sprints 5–6; designs should leave room for each of them:
