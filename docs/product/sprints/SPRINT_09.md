@@ -14,7 +14,8 @@
   (R-01, R-17); the source study recommended passenger observations with consent, each recorded as
   `reported` until validated.
 - Branch: `feat/s09-observations`, merged into `main` through one pull request.
-- Status: **completed on 2026-11-30, awaiting the Project Owner's approval.**
+- Status: **completed and approved by the Project Owner on 2026-11-30**; merged into `main`
+  through pull request [AlexTesta00/railspot#9](https://github.com/AlexTesta00/railspot/pull/9).
 
 ## Rules for this sprint
 
@@ -86,18 +87,17 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives the commits new identifiers on
-`main`, which the first task of the next sprint records.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                             | Outcome                                                                                                                                           | Commits             |
 | ------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| S09-C01 | Close the Sprint 8 handoff       | Approval, option A, merge and commit references on `main` recorded                                                                                | `f6e5bdc`           |
-| S09-C02 | Plan the sprint                  | This plan and the Project Owner's decisions D-0058 to D-0061                                                                                      | `f36e798`           |
-| S09-C03 | Observation model                | Two kinds of report, tracks as the signs name them, the front or a numbered coach, twelve calendar months; property tests                         | `fa58c3c`           |
-| S09-C04 | Storage and retention            | Table apart from other data (migration 0005) with consistency constraints; deletion at start, every six hours and on demand; internal source      | `9ba4151`           |
-| S09-C05 | Intake                           | `POST /api/v1/observations`; the one run due now; machine-readable refusals; six reports per client in ten minutes, keyed in memory; NGINX header | `c701404`           |
-| S09-C06 | Reporting in the web application | Form on the station page with the notice and the confirmation, Italian checks and a message for every result                                      | `7a10006`           |
-| S09-C07 | End-to-end and accessibility     | The reporting flow on synthetic answers with axe; the notice version checked against the real API; smoke test through NGINX                       | `6644f1b`           |
+| S09-C01 | Close the Sprint 8 handoff       | Approval, option A, merge and commit references on `main` recorded                                                                                | `47cb461`           |
+| S09-C02 | Plan the sprint                  | This plan and the Project Owner's decisions D-0058 to D-0061                                                                                      | `c3e0044`           |
+| S09-C03 | Observation model                | Two kinds of report, tracks as the signs name them, the front or a numbered coach, twelve calendar months; property tests                         | `54b1295`           |
+| S09-C04 | Storage and retention            | Table apart from other data (migration 0005) with consistency constraints; deletion at start, every six hours and on demand; internal source      | `bea3700`           |
+| S09-C05 | Intake                           | `POST /api/v1/observations`; the one run due now; machine-readable refusals; six reports per client in ten minutes, keyed in memory; NGINX header | `97a7fc9`           |
+| S09-C06 | Reporting in the web application | Form on the station page with the notice and the confirmation, Italian checks and a message for every result                                      | `c69f533`           |
+| S09-C07 | End-to-end and accessibility     | The reporting flow on synthetic answers with axe; the notice version checked against the real API; smoke test through NGINX                       | `8699a7c`           |
 | S09-C08 | Report and handoff               | ADR-0018, decisions D-0062 to D-0065, risk R-23, threat model, this report, the handoff and the pull request                                      | the closing commits |
 
 ### Deviations from the plan
@@ -136,9 +136,11 @@ Commit references are those of the branch; the rebase merge gives the commits ne
 The quality-gate results, the repository state, the open problems and the review requests at
 hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
 
-### Proposed Sprint 10 (not started)
+### Proposed Sprint 10
 
 | Option                          | Content                                                                                                                                                                                                                        |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A. Ready for a private beta     | Hosting options with their costs for the Project Owner's decision (ADR), then staging once approved; general rate limiting, deployment workflow, image scanning, a privacy page; so that real reports and real users can start |
 | B. Accounts (roadmap Sprint 10) | Authentication through an established provider (a provider and cost decision), profile and preferences such as step-free walks, consent records                                                                                |
+
+The Project Owner approved Sprint 9 and chose option A on 2026-11-30.
