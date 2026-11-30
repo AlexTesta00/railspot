@@ -13,6 +13,10 @@ Derivation rules (the method of the derivative database, ODbL 1.0 §4.6):
   ``corridor``, the platforms and the outer ways of platform relations, unless ``access`` or
   ``foot`` is ``no`` or ``private``. Steps are stairs; ``conveying`` makes an escalator, one-way
   when it is ``forward`` or ``backward``. Lifts are nodes tagged ``highway=elevator``.
+- **Inclines and passages**: a walkway goes up or down as its ``incline`` says, ``up``, ``down`` or
+  a signed slope, in the direction of the way and the other way round when travelled backwards;
+  ``tunnel=yes`` makes it an underpass, a ``bridge`` other than ``no`` an overpass. Other values,
+  such as ``tunnel=building_passage``, say nothing about either.
 - **Tracks are never crossed on foot**: a node that belongs to a ``railway=rail`` way, or is
   tagged ``railway=crossing`` or ``railway=level_crossing``, is left out of the walkways.
 """
@@ -27,7 +31,7 @@ lazy from pathlib import Path
 
 from railspot_api.domain.errors import DomainError
 from railspot_api.domain.geo import GeoPoint, LocalPlane
-from railspot_api.domain.navigation import Arc, Movement, NavigationGraph
+from railspot_api.domain.navigation import Arc, Incline, Movement, NavigationGraph, Passage
 from railspot_api.domain.provenance import Known, Provenance, Status, Unknown, Validation
 from railspot_api.domain.station_layout import (
     EdgeOrigin,
@@ -51,6 +55,7 @@ WALKWAYS = frozenset({"footway", "pedestrian", "steps", "corridor"})
 CLOSED = frozenset({"no", "private"})
 CROSSINGS = frozenset({"crossing", "level_crossing"})
 _REFS = re.compile(r"[;,]")
+_SLOPE = re.compile(r"([+-]?\d+(?:[.,]\d+)?)\s*(?:%|°)?")
 _ELEMENT_URL = "https://www.openstreetmap.org/{kind}/{id}"
 MIN_AREA_NODES = 4
 
@@ -273,8 +278,28 @@ def _edges(context: _Context, platforms: list[_Platform]) -> list[PlatformEdge]:
     return edges
 
 
-def _arcs(way: _Way) -> Iterable[tuple[int, int, Movement]]:
-    """Each direction of travel between consecutive nodes of ``way``, with its movement."""
+def _incline(value: str | None) -> Incline | None:
+    """Whether a way goes up or down in its own direction, from its ``incline`` tag."""
+    text = "" if value is None else value.strip().casefold()
+    if text in {"up", "down"}:
+        return Incline(text)
+    slope = _SLOPE.fullmatch(text)
+    if slope is None or float(slope.group(1).replace(",", ".")) == 0:
+        return None
+    return Incline.DOWN if slope.group(1).startswith("-") else Incline.UP
+
+
+def _passage(tags: dict[str, str]) -> Passage | None:
+    """Whether a way is an underpass or an overpass, from its ``tunnel`` and ``bridge`` tags."""
+    if tags.get("tunnel") == "yes":
+        return Passage.UNDERPASS
+    if tags.get("bridge", "no") != "no":
+        return Passage.OVERPASS
+    return None
+
+
+def _arcs(way: _Way) -> Iterable[tuple[int, int, Movement, Incline | None]]:
+    """Each direction of travel between consecutive nodes of ``way``, its movement and incline."""
     conveying = way.tags.get("conveying")
     if conveying is not None and conveying != "no":
         movement = Movement.ESCALATOR
@@ -282,11 +307,12 @@ def _arcs(way: _Way) -> Iterable[tuple[int, int, Movement]]:
     else:
         movement = Movement.STAIRS if way.tags.get("highway") == "steps" else Movement.WALK
         forward = backward = True
+    incline = _incline(way.tags.get("incline"))
     for start, end in zip(way.nodes, way.nodes[1:], strict=False):
         if forward:
-            yield start, end, movement
+            yield start, end, movement, incline
         if backward:
-            yield end, start, movement
+            yield end, start, movement, None if incline is None else incline.reverse
 
 
 def _graph(
@@ -311,11 +337,23 @@ def _graph(
     for way in walkways.values():
         extract.points(way)
         wheelchair = {"yes": True, "no": False}.get(way.tags.get("wheelchair", ""))
-        for start, end, movement in _arcs(way):
+        passage = _passage(way.tags)
+        for start, end, movement, incline in _arcs(way):
             if start in excluded or end in excluded or start == end:
                 continue
             length = context.plane.distance_m(extract.nodes[start], extract.nodes[end])
-            arcs.append(Arc(start, end, length, movement, wheelchair, element=f"way/{way.id}"))
+            arcs.append(
+                Arc(
+                    start,
+                    end,
+                    length,
+                    movement,
+                    wheelchair,
+                    element=f"way/{way.id}",
+                    incline=incline,
+                    passage=passage,
+                )
+            )
     graph_nodes = {n for arc in arcs for n in (arc.source, arc.target)}
     lifts = frozenset(
         node

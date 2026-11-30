@@ -5,7 +5,7 @@ lazy from pathlib import Path
 
 import pytest
 
-from railspot_api.domain.navigation import Movement
+from railspot_api.domain.navigation import Incline, Movement, Passage
 from railspot_api.domain.provenance import Known, Status, Unknown
 from railspot_api.domain.rolling_stock import Side
 from railspot_api.domain.station_layout import (
@@ -100,6 +100,57 @@ def test_the_stored_form_keeps_the_layout(tmp_path: Path) -> None:
     assert restored.path("1", "3") == layout.path("1", "3")
 
 
+def test_layouts_stored_before_inclines_and_passages_still_read(tmp_path: Path) -> None:
+    layout = _layout(tmp_path)
+    stored = layout_to_json(layout)
+    arcs = stored["arcs"]
+    assert isinstance(arcs, list)
+    stored.update(version=1, arcs=[arc[:6] for arc in arcs])
+
+    restored = layout_from_json(stored)
+
+    assert {(arc.incline, arc.passage) for arc in restored.graph.arcs} == {(None, None)}
+    assert restored.path("1", "3") is not None
+
+
+def test_walkways_keep_their_incline_and_passage(tmp_path: Path) -> None:
+    arcs = {(arc.source, arc.target): arc for arc in _layout(tmp_path).graph.arcs}
+
+    assert arcs[202, 401].incline is Incline.DOWN, "the stairs go down from the island"
+    assert arcs[401, 202].incline is Incline.UP, "and up, travelled the other way"
+    assert arcs[402, 313].incline is Incline.UP
+    assert arcs[402, 312].incline is Incline.UP, "the escalator climbs"
+    assert arcs[401, 402].passage is Passage.UNDERPASS
+    assert arcs[402, 401].passage is Passage.UNDERPASS
+    assert arcs[203, 401].incline is None
+    assert arcs[203, 401].passage is None
+
+
+@pytest.mark.parametrize(
+    ("tags", "incline", "passage"),
+    [
+        ({"incline": "UP "}, Incline.UP, None),
+        ({"incline": "down"}, Incline.DOWN, None),
+        ({"incline": "12%"}, Incline.UP, None),
+        ({"incline": "-3,5°"}, Incline.DOWN, None),
+        ({"incline": "0%"}, None, None),
+        ({"incline": "steep"}, None, None),
+        ({"bridge": "yes"}, None, Passage.OVERPASS),
+        ({"bridge": "no", "tunnel": "building_passage"}, None, None),
+    ],
+)
+def test_inclines_and_passages_follow_the_tags(
+    tmp_path: Path, tags: dict[str, str], incline: Incline | None, passage: Passage | None
+) -> None:
+    document = _extended(
+        {"type": "way", "id": 4100, "nodes": [313, 315], "tags": {"highway": "footway", **tags}}
+    )
+    arcs = {(arc.source, arc.target): arc for arc in _layout(tmp_path, document).graph.arcs}
+
+    assert arcs[313, 315].incline is incline
+    assert arcs[313, 315].passage is passage
+
+
 def _with(**changes: object) -> dict[str, object]:
     document = synthetic_station()
     document.update(changes)
@@ -140,24 +191,30 @@ def test_unreadable_files_are_reported(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        ({"version": 2}, "/version: expected 1"),
+        ({"version": 3}, "/version: expected 1 to 2"),
+        ({"version": True}, "/version: expected 1 to 2"),
         ({"positions": [[1, 2]]}, "expected \\[node, lat, lon\\]"),
-        ({"arcs": [[1, 2, 3.0]]}, "expected 6 fields"),
-        ({"arcs": [[1, 2, 3.0, "walk", "yes", None]]}, "wheelchair must be"),
-        ({"arcs": [[1, 2, 3.0, "fly", None, None]]}, "'fly' is not a valid Movement"),
-        ({"arcs": [[1, 2, 3.0, "walk", None, 7]]}, "element must be"),
-        ({"arcs": [["1", 2, 3.0, "walk", None, None]]}, "expected an integer"),
+        ({"arcs": [[1, 2, 3.0]]}, "expected 8 fields"),
+        ({"arcs": [[1, 2, 3.0, "walk", "yes", None, None, None]]}, "wheelchair must be"),
+        ({"arcs": [[1, 2, 3.0, "fly", None, None, None, None]]}, "'fly' is not a valid Movement"),
+        ({"arcs": [[1, 2, 3.0, "walk", None, 7, None, None]]}, "element must be"),
+        ({"arcs": [[1, 2, 3.0, "walk", None, None, "sideways", None]]}, "not a valid Incline"),
+        ({"arcs": [[1, 2, 3.0, "walk", None, None, None, "tube"]]}, "not a valid Passage"),
+        ({"arcs": [["1", 2, 3.0, "walk", None, None, None, None]]}, "expected an integer"),
         ({"positions": [[1, "north", 12.0]]}, "could not convert"),
         ({"positions": [[1, [45.0, 12.0]]]}, "expected \\[node, lat, lon\\]"),
         ({"edges": [{"track": "1"}]}, "/edges/0"),
     ],
     ids=[
         "version",
+        "boolean-version",
         "position",
         "arc-fields",
         "wheelchair",
         "movement",
         "element",
+        "incline",
+        "passage",
         "node-id",
         "latitude",
         "nested-position",
