@@ -1090,6 +1090,32 @@ def test_connections_leave_implausible_walks_out(memory: InMemory, tmp_path: Pat
     assert (comfortable["unconnected_pairs"], comfortable["implausible_pairs"]) == (0, 6)
 
 
+@pytest.mark.parametrize(
+    ("without", "reason"),
+    [
+        (
+            "edges",
+            "The map gives no plausible walk between platforms of known length at this station.",
+        ),
+        ("platforms", "The map shows no platform reachable on foot at this station."),
+    ],
+)
+def test_connections_without_walks_to_bound_have_no_assessment(
+    memory: InMemory, tmp_path: Path, without: str, reason: str
+) -> None:
+    layout = _with_layout(memory, tmp_path).layouts["rimini"]
+    repository = InMemory(memory.data, CONNECTING_TRIPS)
+    repository.layouts["rimini"] = (
+        replace(layout, edges=()) if without == "edges" else replace(layout, platform_nodes={})
+    )
+
+    body = _client(repository).get("/api/v1/connections", params=CONNECTIONS).json()
+
+    assessment = body["arrivals"][0]["connections"][0]["assessment"]
+    assert assessment["value"] is None
+    assert assessment["unknown_reason"] == f"The walk cannot be assessed. {reason}"
+
+
 def test_connections_without_a_layout_have_no_assessment(memory: InMemory) -> None:
     body = (
         _client(InMemory(memory.data, CONNECTING_TRIPS))
