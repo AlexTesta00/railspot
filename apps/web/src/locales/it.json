@@ -9,7 +9,8 @@
     "home": "RailSpot",
     "notFound": "Pagina non trovata · RailSpot",
     "stations": "Stazioni · RailSpot",
-    "station": "Stazione · RailSpot"
+    "station": "Stazione · RailSpot",
+    "trains": "Treni · RailSpot"
   },
   "home": {
     "heading": "RailSpot",
@@ -48,7 +49,8 @@
   },
   "nav": {
     "label": "Navigazione principale",
-    "stations": "Stazioni"
+    "stations": "Stazioni",
+    "trains": "Treni"
   },
   "stations": {
     "pilot": "stazione pilota",
@@ -103,5 +105,39 @@
     "escalators": "Nessuna scala mobile | Una scala mobile | {n} scale mobili",
     "lifts": "Nessun ascensore | Un ascensore | {n} ascensori",
     "note": "Percorso lungo le vie pedonali della mappa OpenStreetMap, non verificato sul posto; non attraversa mai i binari. Il tempo a piedi dipende dal tuo passo e non è incluso."
+  },
+  "trains": {
+    "search": {
+      "heading": "Cerca un treno",
+      "number": "Numero del treno",
+      "numberHint": "Il numero che compare sul biglietto o sul tabellone, per esempio 2612.",
+      "date": "Data del viaggio",
+      "submit": "Cerca",
+      "invalidNumber": "Il numero del treno può contenere solo lettere e cifre, fino a 10.",
+      "invalidDate": "Indica la data del viaggio."
+    },
+    "found": "Nessun treno trovato. | Un treno trovato. | {n} treni trovati con questo numero: scegli il tuo dal percorso.",
+    "noRun": "Nessun treno {number} circola {day} secondo gli orari importati.",
+    "notCovered": "Gli orari importati non coprono {day}: RailSpot non può dire se il treno circola.",
+    "run": "Treno {numbers}",
+    "towards": "per {headsign}",
+    "platformsUnknown": "Binari: non comunicati da nessuna fonte autorizzata."
+  },
+  "calls": {
+    "arrival": "arrivo {time}",
+    "departure": "partenza {time}",
+    "platform": "binario {platform}",
+    "skipped": "non ferma, secondo i dati in tempo reale",
+    "expectedArrival": "arrivo previsto {expected}",
+    "expectedDeparture": "partenza prevista {expected}",
+    "delay": "{minutes} min",
+    "noDelay": "senza ritardo",
+    "noLiveData": "nessun dato in tempo reale per questa fermata"
+  },
+  "live": {
+    "none": "Nessun dato in tempo reale: sono mostrati gli orari programmati, che non dicono se il treno è in ritardo.",
+    "fresh": "Dati in tempo reale aggiornati meno di un minuto fa. | Dati in tempo reale aggiornati un minuto fa. | Dati in tempo reale aggiornati {n} minuti fa.",
+    "stale": "Dati in tempo reale non aggiornati da meno di un minuto: solo come riferimento. | Dati in tempo reale non aggiornati da un minuto: solo come riferimento. | Dati in tempo reale non aggiornati da {n} minuti: solo come riferimento, non descrivono la situazione attuale.",
+    "cancelled": "Treno soppresso, secondo i dati in tempo reale."
   }
 }

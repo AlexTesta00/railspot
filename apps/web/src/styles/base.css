@@ -190,3 +190,30 @@ select {
 .coverage-list dd {
   margin: 0 0 var(--rs-space-2);
 }
+
+.train-run {
+  margin-block: var(--rs-space-4);
+  padding-top: var(--rs-space-2);
+  border-top: 1px solid var(--rs-color-border);
+}
+
+.call-list {
+  padding-left: var(--rs-space-4);
+}
+
+.call-list li {
+  margin-bottom: var(--rs-space-2);
+}
+
+.call-list li > span {
+  display: block;
+}
+
+.call-stop {
+  font-weight: 700;
+}
+
+.call-live--stale {
+  color: var(--rs-color-text-muted);
+  font-style: italic;
+}
