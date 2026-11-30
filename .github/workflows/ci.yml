@@ -247,6 +247,11 @@ jobs:
           grep --quiet '"notice":"On schedule only' <<< "$connections"
           # No live feed is configured, so none is polled and every answer stays on schedule.
           test "$(curl --fail --silent --show-error http://127.0.0.1:8080/api/v1/live-feeds)" = '{"feeds":[]}'
+          # Reports reach the API through NGINX; the stack imports no timetable, so none is due.
+          report="$(curl --silent --show-error --request POST --header 'Content-Type: application/json' \
+            --data '{"kind":"platform","station_id":"brescia","train_number":"1","track":"1","notice":"2026-11-30","confirmed":true}' \
+            http://127.0.0.1:8080/api/v1/observations)"
+          grep --quiet '"type":"urn:railspot:problem:no-run-due"' <<< "$report"
           notices="$(curl --fail --silent --show-error --dump-header - http://127.0.0.1:8080/third-party-notices.txt)"
           grep --quiet --ignore-case '^content-type: text/plain; charset=utf-8' <<< "$notices"
           grep --quiet '^vue-router ' <<< "$notices"

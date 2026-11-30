@@ -10,13 +10,8 @@ import {
   type RecordedObservationModel,
 } from "@railspot/api-client";
 
+import { NOTICE_VERSION } from "@/api/notice";
 import { API_TIMEOUT_MS } from "@/api/results";
-
-/**
- * Version of the notice the form shows (`observations.notice` in the catalogue). It must equal the
- * API's `NOTICE_VERSION`; a new text of the notice needs a new version on both sides.
- */
-export const NOTICE_VERSION = "2026-11-30";
 
 /** Why the API refused a report, when the passenger can act on it. */
 export type Refusal =

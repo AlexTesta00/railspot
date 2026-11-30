@@ -44,6 +44,19 @@ const ANSWERS: readonly (readonly [RegExp, Answer])[] = [
   [/^\/api\/v1\/coverage$/, () => COVERAGE],
   [/^\/api\/v1\/train-runs$/, () => runList([syntheticRun()])],
   [/^\/api\/v1\/connections$/, () => connectionAnswer([LIVE_ARRIVAL])],
+  [
+    /^\/api\/v1\/observations$/,
+    () => ({
+      id: "7f3c8e0a-0000-4000-8000-000000000000",
+      kind: "platform",
+      station_id: "alfa",
+      train_number: "90001",
+      service_date: "2026-12-01",
+      track: "2",
+      received_at: "2026-12-01T09:30:00Z",
+      kept_until: "2027-12-01T09:30:00Z",
+    }),
+  ],
 ];
 
 /** Answer the API's requests of `page` with the synthetic answers; others fail as not found. */
@@ -55,6 +68,7 @@ export async function useSyntheticApi(page: Page): Promise<void> {
       await route.fulfill({ status: 404, json: { title: "Not Found", status: 404, detail: "" } });
       return;
     }
-    await route.fulfill({ json: answer[1](url) });
+    const created = route.request().method() === "POST";
+    await route.fulfill({ status: created ? 201 : 200, json: answer[1](url) });
   });
 }
