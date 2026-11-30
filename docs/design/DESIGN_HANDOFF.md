@@ -114,6 +114,10 @@ D-0056); Claude Design may change their structure and must give them their ident
   arrival and departure with the times its window uses, the walk, walking time and margin as
   ranges, and the state explained without any promise.
 
+On a station page, passengers can also report anonymously the platform of a train or the sector
+where its front or a numbered coach stopped (Sprint 9, ADR-0018): the notice and an explicit
+confirmation come before sending, and every refusal is explained in Italian.
+
 Every screen has its loading, success, unknown, empty and error states, shows the sources and
 credits of the data, and passes automatic WCAG 2.2 A and AA checks. Unknown values are said in
 Italian; the API's English reason is available as a technical detail (D-0055).
