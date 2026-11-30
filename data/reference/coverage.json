@@ -42,7 +42,7 @@
       "dimension": "station-navigation",
       "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap layer of 2026-11-29: 2 lifts in the walkway graph; walks found between 1 of 1 pairs of tracks, 1 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 2 lifts in the walkway graph; walks found between 1 of 1 pairs of tracks, 1 of them step-free; none is implausible against the distance between its platforms (D-0084). Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "rimini",
@@ -84,7 +84,7 @@
       "dimension": "station-navigation",
       "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap layer of 2026-11-29: 4 lifts in the walkway graph; walks found between 36 of 36 pairs of tracks, 36 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 4 lifts in the walkway graph; walks found between 36 of 36 pairs of tracks, 36 of them step-free; none is implausible against the distance between its platforms (D-0084). Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "milano-centrale",
@@ -126,7 +126,7 @@
       "dimension": "station-navigation",
       "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap layer of 2026-11-29: 2 lifts in the walkway graph; walks found between 276 of 276 pairs of tracks, 276 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 2 lifts in the walkway graph; walks found between 276 of 276 pairs of tracks, 276 of them step-free; none is implausible against the distance between its platforms (D-0084). Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "bologna-centrale",
@@ -168,7 +168,7 @@
       "dimension": "station-navigation",
       "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap layer of 2026-11-29: 11 lifts in the walkway graph; walks found between 279 of 406 pairs of tracks, 279 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 11 lifts in the walkway graph; walks found between 279 of 406 pairs of tracks, 279 of them step-free; none is implausible against the distance between its platforms (D-0084). Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "roma-termini",
@@ -210,7 +210,7 @@
       "dimension": "station-navigation",
       "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap layer of 2026-11-29: 3 lifts in the walkway graph; walks found between 465 of 496 pairs of tracks, 465 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 3 lifts in the walkway graph; walks found between 465 of 496 pairs of tracks, 465 of them step-free; 81 of the step-free walks are withheld as implausible against the distance between their platforms (D-0084). Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "firenze-santa-maria-novella",
@@ -252,7 +252,7 @@
       "dimension": "station-navigation",
       "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap layer of 2026-11-29: 1 lifts in the walkway graph; walks found between 66 of 66 pairs of tracks, 66 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 1 lifts in the walkway graph; walks found between 66 of 66 pairs of tracks, 66 of them step-free; none is implausible against the distance between its platforms (D-0084). Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "napoli-centrale",
@@ -294,7 +294,7 @@
       "dimension": "station-navigation",
       "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap layer of 2026-11-29: 0 lifts in the walkway graph; walks found between 300 of 300 pairs of tracks, 276 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 0 lifts in the walkway graph; walks found between 300 of 300 pairs of tracks, 276 of them step-free; 239 of these walks, and 225 of the step-free ones, are withheld as implausible against the distance between their platforms (D-0084). Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     },
     {
       "station": "brescia",
@@ -336,7 +336,7 @@
       "dimension": "station-navigation",
       "status": "integrated",
       "sources": ["openstreetmap", "rfi-epir"],
-      "note": "OpenStreetMap layer of 2026-11-29: 18 lifts in the walkway graph; walks found between 120 of 120 pairs of tracks, 120 of them step-free. Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
+      "note": "OpenStreetMap layer of 2026-11-29: 18 lifts in the walkway graph; walks found between 120 of 120 pairs of tracks, 120 of them step-free; none is implausible against the distance between its platforms (D-0084). Mapping is uneven and not checked on site; ePIR accessibility data need an account, and RFI's station pages are not reusable."
     }
   ]
 }
