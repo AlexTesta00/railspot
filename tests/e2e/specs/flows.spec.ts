@@ -27,6 +27,15 @@ test.describe("passenger flows on synthetic API answers", () => {
     await page.getByLabel("Solo percorsi senza gradini").check();
     await page.getByRole("button", { name: "Calcola il percorso" }).click();
     await expect(page.getByText("Lunghezza del percorso: 183 m")).toBeVisible();
+    const route = page.getByRole("region", { name: "Passo per passo" });
+    await expect(route.getByRole("listitem")).toHaveText([
+      "Cammina per 23 m lungo il marciapiede del binario 2",
+      "Scendi le scale",
+      "Cammina per 120 m nel sottopassaggio",
+      "Prendi l'ascensore",
+      "Cammina per 32 m lungo il marciapiede del binario 10",
+      "Sei al binario 10.",
+    ]);
     await expect(page.getByText("© OpenStreetMap contributors")).toBeVisible();
     await expectNoAxeViolations(page);
   });

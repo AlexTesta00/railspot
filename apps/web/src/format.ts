@@ -66,6 +66,11 @@ export function wholeNumber(value: number): string {
   return new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(value);
 }
 
+/** Items joined as Italian lists them, for example `3 e 4` or `3, 4 e 5`. */
+export function listed(items: readonly string[]): string {
+  return new Intl.ListFormat(locale(), { style: "long", type: "conjunction" }).format(items);
+}
+
 /** A range in whole units, rounded outwards. */
 export interface WholeRange {
   readonly from: number;
