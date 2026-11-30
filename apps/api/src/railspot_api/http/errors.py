@@ -30,19 +30,27 @@ INVALID: Responses = {
 RATE_LIMITED: Responses = {
     HTTPStatus.TOO_MANY_REQUESTS.value: {
         "model": Problem,
-        "description": "Too many reports from this client; retry after the Retry-After delay",
+        "description": (
+            "Too many requests from this client, or too many reports where they are accepted; "
+            "the type says which; retry after the Retry-After delay"
+        ),
     }
 }
+TOO_MANY_REQUESTS = "urn:railspot:problem:too-many-requests"
 TOO_MANY_REPORTS = "urn:railspot:problem:too-many-reports"
 
 
 class RateLimitedError(Exception):
-    """A client sent more requests than its limit allows."""
+    """A client went beyond one of its limits."""
 
-    def __init__(self, retry_after_s: float) -> None:
-        """Keep how long the client must wait."""
-        super().__init__(f"too many reports; retry after {math.ceil(retry_after_s)} s")
+    def __init__(self, retry_after_s: float, *, problem_type: str, what: str) -> None:
+        """Keep how long the client must wait, and the type of the limit it reached.
+
+        ``what`` names the things the client sent too many of, such as ``"reports"``.
+        """
+        super().__init__(f"too many {what}; retry after {math.ceil(retry_after_s)} s")
         self.retry_after_s = retry_after_s
+        self.problem_type = problem_type
 
 
 def problem(
@@ -76,12 +84,16 @@ def install_error_handlers(app: FastAPI) -> None:
         return problem(HTTPStatus.UNPROCESSABLE_CONTENT, str(error), problem_type=problem_type)
 
     async def rate_limited(_: Request, error: Exception) -> JSONResponse:
+        # Starlette types handlers for any exception; this one is registered for RateLimitedError.
         wait = error.retry_after_s if isinstance(error, RateLimitedError) else 60.0
+        problem_type = (
+            error.problem_type if isinstance(error, RateLimitedError) else TOO_MANY_REQUESTS
+        )
         return problem(
             HTTPStatus.TOO_MANY_REQUESTS,
             str(error),
             headers={"Retry-After": str(math.ceil(wait))},
-            problem_type=TOO_MANY_REPORTS,
+            problem_type=problem_type,
         )
 
     app.add_exception_handler(NotFoundError, not_found)

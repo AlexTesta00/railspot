@@ -12,7 +12,7 @@ from functools import partial
 from random import SystemRandom
 lazy from collections.abc import AsyncIterator, Coroutine
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 lazy from fastapi.routing import APIRoute
 lazy from httpx2 import AsyncClient
 
@@ -34,11 +34,16 @@ from railspot_api.application.walking_speeds import WALKING_SPEEDS
 from railspot_api.domain.live import FreshnessPolicy
 from railspot_api.http.coach_positions import build_coach_position_router
 from railspot_api.http.connections import build_connection_router
-from railspot_api.http.errors import install_error_handlers
+from railspot_api.http.errors import RATE_LIMITED, install_error_handlers
 from railspot_api.http.health import build_health_router
 from railspot_api.http.live_feeds import build_live_feed_router
-from railspot_api.http.observations import address_from, build_observation_router
-from railspot_api.http.rate_limit import RateLimiter
+from railspot_api.http.observations import build_observation_router
+from railspot_api.http.rate_limit import (
+    SteadyRateLimiter,
+    WindowLimiter,
+    address_from,
+    requests_within,
+)
 from railspot_api.http.readiness import build_readiness_router
 from railspot_api.http.rolling_stock import build_rolling_stock_router
 from railspot_api.http.station_layout import build_station_layout_router
@@ -73,7 +78,10 @@ API_TITLE = "RailSpot API"
 API_VERSION = "v1"
 REPORTS_PER_WINDOW = 6
 REPORT_WINDOW_S = 600.0
-"""At most six reports per client address in any ten minutes (D-0061)."""
+"""At most six reports per client in any ten minutes (D-0061)."""
+REQUEST_BURST = 60
+REQUESTS_PER_S = 2.0
+"""Requests to ``/api/v1`` per client: bursts of up to sixty, then two per second (D-0067)."""
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -135,20 +143,28 @@ def create_app(settings: Settings, *, services: Services | None = None) -> FastA
             check=None if database is None else partial(database.state, revision)
         )
     )
-    app.include_router(build_station_router(served.catalogue))
-    app.include_router(build_train_run_router(served.timetable))
-    app.include_router(build_rolling_stock_router(served.rolling_stock))
-    app.include_router(build_coach_position_router(served.coach_positions))
-    app.include_router(build_station_layout_router(served.station_layouts))
-    app.include_router(build_connection_router(served.connections))
-    app.include_router(build_live_feed_router(served.live))
-    app.include_router(
-        build_observation_router(
-            served.observations,
-            limiter=RateLimiter(limit=REPORTS_PER_WINDOW, window_s=REPORT_WINDOW_S),
-            client_address=address_from(settings.client_address_header),
+    client_address = address_from(settings.client_address_header)
+    limit = Depends(
+        requests_within(
+            SteadyRateLimiter(rate_per_s=REQUESTS_PER_S, burst=REQUEST_BURST), client_address
         )
     )
+    resources = (
+        build_station_router(served.catalogue),
+        build_train_run_router(served.timetable),
+        build_rolling_stock_router(served.rolling_stock),
+        build_coach_position_router(served.coach_positions),
+        build_station_layout_router(served.station_layouts),
+        build_connection_router(served.connections),
+        build_live_feed_router(served.live),
+        build_observation_router(
+            served.observations,
+            limiter=WindowLimiter(limit=REPORTS_PER_WINDOW, window_s=REPORT_WINDOW_S),
+            client_address=client_address,
+        ),
+    )
+    for resource in resources:
+        app.include_router(resource, dependencies=[limit], responses=RATE_LIMITED)
     install_error_handlers(app)
     return app
 

@@ -38,6 +38,7 @@
     "loading": "Caricamento in corso…",
     "unavailable": "Il servizio non è disponibile in questo momento. Riprova più tardi.",
     "invalid": "La richiesta non è valida: controlla i dati inseriti.",
+    "rateLimited": "Troppe richieste in poco tempo da questa connessione: riprova tra qualche istante.",
     "notFound": "Nessun risultato per questa richiesta.",
     "retry": "Riprova",
     "technicalDetail": "Dettaglio tecnico (in inglese)",
@@ -217,6 +218,7 @@
       "ambiguous-run": "Più treni con il numero {number} sono attesi ora in questa stazione: non possiamo capire quale.",
       "outdated-notice": "L'informativa è cambiata: ricarica la pagina e rileggila prima di inviare.",
       "too-many-reports": "Hai inviato molte segnalazioni in poco tempo: riprova tra qualche minuto.",
+      "too-many-requests": "Troppe richieste in poco tempo da questa connessione: riprova tra qualche istante.",
       "invalid": "La segnalazione non è valida: controlla i dati inseriti."
     }
   }

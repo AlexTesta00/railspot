@@ -23,6 +23,8 @@ function problem(kind: Exclude<ApiResult<T>["kind"], "ok">): string {
       return props.notFoundMessage ?? t("common.notFound");
     case "invalid":
       return t("common.invalid");
+    case "rate-limited":
+      return t("common.rateLimited");
     case "unavailable":
       return t("common.unavailable");
   }
@@ -34,7 +36,11 @@ function problem(kind: Exclude<ApiResult<T>["kind"], "ok">): string {
   <slot v-else-if="result.kind === 'ok'" :data="result.data" />
   <div v-else role="alert" class="result-state result-state--problem">
     <p>{{ problem(result.kind) }}</p>
-    <button v-if="result.kind === 'unavailable'" type="button" @click="emit('retry')">
+    <button
+      v-if="result.kind === 'unavailable' || result.kind === 'rate-limited'"
+      type="button"
+      @click="emit('retry')"
+    >
       {{ t("common.retry") }}
     </button>
   </div>

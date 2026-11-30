@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { FindCoachPositionsData, FindCoachPositionsErrors, FindCoachPositionsResponses, FindConnectionsData, FindConnectionsErrors, FindConnectionsResponses, FindStationPathData, FindStationPathErrors, FindStationPathResponses, FindTrainRunsData, FindTrainRunsErrors, FindTrainRunsResponses, GetCoverageData, GetCoverageErrors, GetCoverageResponses, GetHealthData, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRollingStockTypeData, GetRollingStockTypeErrors, GetRollingStockTypeResponses, GetStationData, GetStationErrors, GetStationPlatformsData, GetStationPlatformsErrors, GetStationPlatformsResponses, GetStationResponses, ListLiveFeedsData, ListLiveFeedsResponses, ListRollingStockData, ListRollingStockErrors, ListRollingStockResponses, ReportObservationData, ReportObservationErrors, ReportObservationResponses, SearchStationsData, SearchStationsErrors, SearchStationsResponses } from './types.gen';
+import type { FindCoachPositionsData, FindCoachPositionsErrors, FindCoachPositionsResponses, FindConnectionsData, FindConnectionsErrors, FindConnectionsResponses, FindStationPathData, FindStationPathErrors, FindStationPathResponses, FindTrainRunsData, FindTrainRunsErrors, FindTrainRunsResponses, GetCoverageData, GetCoverageErrors, GetCoverageResponses, GetHealthData, GetHealthResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetRollingStockTypeData, GetRollingStockTypeErrors, GetRollingStockTypeResponses, GetStationData, GetStationErrors, GetStationPlatformsData, GetStationPlatformsErrors, GetStationPlatformsResponses, GetStationResponses, ListLiveFeedsData, ListLiveFeedsErrors, ListLiveFeedsResponses, ListRollingStockData, ListRollingStockErrors, ListRollingStockResponses, ReportObservationData, ReportObservationErrors, ReportObservationResponses, SearchStationsData, SearchStationsErrors, SearchStationsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -109,7 +109,7 @@ export const findConnections = <ThrowOnError extends boolean = false>(options: O
  *
  * Each configured feed: whether it is enabled, read and current, and its last failure.
  */
-export const listLiveFeeds = <ThrowOnError extends boolean = false>(options?: Options<ListLiveFeedsData, ThrowOnError>): RequestResult<ListLiveFeedsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListLiveFeedsResponses, unknown, ThrowOnError>({ url: '/api/v1/live-feeds', ...options });
+export const listLiveFeeds = <ThrowOnError extends boolean = false>(options?: Options<ListLiveFeedsData, ThrowOnError>): RequestResult<ListLiveFeedsResponses, ListLiveFeedsErrors, ThrowOnError> => (options?.client ?? client).get<ListLiveFeedsResponses, ListLiveFeedsErrors, ThrowOnError>({ url: '/api/v1/live-feeds', ...options });
 
 /**
  * Report anonymously what a passenger sees at a station

@@ -1872,6 +1872,10 @@ export type SearchStationsErrors = {
      */
     422: Problem;
     /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
+    /**
      * The database is unavailable
      */
     503: Problem;
@@ -1910,6 +1914,10 @@ export type GetStationErrors = {
      */
     422: HttpValidationError;
     /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
+    /**
      * The database is unavailable
      */
     503: Problem;
@@ -1947,6 +1955,10 @@ export type GetCoverageErrors = {
      * Validation Error
      */
     422: HttpValidationError;
+    /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
     /**
      * The database is unavailable
      */
@@ -1990,6 +2002,10 @@ export type FindTrainRunsErrors = {
      */
     422: Problem;
     /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
+    /**
      * The database is unavailable
      */
     503: Problem;
@@ -2014,6 +2030,10 @@ export type ListRollingStockData = {
 };
 
 export type ListRollingStockErrors = {
+    /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
     /**
      * The database is unavailable
      */
@@ -2052,6 +2072,10 @@ export type GetRollingStockTypeErrors = {
      * Validation Error
      */
     422: HttpValidationError;
+    /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
     /**
      * The database is unavailable
      */
@@ -2101,6 +2125,10 @@ export type FindCoachPositionsErrors = {
      */
     422: Problem;
     /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
+    /**
      * The database is unavailable
      */
     503: Problem;
@@ -2140,6 +2168,10 @@ export type GetStationPlatformsErrors = {
      * Validation Error
      */
     422: HttpValidationError;
+    /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
     /**
      * The database is unavailable
      */
@@ -2200,6 +2232,10 @@ export type FindStationPathErrors = {
      */
     422: Problem;
     /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
+    /**
      * The database is unavailable
      */
     503: Problem;
@@ -2258,6 +2294,10 @@ export type FindConnectionsErrors = {
      */
     422: Problem;
     /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
+    /**
      * The database is unavailable
      */
     503: Problem;
@@ -2280,6 +2320,15 @@ export type ListLiveFeedsData = {
     query?: never;
     url: '/api/v1/live-feeds';
 };
+
+export type ListLiveFeedsErrors = {
+    /**
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
+     */
+    429: Problem;
+};
+
+export type ListLiveFeedsError = ListLiveFeedsErrors[keyof ListLiveFeedsErrors];
 
 export type ListLiveFeedsResponses = {
     /**
@@ -2307,7 +2356,7 @@ export type ReportObservationErrors = {
      */
     422: Problem;
     /**
-     * Too many reports from this client; retry after the Retry-After delay
+     * Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay
      */
     429: Problem;
     /**

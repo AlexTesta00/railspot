@@ -15,7 +15,12 @@ import { API_TIMEOUT_MS } from "@/api/results";
 
 /** Why the API refused a report, when the passenger can act on it. */
 export type Refusal =
-  "no-run-due" | "ambiguous-run" | "outdated-notice" | "too-many-reports" | "invalid";
+  | "no-run-due"
+  | "ambiguous-run"
+  | "outdated-notice"
+  | "too-many-reports"
+  | "too-many-requests"
+  | "invalid";
 
 /** The outcome of a report. */
 export type ReportResult =
@@ -32,6 +37,7 @@ const REFUSALS: ReadonlyMap<string, Refusal> = new Map([
   ["urn:railspot:problem:ambiguous-run", "ambiguous-run"],
   ["urn:railspot:problem:outdated-notice", "outdated-notice"],
   ["urn:railspot:problem:too-many-reports", "too-many-reports"],
+  ["urn:railspot:problem:too-many-requests", "too-many-requests"],
 ]);
 
 const NOT_FOUND = 404;

@@ -9,19 +9,24 @@ from railspot_api.application.errors import InvalidQueryError
 from railspot_api.application.observations import Report
 from railspot_api.domain.errors import DomainError
 from railspot_api.domain.observations import CoachPosition, FrontOfTrain, NumberedCoach
-from railspot_api.http.errors import INVALID, NOT_FOUND, RATE_LIMITED, UNAVAILABLE, RateLimitedError
+from railspot_api.http.errors import (
+    INVALID,
+    NOT_FOUND,
+    RATE_LIMITED,
+    TOO_MANY_REPORTS,
+    UNAVAILABLE,
+    RateLimitedError,
+)
 from railspot_api.http.schemas import ObservationReportModel, RecordedObservationModel
 lazy from railspot_api.application.observations import Observations
 lazy from railspot_api.domain.observations import TrainPart
-lazy from railspot_api.http.rate_limit import RateLimiter
-
-UNKNOWN_CLIENT = "unknown"
+lazy from railspot_api.http.rate_limit import Limiter
 
 
 def build_observation_router(
     observations: Observations,
     *,
-    limiter: RateLimiter,
+    limiter: Limiter,
     client_address: Callable[[Request], str],
 ) -> APIRouter:
     """Create the resource that receives reports."""
@@ -42,7 +47,7 @@ def build_observation_router(
         """
         wait = limiter.wait(client_address(request))
         if wait > 0:
-            raise RateLimitedError(wait)
+            raise RateLimitedError(wait, problem_type=TOO_MANY_REPORTS, what="reports")
         try:
             recorded = await observations.report(
                 Report(
@@ -70,17 +75,3 @@ def _position(report: ObservationReportModel) -> CoachPosition | None:
         return None
     part: TrainPart = FrontOfTrain() if report.coach is None else NumberedCoach(report.coach)
     return CoachPosition(part, report.sector)
-
-
-def address_from(header: str | None) -> Callable[[Request], str]:
-    """How to read the client address: from ``header`` when a trusted proxy sets it, else the peer.
-
-    A missing or empty header counts as one unknown client: requests are never left unlimited.
-    """
-
-    def address(request: Request) -> str:
-        if header is not None:
-            return request.headers.get(header, "").strip() or UNKNOWN_CLIENT
-        return UNKNOWN_CLIENT if request.client is None else request.client.host
-
-    return address

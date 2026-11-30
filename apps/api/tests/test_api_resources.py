@@ -90,7 +90,7 @@ from railspot_api.http.schemas import (
 )
 from railspot_api.infrastructure.osm import read_osm
 from railspot_api.infrastructure.reference_files import ReferenceData, read_reference_data
-from railspot_api.main import create_app
+from railspot_api.main import REQUEST_BURST, create_app
 from railspot_api.settings import Settings
 from station_testing import (
     ISLAND_AXIS_M,
@@ -1576,6 +1576,19 @@ def test_reports_at_unknown_stations_or_without_the_store_fail(memory: InMemory)
 
     _problem(unknown, HTTPStatus.NOT_FOUND)
     _problem(unavailable, HTTPStatus.SERVICE_UNAVAILABLE)
+
+
+def test_a_client_sending_too_many_requests_is_asked_to_wait(api: TestClient) -> None:
+    # The limiter runs on the real clock: requests are sent until one is refused.
+    responses = [api.get("/api/v1/live-feeds") for _ in range(2 * REQUEST_BURST)]
+    statuses = [response.status_code for response in responses]
+
+    refused = statuses.index(HTTPStatus.TOO_MANY_REQUESTS)
+    assert refused >= REQUEST_BURST, "a burst is admitted"
+    body = _problem(responses[refused], HTTPStatus.TOO_MANY_REQUESTS)
+    assert body["type"] == "urn:railspot:problem:too-many-requests"
+    assert responses[refused].headers["Retry-After"] == "1"
+    assert api.get("/health").status_code == HTTPStatus.OK, "health checks are not limited"
 
 
 def test_a_client_sending_too_many_reports_is_asked_to_wait(memory: InMemory) -> None:

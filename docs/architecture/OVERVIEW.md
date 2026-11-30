@@ -56,7 +56,9 @@ background by adapters that follow the [provider contract](PROVIDER_CONTRACT.md)
 registry enables their source; none is configured ([ADR-0017](adr/0017-live-data-layer.md)). The
 use cases
 apply a display policy: a value whose source is not authorized for display reaches clients as an
-unknown that names the source ([ADR-0012](adr/0012-api-conventions-for-railway-data.md)).
+unknown that names the source ([ADR-0012](adr/0012-api-conventions-for-railway-data.md)). Every
+resource under `/api/v1` is limited per client, in memory only
+([ADR-0019](adr/0019-limits-of-requests-per-client.md)).
 
 Not present yet, by design: a shared cache, authentication, billing. Each arrives in the sprint
 that needs it ([roadmap](../product/ROADMAP.md)); live sources wait for an authorization
