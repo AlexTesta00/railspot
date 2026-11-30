@@ -1,9 +1,12 @@
 import { fileURLToPath } from "node:url";
 
+import tokens from "@railspot/design-tokens/tokens.json" with { type: "json" };
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
 
 import { thirdPartyNotices } from "./build/third-party-notices.ts";
+import { webAppManifestPlugin } from "./build/web-app-manifest.ts";
+import messages from "./src/locales/it.json" with { type: "json" };
 
 // The dev and preview servers proxy API calls so that the browser always talks to its own
 // origin, exactly as behind the production reverse proxy (no CORS configuration needed).
@@ -19,6 +22,12 @@ export default defineConfig({
         new URL("../../packages/api-client/node_modules/@hey-api/openapi-ts", import.meta.url),
       ),
     ]),
+    // The installable application (ADR-0023): texts from the catalogue, colours from the tokens.
+    webAppManifestPlugin({
+      name: messages.app.name,
+      description: messages.home.tagline,
+      color: tokens.color.night.$value.hex,
+    }),
   ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
