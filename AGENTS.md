@@ -11,7 +11,7 @@ RailSpot is a commercial platform for predictive railway navigation: where a tra
 coach will be on the platform, which door to use and how to reach a connecting train. The vision,
 scope and roadmap live in [`docs/product/`](docs/product/).
 
-Current state (Sprint 11 — design): a FastAPI service with a pure railway domain model that
+Current state (Sprint 12 — screens to come): a FastAPI service with a pure railway domain model that
 includes the geometry of cars, doors, units and formations, a geometric engine that places them
 along a platform with interval uncertainty and alternative hypotheses, station layouts (platform
 edges and walkway graphs with shortest and step-free walks) derived from OpenStreetMap in a
@@ -28,7 +28,8 @@ station and rolling-stock catalogues, the coverage register, synthetic formation
 fixtures, the data-source, licence and hosting studies, a generated TypeScript client, design
 tokens of the approved identity "Segnaletica", a Vue web application in Italian on that identity
 (station search and pages, train runs with their live state, connections, reports, a privacy
-page) with generated third-party notices, tests at every level, containers whose images are
+page), installable and showing the last results without a network for up to a day, with the
+screens to come designed and approved, with generated third-party notices, tests at every level, containers whose images are
 scanned and whose logs hold no client address, CI/CD, Renovate and semantic-release. Nothing is
 deployed: hosting is decided once the application is complete (D-0071).
 **No live data, platform assignment, real formation or stopping
