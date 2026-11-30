@@ -11,27 +11,27 @@ RailSpot is a commercial platform for predictive railway navigation: where a tra
 coach will be on the platform, which door to use and how to reach a connecting train. The vision,
 scope and roadmap live in [`docs/product/`](docs/product/).
 
-Current state (Sprint 9 — passenger observations): a FastAPI service with a pure railway domain
-model that includes the geometry of cars, doors, units and formations, a geometric engine that
-places them along a platform with interval uncertainty and alternative hypotheses, and station
-layouts (platform edges and walkway graphs with shortest and step-free walks) derived from
-OpenStreetMap in a separate layer for the eight pilot stations, and connections between scheduled
-runs assessed with walking times and margins as intervals; a live-data layer (GTFS-Realtime trip
-updates applied to runs with freshness states, polled under the provider contract) validated on
-synthetic feeds only; PostgreSQL/PostGIS
-persistence with reversible migrations, importers for the reviewed reference data and for openly
-licensed GTFS timetables, and read-only `/api/v1` resources (station search, coverage, scheduled
-train runs with their live state, rolling-stock catalogue, coach positions, station platforms and
-walks, connections, live feeds) and an intake of anonymous passenger reports kept twelve months,
-with
-provenance and attributions, which
-withhold values of sources not authorized for display; plus the data contracts, the source
-registry, the station and rolling-stock catalogues, the coverage register, synthetic formation and
-placement fixtures, the data-source and licence studies, a generated TypeScript client, a Vue web
-application in Italian on a neutral provisional style (station search and pages, train runs with
-their live state, connections) with generated third-party notices, tests at every level, containers,
-CI/CD,
-Renovate and semantic-release. **No live data, platform assignment, real formation or stopping
+Current state (Sprint 11 — design): a FastAPI service with a pure railway domain model that
+includes the geometry of cars, doors, units and formations, a geometric engine that places them
+along a platform with interval uncertainty and alternative hypotheses, station layouts (platform
+edges and walkway graphs with shortest and step-free walks) derived from OpenStreetMap in a
+separate layer for the eight pilot stations, and connections between scheduled runs assessed with
+walking times and margins as intervals; a live-data layer (GTFS-Realtime trip updates applied to
+runs with freshness states, polled under the provider contract) validated on synthetic feeds only;
+PostgreSQL/PostGIS persistence with reversible migrations, importers for the reviewed reference
+data and for openly licensed GTFS timetables, and `/api/v1` resources (station search, coverage,
+scheduled train runs with their live state, rolling-stock catalogue, coach positions, station
+platforms and walks, connections, live feeds, an intake of anonymous passenger reports kept twelve
+months), each limited per client in memory, with provenance and attributions, which withhold
+values of sources not authorized for display; plus the data contracts, the source registry, the
+station and rolling-stock catalogues, the coverage register, synthetic formation and placement
+fixtures, the data-source, licence and hosting studies, a generated TypeScript client, design
+tokens of the approved identity "Segnaletica", a Vue web application in Italian on that identity
+(station search and pages, train runs with their live state, connections, reports, a privacy
+page) with generated third-party notices, tests at every level, containers whose images are
+scanned and whose logs hold no client address, CI/CD, Renovate and semantic-release. Nothing is
+deployed: hosting is decided once the application is complete (D-0071).
+**No live data, platform assignment, real formation or stopping
 position exists yet**, so every real stop gets coach positions as explicit unknowns and every run
 stays on schedule; no live feed is configured or enabled; the enabled sources are the Trenord
 timetable and OpenStreetMap.

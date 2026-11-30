@@ -12,7 +12,7 @@
 - Out of scope: new features (coach positions stay unknown until a source exists), maps, the
   installable application, accounts.
 - Branch: `feat/s11-design`, merged into `main` through one pull request.
-- Status: **in progress.**
+- Status: **completed on 2026-11-30, awaiting the Project Owner's approval.**
 
 ## Rules for this sprint
 
@@ -76,3 +76,64 @@
 - Objective: the ADR on the design system, the registers, this report, the handoff and the pull
   request.
 - Commit: `docs(ai): add the sprint 11 report and handoff`.
+
+## Plan and outcome
+
+Commit references are those of the branch; the rebase merge gives the commits new identifiers on
+`main`, which the first task of the next sprint records.
+
+| ID      | Task                         | Outcome                                                                                                                                                                              | Commits              |
+| ------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| S11-C01 | Close the Sprint 10 handoff  | Approval, option A, merge and commit references on `main` recorded                                                                                                                   | `96884af`            |
+| S11-C02 | Plan the sprint              | This plan and decision D-0072, a design system made for RailSpot                                                                                                                     | `bb2ba25`            |
+| S11-C03 | Identity directions          | Three directions on the design canvas with palettes, contrasts, type, wordmarks and the train and connection screens on real scheduled data; the Project Owner chose "Segnaletica"   | the canvas, D-0073   |
+| S11-C04 | Design system                | Design tokens in the W3C format with the CSS generated from them and a check of 19 contrast pairs; Atkinson Hyperlegible served by RailSpot under OFL-1.1 (D-0074, D-0075, ADR-0022) | `17bae8a`, `5dcc92f` |
+| S11-C05 | Screens                      | Designed in the application itself on the approved identity, for the Project Owner to review in the local stack                                                                      | with S11-C06         |
+| S11-C06 | Implementation               | The neutral style replaced: the brand band, the mark and favicon, cards, 44 px controls, badges with label and icon for connection states, a margin bar that shows zero              | `ede9140`            |
+| S11-C07 | Accessibility and end-to-end | Every page reflows at 320 px; the WCAG 2.2 A and AA checks pass on the new styles                                                                                                    | `f0fbe19`            |
+| —       | Licence check                | The check now covers the dependencies of every workspace package: 690 instead of 493, all within the policy                                                                          | `7f1640a`            |
+| S11-C08 | Report and handoff           | This report, the handoff, the registers and the pull request                                                                                                                         | the closing commits  |
+
+### Deviations from the plan
+
+- **Screens designed in the application.** Once the Project Owner had chosen the identity on the
+  canvas, the remaining screens were designed directly in the web application on its tokens, rather
+  than drawn again as mock-ups; the Project Owner reviews them in the local stack.
+- **Wording.** The states of a connection now open with a short label ("Ci sta", "Dipende",
+  "Troppo stretta"), so their explanations no longer repeat it.
+- **An unplanned fix.** The licence check had never listed the dependencies of the workspace
+  packages; it does now.
+
+## What the work showed
+
+- **A design canvas with real data decides faster.** The three directions, each with the same two
+  screens on the 2931's real timetable, were compared and chosen in one round.
+- **Accessibility can be checked at the token level.** Every pair of colours used for text and
+  controls has a tested minimum contrast before any screen uses it; the lowest is 5.0:1 for the
+  uncertain orange on white.
+- **The licence check had a blind spot.** pnpm lists only the root's dependencies unless asked for
+  every workspace package: the web application's were never checked, although they all comply.
+- **Atkinson Hyperlegible fits a station.** Its distinct figures (a slashed zero, a clear one and
+  seven) serve times and platform numbers read in a hurry.
+
+## Problems found and solved during the sprint
+
+| Problem                                                                     | Resolution                                                            |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| The web image did not copy the new token package, so its build failed       | The Dockerfile copies the package with the others                     |
+| A badge followed by its sentence was read as one run-on phrase              | A full stop hidden from view after the label                          |
+| A bar computed inside the connection card had a branch no state could reach | A component of its own, tested on ranges above, across and below zero |
+| jsdom writes `0%` for `0.0%`                                                | The tests expect the normalised values                                |
+| Waiting for the network to be idle is discouraged in Playwright             | The reflow test waits until no loading state is left                  |
+
+## Report
+
+The quality-gate results, the repository state, the open problems and the review requests at
+hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
+
+### Proposed Sprint 12 (not started)
+
+| Option                          | Content                                                                                                                                                                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Design the screens to come   | On the canvas, the flows that do not exist yet: where to wait for a coach on the platform diagram with its ranges, the step-by-step walk, trip monitoring with change alerts, the last result kept offline; then the installable application |
+| B. Accounts (roadmap Sprint 12) | Authentication through an established provider (a provider and cost decision), profile and preferences such as step-free walks and walking pace, consent records                                                                             |
