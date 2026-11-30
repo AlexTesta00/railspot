@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # RailSpot web image. The Vue application is built with the locked toolchain and served as static
-# files by an unprivileged NGINX, which also proxies /api and /health to the API container.
+# files by NGINX as an unprivileged user, which also proxies /api and /health to the API container.
 # Build from the repository root: docker build --file infra/docker/web.Dockerfile .
 
 FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS build
@@ -21,9 +21,15 @@ COPY packages/api-client packages/api-client
 COPY apps/web apps/web
 RUN pnpm --filter @railspot/web run build
 
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine-slim@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6 AS runtime
+FROM nginx:1.30.8-alpine-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900 AS runtime
+# Fixes Alpine published after the base image was built: zlib 1.4 for CVE-2026-4738. Drop the
+# line once the base image ships them; the image scan fails while a fixable one is missing.
+RUN apk add --no-cache --upgrade "zlib>=1.4"
+COPY infra/docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY infra/docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/apps/web/dist /usr/share/nginx/html
+# The image's own unprivileged user: nginx.conf keeps every file NGINX writes under /tmp.
+USER 101
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
     CMD ["wget", "--quiet", "--spider", "http://127.0.0.1:8080/"]
