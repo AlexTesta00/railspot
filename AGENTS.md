@@ -11,7 +11,7 @@ RailSpot is a commercial platform for predictive railway navigation: where a tra
 coach will be on the platform, which door to use and how to reach a connecting train. The vision,
 scope and roadmap live in [`docs/product/`](docs/product/).
 
-Current state (Sprint 7 — live-data foundations): a FastAPI service with a pure railway domain
+Current state (Sprint 8 — passenger flows): a FastAPI service with a pure railway domain
 model that includes the geometry of cars, doors, units and formations, a geometric engine that
 places them along a platform with interval uncertainty and alternative hypotheses, and station
 layouts (platform edges and walkway graphs with shortest and step-free walks) derived from
@@ -26,8 +26,10 @@ walks, connections, live feeds) with
 provenance and attributions, which
 withhold values of sources not authorized for display; plus the data contracts, the source
 registry, the station and rolling-stock catalogues, the coverage register, synthetic formation and
-placement fixtures, the data-source and licence studies, a generated TypeScript client, a neutral
-Vue web application with generated third-party notices, tests at every level, containers, CI/CD,
+placement fixtures, the data-source and licence studies, a generated TypeScript client, a Vue web
+application in Italian on a neutral provisional style (station search and pages, train runs with
+their live state, connections) with generated third-party notices, tests at every level, containers,
+CI/CD,
 Renovate and semantic-release. **No live data, platform assignment, real formation or stopping
 position exists yet**, so every real stop gets coach positions as explicit unknowns and every run
 stays on schedule; no live feed is configured or enabled; the enabled sources are the Trenord

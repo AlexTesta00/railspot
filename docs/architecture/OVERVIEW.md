@@ -5,7 +5,7 @@ RailSpot starts as an **API-first modular monolith** in a monorepo
 into its own service, but no distributed-system complexity is paid for until a measured need
 exists.
 
-## Components today (Sprint 7)
+## Components today (Sprint 8)
 
 ```text
                        ┌──────────────────────────────────────────────┐
@@ -39,7 +39,7 @@ exists.
 | Database                | PostgreSQL 18, PostGIS 3.7, SQLAlchemy Core, asyncpg, Alembic | Hand-written reversible migrations ([ADR-0011](adr/0011-persistence-stack.md))                                                                      |
 | `apps/api/openapi.json` | OpenAPI 3.1                                                   | Contract owned by the API ([ADR-0004](adr/0004-openapi-contract-and-generated-client.md), [ADR-0012](adr/0012-api-conventions-for-railway-data.md)) |
 | `packages/api-client`   | `@hey-api/openapi-ts` (fetch client, types, SDK)              | Generated, no runtime dependency                                                                                                                    |
-| `apps/web`              | Vue 3, TypeScript, Vite, Vue Router, vue-i18n                 | Neutral provisional UI, Italian                                                                                                                     |
+| `apps/web`              | Vue 3, TypeScript, Vite, Vue Router, vue-i18n                 | Italian passenger flows (stations, train runs, connections) on a neutral provisional style; calls through the generated client with time limits     |
 | `tests/e2e`             | Playwright, axe-core                                          | Real API + production web build                                                                                                                     |
 | `infra/docker`          | Multi-stage images, NGINX, PostGIS                            | Read-only, non-root, digests pinned                                                                                                                 |
 
