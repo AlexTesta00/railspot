@@ -48,6 +48,7 @@ describe("report", () => {
     [422, "urn:railspot:problem:ambiguous-run", "ambiguous-run"],
     [422, "urn:railspot:problem:outdated-notice", "outdated-notice"],
     [429, "urn:railspot:problem:too-many-reports", "too-many-reports"],
+    [429, "urn:railspot:problem:too-many-requests", "too-many-requests"],
     [422, "about:blank", "invalid"],
   ])("maps a %i of type %s to a refusal (%s)", async (status, type, reason) => {
     call.mockResolvedValue(failing(status, { type, title: "x", status, detail: "x" }));

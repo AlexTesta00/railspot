@@ -166,6 +166,16 @@
               }
             }
           },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "422": {
             "description": "The query cannot be answered as asked; the type says why when it can",
             "content": {
@@ -217,6 +227,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StationDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -289,6 +309,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CoverageModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -372,6 +402,16 @@
               }
             }
           },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "422": {
             "description": "The query cannot be answered as asked; the type says why when it can",
             "content": {
@@ -410,6 +450,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RollingStockList"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -455,6 +505,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RollingStockDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -551,6 +611,16 @@
               }
             }
           },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "422": {
             "description": "The query cannot be answered as asked; the type says why when it can",
             "content": {
@@ -603,6 +673,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StationPlatforms"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -707,6 +787,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StationPath"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -816,6 +906,16 @@
               }
             }
           },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "422": {
             "description": "The query cannot be answered as asked; the type says why when it can",
             "content": {
@@ -867,6 +967,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -900,6 +1010,16 @@
               }
             }
           },
+          "429": {
+            "description": "Too many requests from this client, or too many reports where they are accepted; the type says which; retry after the Retry-After delay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "422": {
             "description": "The query cannot be answered as asked; the type says why when it can",
             "content": {
@@ -912,16 +1032,6 @@
           },
           "404": {
             "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many reports from this client; retry after the Retry-After delay",
             "content": {
               "application/json": {
                 "schema": {

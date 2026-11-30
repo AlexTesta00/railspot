@@ -42,6 +42,15 @@ describe("ResultState", () => {
     expect(wrapper.find("button").exists()).toBe(false);
   });
 
+  it("asks a client that sent too many requests to wait, with a retry", async () => {
+    const wrapper = mountWith({ kind: "rate-limited" });
+
+    expect(wrapper.get("[role=alert]").text()).toContain("Troppe richieste in poco tempo");
+    await wrapper.get("button").trigger("click");
+
+    expect(wrapper.emitted("retry")).toHaveLength(1);
+  });
+
   it("offers a retry when the service is unavailable", async () => {
     const wrapper = mountWith({ kind: "unavailable" });
 

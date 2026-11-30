@@ -50,6 +50,20 @@ def test_operation_ids_are_the_endpoint_function_names(settings: Settings) -> No
     ]
 
 
+def test_every_resource_documents_its_limit_of_requests(settings: Settings) -> None:
+    document = create_app(settings).openapi()
+
+    limited = {
+        path: str(HTTPStatus.TOO_MANY_REQUESTS.value) in operation["responses"]
+        for path, path_item in document["paths"].items()
+        for operation in path_item.values()
+    }
+
+    assert limited.pop("/health") is False, "health checks are not limited"
+    assert limited.pop("/ready") is False
+    assert all(limited.values())
+
+
 @pytest.mark.usefixtures("restore_logging")
 def test_app_factory_reads_settings_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("RAILSPOT_RELEASE_VERSION", "9.9.9")

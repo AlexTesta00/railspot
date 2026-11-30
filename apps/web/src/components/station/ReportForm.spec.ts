@@ -130,6 +130,7 @@ describe("ReportForm", () => {
     [{ kind: "refused", reason: "ambiguous-run" }, "Più treni con il numero 90001"],
     [{ kind: "refused", reason: "outdated-notice" }, "L'informativa è cambiata"],
     [{ kind: "refused", reason: "too-many-reports" }, "Hai inviato molte segnalazioni"],
+    [{ kind: "refused", reason: "too-many-requests" }, "Troppe richieste in poco tempo"],
     [{ kind: "refused", reason: "invalid" }, "La segnalazione non è valida"],
     [{ kind: "not-found" }, "Questa stazione non è nel catalogo di RailSpot."],
     [{ kind: "unavailable" }, "Il servizio non è disponibile"],

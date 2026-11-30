@@ -27,6 +27,7 @@ describe("settle", () => {
   it.each([
     [404, "not-found"],
     [422, "invalid"],
+    [429, "rate-limited"],
     [503, "unavailable"],
     [500, "unavailable"],
   ])("maps an error response with status %i to %s", async (status, kind) => {
