@@ -1,6 +1,7 @@
 # ADR-0021: Hosting for the private beta
 
-- Status: Proposed (the choice of provider and its costs belongs to the Project Owner)
+- Status: Proposed, deferred: on 2026-11-30 the Project Owner decided to deploy only once the
+  application is complete, after its design (D-0071)
 - Date: 2026-11-30
 
 ## Context
@@ -30,4 +31,5 @@ than the Italian location.
 
 ## Consequences
 
-- To be completed with the Project Owner's decision.
+- None yet: nothing is deployed and no provider is chosen until the Project Owner decides.
+- Prices change: the study is read again from the official pages before the decision.

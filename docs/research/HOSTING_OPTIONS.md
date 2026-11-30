@@ -5,6 +5,9 @@ Every price was read on **2026-11-30** on the providers' official pages (sources
 quoted as the page shows it; sums marked _(calc)_ were computed here; "not stated" means the pages
 read do not give the figure. No account was created and nothing was ordered.
 
+**Status:** on 2026-11-30 the Project Owner deferred the decision until the application is
+complete, after its design (D-0071). Prices change: read them again before deciding.
+
 ## What RailSpot needs
 
 - **Two containers built by CI**: the API (Python, one process, always on: it deletes expired
