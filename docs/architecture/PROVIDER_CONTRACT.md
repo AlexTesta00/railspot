@@ -1,8 +1,9 @@
 # Provider contract
 
-Rules every data-source adapter must follow. Adapters arrive with live data in Sprint 7; this
-contract is fixed in advance so that the source study, the data contracts and the adapters agree.
-It complements [ADR-0009](adr/0009-data-contracts-and-reference-data.md) and the
+Rules every data-source adapter must follow. The contract was fixed in Sprint 1, so that the source
+study, the data contracts and the adapters agree; the first live adapter, for GTFS-Realtime feeds,
+follows it since Sprint 7 ([ADR-0017](adr/0017-live-data-layer.md)), and §8 says where each rule is
+implemented. It complements [ADR-0009](adr/0009-data-contracts-and-reference-data.md) and the
 [source registry](../../data/reference/sources.json).
 
 ## 1. Authorization before code
@@ -68,3 +69,19 @@ It complements [ADR-0009](adr/0009-data-contracts-and-reference-data.md) and the
   CI never calls live sources.
 - Parsers get property-based tests for malformed input, time zones and edge cases.
 - Live smoke tests, if any, are separate from CI, rate-limited and run only for authorized sources.
+
+## 8. Implementation status (Sprint 7)
+
+No live source is enabled: the rules below are in place and validated on synthetic feeds.
+
+| Rule                     | Where it is implemented                                                                                                                                                                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| §1 Authorization         | `LiveFeedPoller` asks the registry before every read and never reads a source that is not enabled; a disabled source's data are dropped at once                                                                                              |
+| §2 Isolation             | Feeds come from `RAILSPOT_LIVE_FEEDS` (empty by default); pollers run in the background, never block start-up, and their failures only change the live state of the answers, which always say why live data are missing                      |
+| §3 Outbound requests     | `infrastructure/live_feeds.py`: HTTPS to the feed's host only, at most three redirects on that host, connection, read and overall timeouts, size limit, compressed bodies refused, generic user agent, environment proxies ignored           |
+| §3 Retries and breaker   | One poller per source: its schedule is the retry policy (exponential backoff with jitter, never sooner than the interval, `Retry-After` honoured); after five failures in a row or a refusal of access the circuit opens for a cool-down     |
+| §4 Provenance and time   | Live values carry their source, `retrieved_at`, the source's `observed_at` and `valid_until`, status `observed`; GTFS-Realtime times are POSIX instants; runs are named by trip id and service date within the timetable the feed belongs to |
+| §5 Freshness and caching | `FreshnessPolicy`: fresh, stale (shown with its age, never used as live), expired (dropped); only the last valid feed is kept, in memory                                                                                                     |
+| §6 Errors                | `FailureKind`: unavailable, rate-limited, unauthorized, invalid-payload, out-of-contract; invalid feeds rejected whole; structured logs without personal data; metrics wait for OpenTelemetry                                                |
+| §7 Tests                 | In-memory HTTP transport and synthetic feeds from a test encoder; property tests on random and damaged bytes; no test calls a live source                                                                                                    |
+| Not implemented yet      | Credentials (each source's scheme comes with its adapter), platform changes from live data, metrics, live smoke tests for an authorized source                                                                                               |

@@ -17,7 +17,7 @@
   GTFS timetables RailSpot imports. Field numbers and rules were read on 2026-11-30 from the
   published `gtfs-realtime.proto` and the gtfs.org reference.
 - Branch: `feat/s07-live-data-foundations`, merged into `main` through one pull request.
-- Status: **in progress.**
+- Status: **completed on 2026-11-30, awaiting the Project Owner's approval.**
 
 ## Rules for this sprint
 
@@ -94,3 +94,69 @@
 - Objective: ADR-0017, the implementation status of the provider contract, the threat model, the
   registers, this report, the handoff and the pull request.
 - Commit: `docs(ai): add the sprint 7 report and handoff`.
+
+## Plan and outcome
+
+Commit references are those of the branch; the rebase merge gives the commits new identifiers on
+`main`, which the first task of the next sprint records.
+
+| ID      | Task                             | Outcome                                                                                                                              | Commits              |
+| ------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| S07-C01 | Close the Sprint 6 handoff       | Approval, option A, merge and commit references on `main` recorded                                                                   | `194422b`            |
+| S07-C02 | Plan the sprint                  | This plan and decision D-0049                                                                                                        | `19711ec`            |
+| S07-C03 | Live-update model                | Propagation, skipped calls, calls without data, cancellations, consistency checks, freshness; property tests; runs keep a trip id    | `d8c2bf4`            |
+| S07-C04 | GTFS-Realtime trip updates       | Typed wire reader and decoder; encoding-guide vectors, round trips, random and damaged bytes                                         | `4be8871`            |
+| S07-C05 | Live-feed poller                 | Registry gate, HTTPS fetcher with the contract's limits, backoff, `Retry-After`, circuit breaker, `RAILSPOT_LIVE_FEEDS`              | `b5aa8f2`            |
+| S07-C06 | Train runs with their live state | Live state of every run, `GET /api/v1/live-feeds`, pollers started and stopped with the application; contract and client regenerated | `16582ed`            |
+| S07-C07 | Connections on live times        | Windows on fresh expected times per side, cancelled and skipped departures, notice; smoke test                                       | `2912c95`, `94bbb1b` |
+| S07-C08 | Report and handoff               | ADR-0017, decisions D-0050 to D-0053, risk R-22, provider-contract status, threat model, this report, the handoff, the pull request  | the closing commits  |
+
+### Deviations from the plan
+
+- The decoder is a typed Protocol Buffers wire reader of the fields RailSpot uses, not generated
+  bindings: they would bring untyped code under mypy strict and two dependencies, one native, for
+  a dozen fields (ADR-0017).
+- The retries of the provider contract are the poller's schedule rather than retries inside a
+  read: with one poller per source, the next read is the retry, and the circuit breaker is the
+  cool-down between probes.
+- Runs keep the trip id of their timetable, which live updates refer to; it is not shown.
+- Added during the sprint: departures that only a delay brings within the window are listed, and
+  connections a delay breaks stay in the answer as too short.
+
+## What the work showed
+
+- **The standard is not fully consistent.** The GTFS-Realtime trip-updates page and its reference
+  disagree on calls without data; RailSpot follows the reference's worked example (unknown until
+  the next stated delay). The format asks consumers to hide deleted trips; RailSpot shows them as
+  not running, so that a passenger who looks the run up learns it (ADR-0017).
+- **A delay both breaks and makes connections.** In the synthetic Rimini case a 25-minute late
+  arrival turns a 4-minute connection into "too short" and brings an 80-minute departure within
+  the hour, while a cancelled departure stays listed without an assessment.
+- **Nothing changes for passengers until a source is enabled.** Through the container stack,
+  Trenord 2931 at Milano Centrale on 2026-12-01 still has eight departures within 30 minutes on
+  schedule (five "depend", three "fit"), each now saying why there are no live data (local check,
+  not in CI).
+
+## Problems found and solved during the sprint
+
+| Problem                                                                              | Resolution                                                                   |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Raw streaming refuses bodies the in-memory transport has already read                | Decoded chunks are read, after any content encoding has been refused         |
+| The HTTP client percent-encodes a malformed redirect location instead of refusing it | Such a location fails the host check; one it cannot parse is out of contract |
+| A connection whose arrival was live but departure scheduled was noted as scheduled   | The note considers both sides; tested                                        |
+| The registry gate on the source repository forced every test double to implement it  | A separate `SourceGate` protocol for the pollers                             |
+
+## Report
+
+The quality-gate results, the repository state, the open problems and the review requests at
+hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
+
+### Proposed Sprint 8 — web experience (not started)
+
+The roadmap's Sprint 8 integrates the design approved from Claude Design, and none is approved
+yet. Two options for the Project Owner:
+
+| Option                        | Content                                                                                                                                                                                                                                       |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Flows on the neutral style | Italian, accessible, mobile-first views for station search, a train run with its live state, platforms and walks, and connections, on the provisional neutral style; the visual identity replaces it once approved                            |
+| B. Design first               | Claude Design delivers the identity and wireframes from the [design brief](../../design/DESIGN_HANDOFF.md) for approval; meanwhile a technical sprint on the scheduled debt (rate limiting, OpenAPI breaking-change detection, OpenTelemetry) |
