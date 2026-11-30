@@ -368,13 +368,15 @@ class LiveFeed:
     unused: int = 0
     """Updates RailSpot does not apply: trips a timetable cannot hold (added, duplicated, new or
     unscheduled ones) and updates that do not name a trip and a service date."""
+    rejected: int = 0
+    """Updates refused for implausible values; the rest of the feed is still used."""
     _index: dict[tuple[str, date], RunUpdate] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
-        """A UTC creation instant, a count that is not negative, one update per run at most."""
+        """A UTC creation instant, counts that are not negative, one update per run at most."""
         object.__setattr__(self, "created_at", require_utc(self.created_at, "created_at"))
-        if self.unused < 0:
-            message = f"the count of unused updates is not negative, got {self.unused}"
+        if self.unused < 0 or self.rejected < 0:
+            message = f"update counts are not negative, got {self.unused} and {self.rejected}"
             raise DomainError(message)
         index: dict[tuple[str, date], RunUpdate] = {}
         for update in self.updates:

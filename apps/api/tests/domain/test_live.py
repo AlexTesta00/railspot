@@ -384,5 +384,6 @@ def test_a_feed_holds_one_update_per_run() -> None:
     assert feed.update_of("SYN-1", date(2026, 12, 2)) is None
     with pytest.raises(DomainError, match="twice"):
         LiveFeed(created_at=MEASURED, updates=(update, update))
-    with pytest.raises(DomainError, match="not negative"):
-        LiveFeed(created_at=MEASURED, updates=(), unused=-1)
+    for counts in ({"unused": -1}, {"rejected": -1}):
+        with pytest.raises(DomainError, match="not negative"):
+            LiveFeed(created_at=MEASURED, updates=(), **counts)
