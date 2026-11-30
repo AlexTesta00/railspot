@@ -9,9 +9,10 @@ station is invented: it describes no real place.
 - An island platform area, ``ref=1;2``, spans ``x`` from -150 to 150 and ``y`` from -2 to 12.
 - Track 3 has a mapped platform edge from ``(-100, 38)`` to ``(100, 38)``, beside a platform line
   ``ref=3`` from ``(-100, 40)`` to ``(150, 40)``, which the edge supersedes.
-- An underpass runs from ``U1 (0, -10)`` to ``U3 (0, 30)``. Stairs join the island at ``(0, -2)``
-  to U1 and U3 to the line at ``(0, 40)``; lifts stand at ``(5, -2)`` and ``(5, 40)`` with step-free
-  walkways to U1 and U3; a one-way escalator climbs from U3 to ``(-5, 40)``.
+- An underpass (``tunnel=yes``) runs from ``U1 (0, -10)`` to ``U3 (0, 30)``. Stairs go down from
+  the island at ``(0, -2)`` to U1 and up from U3 to the line at ``(0, 40)``; lifts stand at
+  ``(5, -2)`` and ``(5, 40)`` with step-free walkways to U1 and U3; a one-way escalator climbs from
+  U3 to ``(-5, 40)``.
 - Excluded on purpose: a walkway across track 2 at grade, from ``(150, 12)`` to ``(150, 40)``
   (its node at ``(150, 15)`` belongs to the track), which would cut the walk to 28 m; a private
   walkway; a tram platform; and a platform 300 m from any track.
@@ -101,11 +102,11 @@ def synthetic_station() -> dict[str, Any]:
             _way(3001, [301, 302], railway="platform_edge", ref="3"),
             _way(3002, [311, 312, 313, 314, 315], railway="platform", ref="3"),
             _way(4001, [401, 402], highway="footway", tunnel="yes", level="-1"),
-            _way(4002, [202, 401], highway="steps"),
-            _way(4003, [402, 313], highway="steps"),
+            _way(4002, [202, 401], highway="steps", incline="down"),
+            _way(4003, [402, 313], highway="steps", incline="up"),
             _way(4004, [203, 401], highway="footway"),
             _way(4005, [402, 314], highway="footway"),
-            _way(4006, [402, 312], highway="footway", conveying="forward"),
+            _way(4006, [402, 312], highway="footway", conveying="forward", incline="up"),
             _way(4007, [205, 112, 315], highway="footway"),
             _way(4008, [401, 501], highway="footway", access="private"),
             _way(6001, [601, 602], railway="platform", ref="T1", tram="yes"),

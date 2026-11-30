@@ -1,12 +1,14 @@
 """JSON form of a station layout, as stored in the OpenStreetMap layer of the database.
 
 The document is versioned. Arcs and node positions, the bulk of a layout, are arrays rather than
-objects: ``[source, target, length_m, movement, wheelchair, element]`` and ``[node, lat, lon]``.
+objects: ``[source, target, length_m, movement, wheelchair, element, incline, passage]`` and
+``[node, lat, lon]``. Version 1, stored before arcs had an incline and a passage, still reads,
+with neither known.
 """
 
 from railspot_api.domain.errors import DomainError
 from railspot_api.domain.geo import GeoPoint
-from railspot_api.domain.navigation import Arc, Movement, NavigationGraph
+from railspot_api.domain.navigation import Arc, Incline, Movement, NavigationGraph, Passage
 from railspot_api.domain.provenance import Known, Unknown
 from railspot_api.domain.rolling_stock import Side
 from railspot_api.domain.station_layout import EdgeOrigin, PlatformEdge, StationLayout
@@ -21,8 +23,9 @@ from railspot_api.infrastructure.json_codec import (
     sourced_from_json,
 )
 
-VERSION = 1
-_ARC_FIELDS = 6
+VERSION = 2
+_ARC_FIELDS = {1: 6, 2: 8}
+"""Fields of an arc in each version of the document."""
 
 
 def _point(value: object, location: str) -> GeoPoint:
@@ -69,10 +72,12 @@ def _edge(value: object, location: str) -> PlatformEdge:
         raise JsonShapeError(location=location, problem=str(error)) from error
 
 
-def _arc(value: object, location: str) -> Arc:
-    if not isinstance(value, list) or len(value) != _ARC_FIELDS:
-        raise JsonShapeError(location=location, problem=f"expected {_ARC_FIELDS} fields")
-    source, target, length, movement, wheelchair, element = value
+def _arc(value: object, location: str, version: int) -> Arc:
+    fields = _ARC_FIELDS[version]
+    if not isinstance(value, list) or len(value) != fields:
+        raise JsonShapeError(location=location, problem=f"expected {fields} fields")
+    source, target, length, movement, wheelchair, element = value[:6]
+    incline, passage = value[6:] if version > 1 else (None, None)
     if wheelchair is not None and not isinstance(wheelchair, bool):
         raise JsonShapeError(location=location, problem="wheelchair must be true, false or null")
     if element is not None and not isinstance(element, str):
@@ -85,6 +90,8 @@ def _arc(value: object, location: str) -> Arc:
             Movement(str(movement)),
             wheelchair,
             element=element,
+            incline=None if incline is None else Incline(str(incline)),
+            passage=None if passage is None else Passage(str(passage)),
         )
     except JsonShapeError:
         raise
@@ -95,8 +102,9 @@ def _arc(value: object, location: str) -> Arc:
 def layout_from_json(value: object, location: str = "") -> StationLayout:
     """Parse a stored station layout."""
     document = require_object(value, location)
-    if document.get("version") != VERSION:
-        raise JsonShapeError(location=f"{location}/version", problem=f"expected {VERSION}")
+    version = document.get("version")
+    if isinstance(version, bool) or not isinstance(version, int) or version not in _ARC_FIELDS:
+        raise JsonShapeError(location=f"{location}/version", problem=f"expected 1 to {VERSION}")
     positions: dict[int, GeoPoint] = {}
     for index, item in enumerate(require_list(document, "positions", location)):
         where = f"{location}/positions/{index}"
@@ -113,7 +121,7 @@ def layout_from_json(value: object, location: str = "") -> StationLayout:
             ),
             graph=NavigationGraph(
                 tuple(
-                    _arc(item, f"{location}/arcs/{index}")
+                    _arc(item, f"{location}/arcs/{index}", version)
                     for index, item in enumerate(require_list(document, "arcs", location))
                 ),
                 lifts=frozenset(
@@ -163,6 +171,8 @@ def layout_to_json(layout: StationLayout) -> dict[str, object]:
                 arc.movement.value,
                 arc.wheelchair,
                 arc.element,
+                None if arc.incline is None else arc.incline.value,
+                None if arc.passage is None else arc.passage.value,
             ]
             for arc in layout.graph.arcs
         ],

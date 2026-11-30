@@ -16,6 +16,10 @@ Step-free paths
     A step-free path uses no stair and no escalator, no arc the map marks as unusable in a
     wheelchair, and no lift the map marks so. It is as step-free as the map says, no more.
 
+What the map says about an arc
+    Whether it goes up or down, in its own direction (:class:`Incline`), and whether it runs
+    through an underpass or over an overpass (:class:`Passage`): known only where the map says.
+
 Limits
     Length is not time: crowding, waiting for lifts and walking speed belong to the transfer
     engine. Only the walkways given to the graph exist for it; it never adds a connection.
@@ -42,6 +46,25 @@ STEPPED = frozenset({Movement.STAIRS, Movement.ESCALATOR})
 """Movements a step-free path never uses."""
 
 
+class Incline(StrEnum):
+    """Whether an arc goes up or down, travelled in its own direction."""
+
+    UP = "up"
+    DOWN = "down"
+
+    @property
+    def reverse(self) -> Incline:
+        """The incline of the same stretch travelled the other way."""
+        return Incline.DOWN if self is Incline.UP else Incline.UP
+
+
+class Passage(StrEnum):
+    """A walkway that runs under or over something, such as the tracks."""
+
+    UNDERPASS = "underpass"
+    OVERPASS = "overpass"
+
+
 @dataclass(frozen=True, slots=True)
 class Arc:
     """One direction along a walkway, stair or escalator between two nodes."""
@@ -54,6 +77,10 @@ class Arc:
     """What the map says about wheelchair use: ``False`` when unusable, ``None`` when silent."""
     element: str | None = None
     """The map element the arc comes from, for example ``way/123``."""
+    incline: Incline | None = None
+    """Whether the arc goes up or down, if the map says."""
+    passage: Passage | None = None
+    """Whether the arc runs through an underpass or over an overpass, if the map says."""
 
     def __post_init__(self) -> None:
         """An arc joins two different nodes over a finite, non-negative length."""
