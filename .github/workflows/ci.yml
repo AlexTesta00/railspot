@@ -255,6 +255,11 @@ jobs:
           notices="$(curl --fail --silent --show-error --dump-header - http://127.0.0.1:8080/third-party-notices.txt)"
           grep --quiet --ignore-case '^content-type: text/plain; charset=utf-8' <<< "$notices"
           grep --quiet '^vue-router ' <<< "$notices"
+          # After all these requests, the web server has logged no client address (D-0061).
+          if docker compose logs web | grep --extended-regexp '([0-9]{1,3}\.){3}[0-9]{1,3}'; then
+            echo "The web server logged a client address" >&2
+            exit 1
+          fi
       - name: Show container logs
         if: failure()
         run: docker compose logs
