@@ -43,6 +43,13 @@ export type AttributionModel = {
 };
 
 /**
+ * CallLiveState
+ *
+ * What the live data say about a call of a run.
+ */
+export type CallLiveState = 'expected' | 'skipped' | 'no-data';
+
+/**
  * CallModel
  *
  * A train run at one stop.
@@ -128,6 +135,13 @@ export type CarPlacementModel = {
      */
     doors: Array<DoorPlacementModel>;
 };
+
+/**
+ * Circuit
+ *
+ * Whether a poller reads at its interval, or only probes after a cool-down.
+ */
+export type Circuit = 'closed' | 'open';
 
 /**
  * CoachPositionList
@@ -403,6 +417,27 @@ export type DoorPlacementModel = {
 export type EdgeOrigin = 'platform-edge' | 'platform-line' | 'platform-area';
 
 /**
+ * FailureKind
+ *
+ * Why a live source could not be read (provider contract §6).
+ */
+export type FailureKind = 'unavailable' | 'rate-limited' | 'unauthorized' | 'invalid-payload' | 'out-of-contract';
+
+/**
+ * FeedState
+ *
+ * What a configured feed can give the use cases now.
+ */
+export type FeedState = 'waiting' | 'not-enabled' | 'registry-unavailable' | 'available' | 'unavailable';
+
+/**
+ * Freshness
+ *
+ * How current live data are, from their age.
+ */
+export type Freshness = 'fresh' | 'stale' | 'expired';
+
+/**
  * GeometryModel
  *
  * The cars of a unit, from end A to end B.
@@ -477,6 +512,164 @@ export type IntervalModel = {
      * End M
      */
     end_m: number;
+};
+
+/**
+ * LiveCallModel
+ *
+ * The live state of a call, matched to the scheduled call by its sequence.
+ */
+export type LiveCallModel = {
+    /**
+     * Sequence
+     */
+    sequence: number;
+    /**
+     * expected: live times are known; skipped: the train will not stop; no-data: the live data give no time for this call.
+     */
+    state: CallLiveState;
+    arrival: LiveEventModel | null;
+    departure: LiveEventModel | null;
+};
+
+/**
+ * LiveEventModel
+ *
+ * An expected arrival or departure from live data.
+ */
+export type LiveEventModel = {
+    /**
+     * Expected
+     *
+     * Expected instant (UTC).
+     */
+    expected: string;
+    /**
+     * Delay S
+     *
+     * Expected minus scheduled, in seconds; positive when late.
+     */
+    delay_s: number;
+    /**
+     * Stated
+     *
+     * Stated by the source for this event; otherwise propagated from an earlier one.
+     */
+    stated: boolean;
+};
+
+/**
+ * LiveFeedList
+ *
+ * The configured live feeds; empty while none is configured.
+ */
+export type LiveFeedList = {
+    /**
+     * Feeds
+     */
+    feeds: Array<LiveFeedModel>;
+};
+
+/**
+ * LiveFeedModel
+ *
+ * A configured live feed and what it gives now.
+ */
+export type LiveFeedModel = {
+    /**
+     * Source
+     *
+     * Id of the live source in the source registry.
+     */
+    source: string;
+    /**
+     * Timetable
+     *
+     * Id of the timetable whose runs the feed updates.
+     */
+    timetable: string;
+    /**
+     * waiting, not-enabled (the registry does not enable the source, so it is never read), registry-unavailable, available or unavailable.
+     */
+    state: FeedState;
+    /**
+     * Created At
+     *
+     * When the source created the kept feed.
+     */
+    created_at: string | null;
+    /**
+     * Retrieved At
+     *
+     * When RailSpot received the kept feed.
+     */
+    retrieved_at: string | null;
+    freshness: Freshness | null;
+    /**
+     * Age S
+     *
+     * Seconds since the kept feed was created.
+     */
+    age_s: number | null;
+    /**
+     * Updates
+     *
+     * Run updates in the kept feed.
+     */
+    updates: number | null;
+    /**
+     * Unused
+     *
+     * Updates of forms RailSpot does not apply.
+     */
+    unused: number | null;
+    /**
+     * Rejected
+     *
+     * Updates refused for implausible values.
+     */
+    rejected: number | null;
+    /**
+     * Last Attempt At
+     */
+    last_attempt_at: string | null;
+    last_failure: FailureKind | null;
+    /**
+     * Consecutive Failures
+     */
+    consecutive_failures: number;
+    /**
+     * open: the source is only probed after a cool-down.
+     */
+    circuit: Circuit;
+};
+
+/**
+ * LiveRunModel
+ *
+ * What a live update says about a run.
+ */
+export type LiveRunModel = {
+    /**
+     * fresh: usable as live; stale: shown with its age, never to be used as live.
+     */
+    freshness: Freshness;
+    /**
+     * Age S
+     *
+     * Seconds since the source measured the run's progress.
+     */
+    age_s: number;
+    /**
+     * Cancelled
+     */
+    cancelled: boolean;
+    /**
+     * Calls
+     *
+     * Empty when the run is cancelled.
+     */
+    calls: Array<LiveCallModel>;
 };
 
 /**
@@ -740,6 +933,20 @@ export type SourcedCount = {
  */
 export type SourcedGeometry = {
     value: GeometryModel | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
+ * SourcedLiveRun
+ *
+ * The live state of a run with its provenance, or null with the reason there is none.
+ */
+export type SourcedLiveRun = {
+    value: LiveRunModel | null;
     provenance?: ProvenanceModel | null;
     /**
      * Unknown Reason
@@ -1150,7 +1357,7 @@ export type TrainRunList = {
 /**
  * TrainRunModel
  *
- * A scheduled train run.
+ * A scheduled train run, with what live data say about it.
  */
 export type TrainRunModel = {
     /**
@@ -1181,6 +1388,10 @@ export type TrainRunModel = {
      * Calls
      */
     calls: Array<CallModel>;
+    /**
+     * Live state of the run, or why there is none; the calls keep the schedule.
+     */
+    live: SourcedLiveRun;
 };
 
 /**
@@ -1863,3 +2074,19 @@ export type FindConnectionsResponses = {
 };
 
 export type FindConnectionsResponse = FindConnectionsResponses[keyof FindConnectionsResponses];
+
+export type ListLiveFeedsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/live-feeds';
+};
+
+export type ListLiveFeedsResponses = {
+    /**
+     * Successful Response
+     */
+    200: LiveFeedList;
+};
+
+export type ListLiveFeedsResponse = ListLiveFeedsResponses[keyof ListLiveFeedsResponses];

@@ -1,16 +1,19 @@
 """The /api/v1 resources over in-memory repositories (no database)."""
 
+import asyncio
+import logging
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
 from zoneinfo import ZoneInfo
-lazy from collections.abc import Collection, Iterable
+lazy from collections.abc import Callable, Collection, Iterable
 
 import pytest
 from fastapi.testclient import TestClient
 lazy from httpx2 import Response
 
+from live_testing import Clock, Reader, Registry, never
 from railspot_api.application.catalogue import Attribution, Catalogue, StationMatch, StationQuery
 from railspot_api.application.coach_positions import (
     NOT_VALID_TOGETHER,
@@ -23,15 +26,35 @@ from railspot_api.application.coach_positions import (
 from railspot_api.application.connections import ConnectionQueries
 from railspot_api.application.display import DISPLAYABLE_AUTHORIZATIONS, DisplayPolicy
 from railspot_api.application.errors import InvalidQueryError, NotFoundError
+from railspot_api.application.live import (
+    FailureKind,
+    LiveData,
+    LiveFeedConfig,
+    LiveFeedPoller,
+    LiveSourceError,
+)
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
 from railspot_api.application.station_layout import NO_LAYOUT, StationLayouts
-from railspot_api.application.timetable import ScheduledRun, Timetable, TimetableQueries
+from railspot_api.application.timetable import (
+    ScheduledRun,
+    Timetable,
+    TimetableQueries,
+    TrainRunAnswer,
+)
 from railspot_api.application.walking_speeds import WALKING_SPEEDS
 from railspot_api.domain.coverage import CoverageRegister
 from railspot_api.domain.errors import DomainError
 from railspot_api.domain.geo import GeoPoint
 from railspot_api.domain.intervals import Interval
+from railspot_api.domain.live import (
+    FreshnessPolicy,
+    LiveFeed,
+    RunUpdate,
+    StatedDelay,
+    StopUpdate,
+    StopUpdateKind,
+)
 from railspot_api.domain.placement import Direction, StoppingPosition
 from railspot_api.domain.platform import PlatformAxis, Sector
 from railspot_api.domain.provenance import (
@@ -51,7 +74,7 @@ from railspot_api.domain.rolling_stock import (
     UnitType,
 )
 from railspot_api.domain.service_time import ServiceTime
-from railspot_api.domain.timetable import Mode, ScheduledStop, ScheduledTrip
+from railspot_api.domain.timetable import Mode, ScheduledStop, ScheduledTrip, run_on
 from railspot_api.http.schemas import (
     ProvenanceModel,
     SourcedCount,
@@ -219,9 +242,17 @@ def memory() -> InMemory:
 NOW = datetime(2026, 11, 29, 12, tzinfo=UTC)
 
 
-def _client(repository: InMemory, inputs: StopInputRepository | None = None) -> TestClient:
-    """The API over ``repository``, with ``inputs`` for the coach positions (none by default)."""
-    timetable = TimetableQueries(repository, repository)
+def _client(
+    repository: InMemory,
+    inputs: StopInputRepository | None = None,
+    live: LiveData | None = None,
+) -> TestClient:
+    """The API over ``repository``, with ``inputs`` for the coach positions and ``live`` data.
+
+    Neither inputs nor live feeds exist by default.
+    """
+    live = live or LiveData((), clock=lambda: NOW)
+    timetable = TimetableQueries(repository, repository, live=live)
     services = Services(
         catalogue=Catalogue(repository, repository, repository),
         timetable=timetable,
@@ -239,6 +270,7 @@ def _client(repository: InMemory, inputs: StopInputRepository | None = None) -> 
             speeds=WALKING_SPEEDS,
             clock=lambda: NOW,
         ),
+        live=live,
     )
     return TestClient(create_app(Settings(environment="test"), services=services))
 
@@ -952,3 +984,256 @@ def test_connection_queries_are_validated(memory: InMemory) -> None:
     assert narrow.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
     assert wrong.status_code == HTTPStatus.UNPROCESSABLE_CONTENT
     assert elsewhere["arrivals"] == []
+
+
+LIVE = LiveFeedConfig(
+    source="synthetic-live",
+    timetable="trenord-gtfs",
+    refresh_every=timedelta(seconds=30),
+    freshness=FreshnessPolicy(current_for=timedelta(minutes=2), kept_for=timedelta(minutes=30)),
+)
+MEASURED = NOW - timedelta(seconds=30)
+TRAIN_RUNS = {"number": "2612", "service_date": "2026-12-01"}
+
+
+class Shown(InMemory):
+    """The repositories, with the synthetic live source allowed for display."""
+
+    cited: frozenset[str] = frozenset()
+
+    async def display_policy(self) -> DisplayPolicy:
+        """The registry's policy, and the synthetic live source."""
+        policy = await super().display_policy()
+        return DisplayPolicy(policy.displayable | {LIVE.source})
+
+    async def attributions(self, source_ids: Iterable[str]) -> list[Attribution]:
+        """The attributions due, remembering which sources were cited."""
+        self.cited = frozenset(source_ids)
+        return await super().attributions(self.cited)
+
+
+def _update(
+    *stops: StopUpdate, trip_id: str = "2612-2026", measured_at: datetime = MEASURED
+) -> RunUpdate:
+    return RunUpdate(
+        trip_id=trip_id, service_date=date(2026, 12, 1), measured_at=measured_at, stops=stops
+    )
+
+
+DELAYED = LiveFeed(
+    created_at=MEASURED,
+    updates=(
+        _update(
+            StopUpdate(
+                sequence=1, stop_id=None, kind=StopUpdateKind.TIMES, departure=StatedDelay(300)
+            )
+        ),
+    ),
+)
+
+
+def _live(
+    *outcomes: LiveFeed | Exception,
+    registry: Registry | None = None,
+    clock: Clock | None = None,
+) -> LiveData:
+    """Live data from one synthetic feed, polled once for each outcome."""
+    moment = clock or Clock(NOW)
+    poller = LiveFeedPoller(
+        LIVE,
+        Reader(*outcomes),
+        registry or Registry(LIVE.source),
+        clock=moment,
+        sleep=never,
+        random=lambda: 0.0,
+    )
+    for _ in outcomes:
+        asyncio.run(poller.poll())
+    return LiveData([poller], clock=moment)
+
+
+def _live_run(client: TestClient) -> dict[str, object]:
+    (run,) = client.get("/api/v1/train-runs", params=TRAIN_RUNS).json()["runs"]
+    live: dict[str, object] = run["live"]
+    return live
+
+
+def test_without_live_feeds_runs_keep_their_schedule(api: TestClient) -> None:
+    assert _live_run(api) == {
+        "value": None,
+        "provenance": None,
+        "unknown_reason": "No live source is configured for timetable 'trenord-gtfs': "
+        "times are scheduled.",
+    }
+    assert api.get("/api/v1/live-feeds").json() == {"feeds": []}
+
+
+def test_runs_carry_fresh_live_times_with_their_source(memory: InMemory) -> None:
+    repository = Shown(memory.data)
+    client = _client(repository, live=_live(DELAYED))
+
+    body = client.get("/api/v1/train-runs", params=TRAIN_RUNS).json()
+
+    (run,) = body["runs"]
+    assert run["calls"][0]["departure"] == "2026-12-01T22:50:00Z", "the schedule stays"
+    assert run["live"]["value"] == {
+        "freshness": "fresh",
+        "age_s": 30,
+        "cancelled": False,
+        "calls": [
+            {
+                "sequence": 1,
+                "state": "expected",
+                "arrival": None,
+                "departure": {"expected": "2026-12-01T22:55:00Z", "delay_s": 300, "stated": True},
+            },
+            {
+                "sequence": 2,
+                "state": "expected",
+                "arrival": {"expected": "2026-12-01T23:45:00Z", "delay_s": 300, "stated": False},
+                "departure": None,
+            },
+        ],
+    }
+    provenance = run["live"]["provenance"]
+    assert (provenance["source"], provenance["status"]) == ("synthetic-live", "observed")
+    assert provenance["observed_at"] == "2026-11-29T11:59:30Z"
+    assert provenance["valid_until"] == "2026-11-29T12:01:30Z"
+    assert provenance["retrieved_at"] == "2026-11-29T12:00:00Z"
+    assert provenance["note"].startswith("Expected times published by the source")
+    assert repository.cited == {"trenord-gtfs", "synthetic-live"}
+
+
+def test_stale_live_data_are_shown_with_their_age(memory: InMemory) -> None:
+    clock = Clock(NOW)
+    live = _live(DELAYED, clock=clock)
+    clock.now = NOW + timedelta(minutes=5)
+
+    value = _live_run(_client(Shown(memory.data), live=live))["value"]
+
+    assert isinstance(value, dict)
+    assert (value["freshness"], value["age_s"]) == ("stale", 330)
+
+
+def test_a_cancelled_run_is_reported_as_such(memory: InMemory) -> None:
+    cancelled = LiveFeed(created_at=MEASURED, updates=(replace(_update(), cancelled=True),))
+
+    value = _live_run(_client(Shown(memory.data), live=_live(cancelled)))["value"]
+
+    assert value == {"freshness": "fresh", "age_s": 30, "cancelled": True, "calls": []}
+
+
+@pytest.mark.parametrize(
+    ("live", "reason"),
+    [
+        (_live, "'synthetic-live' has not been read yet. Times are scheduled."),
+        (
+            lambda: _live(DELAYED, registry=Registry(LIVE.source, enabled=False)),
+            "'synthetic-live' is not enabled in the source registry.",
+        ),
+        (
+            lambda: _live(DELAYED, registry=Registry(LIVE.source, readable=False)),
+            "The source registry cannot be read",
+        ),
+        (
+            lambda: _live(LiveSourceError(FailureKind.UNAVAILABLE, "status 503")),
+            "has no valid data (last failure: unavailable)",
+        ),
+        (
+            lambda: _live(LiveFeed(created_at=MEASURED, updates=(_update(trip_id="other"),))),
+            (
+                "no update for this run: times are scheduled, which does not mean that the run "
+                "is on time"
+            ),
+        ),
+        (
+            lambda: _live(
+                LiveFeed(
+                    created_at=MEASURED,
+                    updates=(
+                        _update(StopUpdate(sequence=9, stop_id=None, kind=StopUpdateKind.SKIPPED)),
+                    ),
+                )
+            ),
+            "refused: trip '2612-2026' has no call with stop sequence 9",
+        ),
+        (
+            lambda: _live(
+                LiveFeed(
+                    created_at=MEASURED, updates=(_update(measured_at=NOW - timedelta(hours=1)),)
+                )
+            ),
+            "refused: it is older than RailSpot may keep data of 'synthetic-live'",
+        ),
+    ],
+    ids=["waiting", "not-enabled", "registry", "failure", "no-update", "misfit", "expired"],
+)
+def test_runs_say_why_they_have_no_live_data(
+    memory: InMemory, live: Callable[[], LiveData], reason: str
+) -> None:
+    unknown = _live_run(_client(Shown(memory.data), live=live()))
+
+    assert unknown["value"] is None
+    assert reason in str(unknown["unknown_reason"])
+
+
+def test_live_data_of_sources_not_authorized_for_display_are_withheld(memory: InMemory) -> None:
+    unknown = _live_run(_client(memory, live=_live(DELAYED)))
+
+    assert str(unknown["unknown_reason"]).startswith("Withheld: RailSpot may not show data")
+
+
+def test_live_feeds_report_their_state(memory: InMemory) -> None:
+    client = _client(memory, live=_live(LiveSourceError(FailureKind.UNAVAILABLE, "x"), DELAYED))
+
+    assert client.get("/api/v1/live-feeds").json() == {
+        "feeds": [
+            {
+                "source": "synthetic-live",
+                "timetable": "trenord-gtfs",
+                "state": "available",
+                "created_at": "2026-11-29T11:59:30Z",
+                "retrieved_at": "2026-11-29T12:00:00Z",
+                "freshness": "fresh",
+                "age_s": 30,
+                "updates": 1,
+                "unused": 0,
+                "rejected": 0,
+                "last_attempt_at": "2026-11-29T12:00:00Z",
+                "last_failure": None,
+                "consecutive_failures": 0,
+                "circuit": "closed",
+            }
+        ]
+    }
+
+
+def test_a_poller_that_stops_by_itself_is_logged(
+    memory: InMemory, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.ERROR)
+    poller = LiveFeedPoller(
+        LIVE,
+        Reader(RuntimeError("defect")),
+        Registry(LIVE.source),
+        clock=lambda: NOW,
+        sleep=never,
+        random=lambda: 0.0,
+    )
+
+    with _client(memory, live=LiveData([poller], clock=lambda: NOW)) as client:
+        client.get("/health")
+
+    assert [record.getMessage() for record in caplog.records] == ["Live feed poller stopped"]
+
+
+def test_a_train_run_answer_has_one_live_answer_per_run() -> None:
+    with pytest.raises(DomainError, match="1 runs need as many live answers, got 0"):
+        TrainRunAnswer(
+            number="2612",
+            service_date=date(2026, 12, 1),
+            runs=(run_on(TRIP, date(2026, 12, 1), ROME, TIMETABLE.provenance()),),
+            live=(),
+            timetables=(TIMETABLE,),
+            attributions=(),
+        )

@@ -14,6 +14,15 @@ Polling (provider contract §3)
 Keeping data (provider contract §5)
     A poller keeps only the last valid feed, in memory, and drops it once it is older than the
     period RailSpot may keep the source's data.
+
+Using data (provider contract §2 and §5)
+    A run takes the live data of the feed configured for its timetable. They are shown only from
+    a feed the registry enables and the display policy allows, with their source, the instant the
+    source measured them and their freshness; a stale update is shown with its age and is never
+    used as live. Whenever there are no usable live data, the run keeps its scheduled times and the
+    answer says why: no feed is configured, the source is not enabled, it has no valid data, it has
+    no update for the run (which does not mean that the run is on time), or the update does not
+    fit the run's timetable.
 """
 
 import logging
@@ -21,13 +30,17 @@ from dataclasses import dataclass
 from datetime import timedelta
 from enum import StrEnum
 from typing import Protocol
-lazy from collections.abc import Awaitable, Callable
+lazy from collections.abc import Awaitable, Callable, Iterable
 lazy from datetime import datetime
 
 from railspot_api.application.errors import UnavailableError
 from railspot_api.domain.errors import DomainError
-from railspot_api.domain.live import Freshness
-lazy from railspot_api.domain.live import FreshnessPolicy, LiveFeed
+from railspot_api.domain.live import Freshness, age_of, apply_update
+from railspot_api.domain.provenance import Known, Provenance, Status, Unknown, Validation
+lazy from railspot_api.application.display import DisplayPolicy
+lazy from railspot_api.domain.live import FreshnessPolicy, LiveFeed, LiveRun, RunUpdate
+lazy from railspot_api.domain.provenance import Sourced
+lazy from railspot_api.domain.timetable import TrainRun
 
 logger = logging.getLogger(__name__)
 
@@ -286,3 +299,130 @@ class LiveFeedPoller:
             consecutive_failures=self._failures,
             circuit=self._circuit,
         )
+
+
+LIVE_NOTE = (
+    "Expected times published by the source: estimates that change as the run goes on. Times "
+    "of later calls may be propagated from an earlier one, as GTFS-Realtime defines; a stale "
+    "update is shown with its age and never used as live."
+)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class LiveRunView:
+    """What a live update says about a run, with its freshness and age when answered."""
+
+    freshness: Freshness
+    age: timedelta
+    run: LiveRun
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class FeedStatus:
+    """A configured feed, with the freshness and age of its kept feed when answered."""
+
+    report: FeedReport
+    freshness: Freshness | None
+    age: timedelta | None
+
+
+class LiveData:
+    """The live data the use cases may use: the kept feeds of the configured pollers."""
+
+    def __init__(self, pollers: Iterable[LiveFeedPoller], *, clock: Callable[[], datetime]) -> None:
+        """Serve the feeds of ``pollers``, one per timetable."""
+        self.pollers = tuple(pollers)
+        self._by_timetable = {poller.config.timetable: poller for poller in self.pollers}
+        self._clock = clock
+
+    def feeds(self) -> list[FeedStatus]:
+        """Every configured feed, ordered by source id."""
+        now = self._clock()
+        statuses: list[FeedStatus] = []
+        for poller in sorted(self.pollers, key=lambda p: p.config.source):
+            report = poller.report()
+            created = None if report.feed is None else report.feed.created_at
+            statuses.append(
+                FeedStatus(
+                    report=report,
+                    freshness=None
+                    if created is None
+                    else report.config.freshness.freshness(created, now),
+                    age=None if created is None else age_of(created, now),
+                )
+            )
+        return statuses
+
+    def of_run(self, run: TrainRun, policy: DisplayPolicy) -> Sourced[LiveRunView]:
+        """What the live data say about ``run``, or why they say nothing (module documentation)."""
+        timetable = run.provenance.source
+        poller = self._by_timetable.get(timetable)
+        if poller is None:
+            return Unknown(
+                f"No live source is configured for timetable {timetable!r}: times are scheduled."
+            )
+        return self._from(poller.report(), run, policy)
+
+    def _from(
+        self, report: FeedReport, run: TrainRun, policy: DisplayPolicy
+    ) -> Sourced[LiveRunView]:
+        source = report.config.source
+        if report.feed is None or report.retrieved_at is None:
+            return Unknown(f"{_absence(report)} Times are scheduled.")
+        if not policy.allows(source):
+            return Unknown(
+                f"Withheld: RailSpot may not show data of source {source!r}. Times are scheduled."
+            )
+        update = report.feed.update_of(run.trip_id, run.service_date)
+        if update is None:
+            return Unknown(
+                f"The live data of {source!r} have no update for this run: times are scheduled, "
+                "which does not mean that the run is on time."
+            )
+        now = self._clock()
+        freshness = report.config.freshness.freshness(update.measured_at, now)
+        try:
+            live = _applied(run, update, freshness, source)
+        except DomainError as error:
+            return Unknown(
+                f"The live update of this run was refused: {error}. Times are scheduled."
+            )
+        return Known(
+            LiveRunView(freshness=freshness, age=age_of(update.measured_at, now), run=live),
+            Provenance(
+                source=source,
+                retrieved_at=report.retrieved_at,
+                status=Status.OBSERVED,
+                observed_at=update.measured_at,
+                valid_until=update.measured_at + report.config.freshness.current_for,
+                validation=Validation.UNVERIFIED,
+                note=LIVE_NOTE,
+            ),
+        )
+
+
+def _applied(run: TrainRun, update: RunUpdate, freshness: Freshness, source: str) -> LiveRun:
+    """The live state of ``run`` under ``update``, unless the update is too old to keep.
+
+    Raises:
+        DomainError: if the update is too old, or does not fit the run.
+    """
+    if freshness is Freshness.EXPIRED:
+        message = f"it is older than RailSpot may keep data of {source!r}"
+        raise DomainError(message)
+    return apply_update(run, update)
+
+
+def _absence(report: FeedReport) -> str:
+    """Why a configured feed gives no data now."""
+    source = report.config.source
+    match report.state:
+        case FeedState.NOT_ENABLED:
+            return f"The live source {source!r} is not enabled in the source registry."
+        case FeedState.REGISTRY_UNAVAILABLE:
+            return "The source registry cannot be read, so no live source is read."
+        case FeedState.WAITING:
+            return f"The live source {source!r} has not been read yet."
+        case _:
+            failure = "none" if report.last_failure is None else report.last_failure.value
+            return f"The live source {source!r} has no valid data (last failure: {failure})."

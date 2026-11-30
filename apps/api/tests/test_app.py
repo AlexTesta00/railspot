@@ -45,6 +45,7 @@ def test_operation_ids_are_the_endpoint_function_names(settings: Settings) -> No
         "get_station_platforms",
         "find_station_path",
         "find_connections",
+        "list_live_feeds",
     ]
 
 
@@ -71,3 +72,26 @@ def test_app_factory_emits_a_structured_startup_record(
     assert record["message"] == "RailSpot API configured"
     assert record["environment"] == "staging"
     assert record["release_version"] == "0.0.1"
+
+
+def test_configured_feeds_are_polled_in_the_background_and_stopped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without a database the registry cannot be read, so the feed is never fetched."""
+    feed = {
+        "source": "trenord-e015",
+        "timetable": "trenord-gtfs",
+        "format": "gtfs-realtime",
+        "url": "https://feeds.example.test/trip-updates",
+        "refresh_every_s": 30,
+        "current_for_s": 120,
+        "kept_for_s": 1_800,
+    }
+    monkeypatch.setenv("RAILSPOT_LIVE_FEEDS", json.dumps([feed]))
+
+    with TestClient(create_app(Settings())) as client:
+        (status,) = client.get("/api/v1/live-feeds").json()["feeds"]
+
+    assert status["source"] == "trenord-e015"
+    assert status["state"] in {"waiting", "registry-unavailable"}
+    assert status["last_attempt_at"] is None, "no request was sent"
