@@ -13,6 +13,14 @@ export type ArrivalConnectionsModel = {
     run: TrainRunSummaryModel;
     call: CallModel;
     /**
+     * Live state of the arrival, or why there is none.
+     */
+    live: SourcedLiveCall;
+    /**
+     * The arrival the windows are measured from; when it does not take place, there is no connection.
+     */
+    arrival: TimeUsedModel;
+    /**
      * Connections
      */
     connections: Array<ConnectionModel>;
@@ -222,7 +230,7 @@ export type CoachPositionsModel = {
 /**
  * ConnectionList
  *
- * The connections of the runs of a number at a station, on schedule.
+ * The connections of the runs of a number at a station.
  */
 export type ConnectionList = {
     /**
@@ -278,6 +286,20 @@ export type ConnectionModel = {
      * Scheduled departure minus scheduled arrival.
      */
     scheduled_window_s: number;
+    /**
+     * Live state of the departure, or why there is none.
+     */
+    live: SourcedLiveCall;
+    /**
+     * The departure the window is measured to.
+     */
+    departure: TimeUsedModel;
+    /**
+     * Window S
+     *
+     * Departure minus arrival on the times used; null when the departure does not take place.
+     */
+    window_s: number | null;
     assessment: SourcedWalkAssessment;
 };
 
@@ -530,6 +552,34 @@ export type LiveCallModel = {
     state: CallLiveState;
     arrival: LiveEventModel | null;
     departure: LiveEventModel | null;
+};
+
+/**
+ * LiveCallStateModel
+ *
+ * What a live update says about one call of a run.
+ */
+export type LiveCallStateModel = {
+    /**
+     * fresh: usable as live; stale: shown with its age, never to be used as live.
+     */
+    freshness: Freshness;
+    /**
+     * Age S
+     *
+     * Seconds since the source measured the run's progress.
+     */
+    age_s: number;
+    /**
+     * Cancelled
+     *
+     * The live data cancel the whole run.
+     */
+    cancelled: boolean;
+    /**
+     * Null when the run is cancelled.
+     */
+    call: LiveCallModel | null;
 };
 
 /**
@@ -941,6 +991,20 @@ export type SourcedGeometry = {
 };
 
 /**
+ * SourcedLiveCall
+ *
+ * The live state of a call with its provenance, or null with the reason there is none.
+ */
+export type SourcedLiveCall = {
+    value: LiveCallStateModel | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
  * SourcedLiveRun
  *
  * The live state of a run with its provenance, or null with the reason there is none.
@@ -1278,6 +1342,13 @@ export type StoppingPositionModel = {
 };
 
 /**
+ * TimeBasis
+ *
+ * Which time of an arrival or a departure a window is measured from.
+ */
+export type TimeBasis = 'scheduled' | 'live';
+
+/**
  * TimeRangeModel
  *
  * A range of durations, in seconds.
@@ -1291,6 +1362,24 @@ export type TimeRangeModel = {
      * Upper S
      */
     upper_s: number;
+};
+
+/**
+ * TimeUsedModel
+ *
+ * The time of an arrival or a departure a window is measured from.
+ */
+export type TimeUsedModel = {
+    /**
+     * Instant
+     *
+     * Null when the live data say the train does not call (cancelled or skipped).
+     */
+    instant: string | null;
+    /**
+     * scheduled, or live: the expected time of fresh live data.
+     */
+    basis: TimeBasis;
 };
 
 /**
@@ -1521,7 +1610,7 @@ export type ValidationError = {
 /**
  * WalkAssessmentModel
  *
- * How the walk of a connection compares with its scheduled window.
+ * How the walk of a connection compares with its window.
  */
 export type WalkAssessmentModel = {
     /**
@@ -1533,11 +1622,11 @@ export type WalkAssessmentModel = {
      */
     walking_time: TimeRangeModel;
     /**
-     * What remains of the scheduled window after the walk; below zero, it does not fit.
+     * What remains of the window after the walk; below zero, it does not fit.
      */
     margin: TimeRangeModel;
     /**
-     * fits: on schedule whatever the platforms; depends: on the platforms or the pace; too-short: not even between the nearest platforms. Never a guarantee.
+     * fits: on the times used whatever the platforms; depends: on the platforms or the pace; too-short: not even between the nearest platforms. Never a guarantee.
      */
     state: ConnectionState;
     /**

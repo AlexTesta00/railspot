@@ -267,6 +267,7 @@ def _client(
             stations=repository,
             layouts=repository,
             sources=repository,
+            live=live,
             speeds=WALKING_SPEEDS,
             clock=lambda: NOW,
         ),
@@ -1237,3 +1238,148 @@ def test_a_train_run_answer_has_one_live_answer_per_run() -> None:
             timetables=(TIMETABLE,),
             attributions=(),
         )
+
+
+LIVE_CONNECTIONS = LiveFeed(
+    created_at=MEASURED,
+    updates=(
+        _update(
+            StopUpdate(
+                sequence=2, stop_id=None, kind=StopUpdateKind.TIMES, arrival=StatedDelay(1_500)
+            ),
+            trip_id="3001-2026",
+        ),
+        _update(
+            StopUpdate(
+                sequence=1, stop_id=None, kind=StopUpdateKind.TIMES, departure=StatedDelay(420)
+            ),
+            trip_id="3003-2026",
+        ),
+        replace(_update(trip_id="3009-2026"), cancelled=True),
+    ),
+)
+"""3001 arrives 25 minutes late at Rimini, 3003 leaves 7 minutes late, 3009 is cancelled."""
+
+
+def test_connections_use_fresh_live_times(memory: InMemory, tmp_path: Path) -> None:
+    repository = Shown(memory.data, CONNECTING_TRIPS)
+    repository.layouts = _with_layout(memory, tmp_path).layouts
+    client = _client(repository, live=_live(LIVE_CONNECTIONS))
+
+    body = client.get("/api/v1/connections", params=CONNECTIONS).json()
+
+    assert body["notice"].startswith("Expected times of fresh live data where shown")
+    [arrival] = body["arrivals"]
+    assert arrival["arrival"] == {"instant": "2026-12-01T09:45:00Z", "basis": "live"}
+    assert arrival["live"]["value"]["call"]["arrival"]["delay_s"] == 1_500
+    connections = arrival["connections"]
+    assert [c["run"]["numbers"] for c in connections] == [["3003"], ["3009"], ["3005"], ["3007"]]
+    assert [c["scheduled_window_s"] for c in connections] == [240.0, 30.0, 1800.0, 4800.0]
+    assert [c["window_s"] for c in connections] == [-840.0, None, 300.0, 3300.0]
+    assert [c["departure"]["basis"] for c in connections] == [
+        "live",
+        "live",
+        "scheduled",
+        "scheduled",
+    ], "3005 has no live update and keeps its schedule; 3007 is reached only through the delay"
+    late, cancelled, mixed, reached = connections
+    assert late["assessment"]["value"]["state"] == "too-short", "the delay breaks it"
+    assert late["assessment"]["provenance"]["note"].startswith("Computed by RailSpot from the")
+    assert cancelled["departure"] == {"instant": None, "basis": "live"}
+    assert cancelled["assessment"] == {
+        "value": None,
+        "provenance": None,
+        "unknown_reason": "No connection: the live data cancel this run.",
+    }
+    assert mixed["live"]["unknown_reason"].startswith("The live data of 'synthetic-live' have no")
+    assert mixed["assessment"]["value"]["state"] == "depends"
+    assert mixed["assessment"]["provenance"]["note"].startswith("Computed by RailSpot from the")
+    assert reached["assessment"]["value"]["state"] == "fits"
+    assert "synthetic-live" in repository.cited
+
+
+@pytest.mark.parametrize(
+    "update",
+    [
+        replace(_update(trip_id="3001-2026"), cancelled=True),
+        _update(
+            StopUpdate(sequence=2, stop_id=None, kind=StopUpdateKind.SKIPPED), trip_id="3001-2026"
+        ),
+        _update(
+            StopUpdate(sequence=1, stop_id=None, kind=StopUpdateKind.SKIPPED),
+            trip_id="3003-2026",
+        ),
+    ],
+    ids=["arrival-cancelled", "arrival-skipped", "departure-skipped"],
+)
+def test_calls_the_live_data_rule_out_have_no_connection(
+    memory: InMemory, update: RunUpdate
+) -> None:
+    feed = LiveFeed(created_at=MEASURED, updates=(update,))
+    client = _client(Shown(memory.data, CONNECTING_TRIPS), live=_live(feed))
+
+    [arrival] = client.get("/api/v1/connections", params=CONNECTIONS).json()["arrivals"]
+
+    if update.trip_id == "3001-2026":
+        assert arrival["arrival"] == {"instant": None, "basis": "live"}
+        assert arrival["connections"] == []
+    else:
+        skipped = next(c for c in arrival["connections"] if c["run"]["numbers"] == ["3003"])
+        assert skipped["window_s"] is None
+        assert skipped["assessment"]["unknown_reason"] == (
+            "No connection: the live data say that the train will not stop here."
+        )
+
+
+def test_stale_live_data_leave_connections_on_schedule(memory: InMemory) -> None:
+    clock = Clock(NOW)
+    live = _live(LIVE_CONNECTIONS, clock=clock)
+    clock.now = NOW + timedelta(minutes=5)
+    client = _client(Shown(memory.data, CONNECTING_TRIPS), live=live)
+
+    body = client.get("/api/v1/connections", params=CONNECTIONS).json()
+
+    assert body["notice"].startswith("On schedule only")
+    [arrival] = body["arrivals"]
+    assert arrival["arrival"] == {"instant": "2026-12-01T09:20:00Z", "basis": "scheduled"}
+    assert arrival["live"]["value"]["freshness"] == "stale"
+    assert [c["window_s"] for c in arrival["connections"]] == [30.0, 240.0, 1800.0]
+
+
+def test_departures_outside_both_windows_and_calls_without_live_times(memory: InMemory) -> None:
+    loop = _trip(
+        "3011",
+        [
+            ("S20", "Rimini", RIMINI_STOP, None, "10:30:00"),
+            ("S10", "Riccione", RICCIONE_STOP, "10:45:00", "10:46:00"),
+            ("S20", "Rimini", RIMINI_STOP, "11:05:00", None),
+        ],
+    )
+    feed = LiveFeed(
+        created_at=MEASURED,
+        updates=(
+            _update(
+                StopUpdate(
+                    sequence=2, stop_id=None, kind=StopUpdateKind.TIMES, arrival=StatedDelay(1_500)
+                ),
+                trip_id="3001-2026",
+            ),
+            replace(_update(trip_id="3007-2026"), cancelled=True),
+            _update(
+                StopUpdate(
+                    sequence=2, stop_id=None, kind=StopUpdateKind.TIMES, arrival=StatedDelay(60)
+                ),
+                trip_id="3005-2026",
+            ),
+        ),
+    )
+    client = _client(Shown(memory.data, (*CONNECTING_TRIPS, loop)), live=_live(feed))
+
+    [arrival] = client.get("/api/v1/connections", params=CONNECTIONS).json()["arrivals"]
+
+    numbers = [c["run"]["numbers"][0] for c in arrival["connections"]]
+    assert numbers == ["3009", "3003", "3011", "3005"], "3007 is cancelled and was not due anyway"
+    assert [c["window_s"] for c in arrival["connections"]] == [-1470.0, -1260.0, -900.0, 300.0]
+    no_time = arrival["connections"][3]
+    assert no_time["live"]["value"]["call"]["state"] == "no-data"
+    assert no_time["departure"] == {"instant": "2026-12-01T09:50:00Z", "basis": "scheduled"}

@@ -38,7 +38,7 @@ from railspot_api.domain.errors import DomainError
 from railspot_api.domain.live import Freshness, age_of, apply_update
 from railspot_api.domain.provenance import Known, Provenance, Status, Unknown, Validation
 lazy from railspot_api.application.display import DisplayPolicy
-lazy from railspot_api.domain.live import FreshnessPolicy, LiveFeed, LiveRun, RunUpdate
+lazy from railspot_api.domain.live import FreshnessPolicy, LiveCall, LiveFeed, LiveRun, RunUpdate
 lazy from railspot_api.domain.provenance import Sourced
 lazy from railspot_api.domain.timetable import TrainRun
 
@@ -315,6 +315,33 @@ class LiveRunView:
     freshness: Freshness
     age: timedelta
     run: LiveRun
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class LiveCallView:
+    """What a live update says about one call of a run, with its freshness and age."""
+
+    freshness: Freshness
+    age: timedelta
+    cancelled: bool
+    call: LiveCall | None
+    """The live state of the call; none when the run is cancelled."""
+
+
+def call_view(live: Sourced[LiveRunView], sequence: int) -> Sourced[LiveCallView]:
+    """What ``live`` says about the call with stop sequence ``sequence``."""
+    if not isinstance(live, Known):
+        return live
+    view = live.value
+    return Known(
+        LiveCallView(
+            freshness=view.freshness,
+            age=view.age,
+            cancelled=view.run.cancelled,
+            call=view.run.at(sequence),
+        ),
+        live.provenance,
+    )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

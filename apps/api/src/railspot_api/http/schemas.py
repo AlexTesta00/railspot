@@ -10,6 +10,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from railspot_api.application.connections import TimeBasis
 from railspot_api.application.live import Circuit, FailureKind, FeedState
 from railspot_api.domain.coverage import CoverageStatus, Dimension
 from railspot_api.domain.live import CallLiveState, Freshness
@@ -31,8 +32,8 @@ from railspot_api.domain.timetable import Mode
 from railspot_api.domain.transfer import ConnectionState
 lazy from railspot_api.application.catalogue import Attribution, StationMatch
 lazy from railspot_api.application.coach_positions import CoachPositionsAnswer
-lazy from railspot_api.application.connections import Connection, ConnectionsAnswer
-lazy from railspot_api.application.live import FeedStatus, LiveRunView
+lazy from railspot_api.application.connections import Connection, ConnectionsAnswer, TimeUsed
+lazy from railspot_api.application.live import FeedStatus, LiveCallView, LiveRunView
 lazy from railspot_api.application.station_layout import PathAnswer, PlatformsAnswer, WalkingPath
 lazy from railspot_api.application.timetable import Timetable, TrainRunAnswer
 lazy from railspot_api.domain.coverage import CoverageRegister
@@ -980,6 +981,10 @@ CONNECTION_NOTICE = (
     "On schedule only: delays are not known, time on stairs, escalators and lifts is not "
     "included, and no connection is guaranteed."
 )
+LIVE_CONNECTION_NOTICE = (
+    "Expected times of fresh live data where shown, the schedule elsewhere: estimates change, "
+    "time on stairs, escalators and lifts is not included, and no connection is guaranteed."
+)
 
 
 class TimeRangeModel(_Model):
@@ -990,19 +995,18 @@ class TimeRangeModel(_Model):
 
 
 class WalkAssessmentModel(_Model):
-    """How the walk of a connection compares with its scheduled window."""
+    """How the walk of a connection compares with its window."""
 
     distance: IntervalModel = Field(
         description="Shortest and longest walk between any two platforms of the station, in m."
     )
     walking_time: TimeRangeModel = Field(description="Walking time over that distance.")
     margin: TimeRangeModel = Field(
-        description="What remains of the scheduled window after the walk; below zero, it does "
-        "not fit."
+        description="What remains of the window after the walk; below zero, it does not fit."
     )
     state: ConnectionState = Field(
-        description="fits: on schedule whatever the platforms; depends: on the platforms or the "
-        "pace; too-short: not even between the nearest platforms. Never a guarantee."
+        description="fits: on the times used whatever the platforms; depends: on the platforms "
+        "or the pace; too-short: not even between the nearest platforms. Never a guarantee."
     )
     platform_pairs: int
     unconnected_pairs: int = Field(description="Pairs of platforms the map connects with no walk.")
@@ -1016,12 +1020,70 @@ class SourcedWalkAssessment(_Model):
     unknown_reason: str | None = None
 
 
+class LiveCallStateModel(_Model):
+    """What a live update says about one call of a run."""
+
+    freshness: Freshness = Field(
+        description="fresh: usable as live; stale: shown with its age, never to be used as live."
+    )
+    age_s: int = Field(description="Seconds since the source measured the run's progress.")
+    cancelled: bool = Field(description="The live data cancel the whole run.")
+    call: LiveCallModel | None = Field(description="Null when the run is cancelled.")
+
+
+class SourcedLiveCall(_Model):
+    """The live state of a call with its provenance, or null with the reason there is none."""
+
+    value: LiveCallStateModel | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+    @classmethod
+    def of(cls, sourced: Sourced[LiveCallView]) -> Self:
+        """Render the live state of a call."""
+        match sourced:
+            case Known(value=view, provenance=provenance):
+                return cls(
+                    value=LiveCallStateModel(
+                        freshness=view.freshness,
+                        age_s=int(view.age.total_seconds()),
+                        cancelled=view.cancelled,
+                        call=None if view.call is None else LiveCallModel.of(view.call),
+                    ),
+                    provenance=ProvenanceModel.of(provenance),
+                )
+            case Unknown(reason=reason):
+                return cls(value=None, unknown_reason=reason)
+
+
+class TimeUsedModel(_Model):
+    """The time of an arrival or a departure a window is measured from."""
+
+    instant: datetime | None = Field(
+        description="Null when the live data say the train does not call (cancelled or skipped)."
+    )
+    basis: TimeBasis = Field(
+        description="scheduled, or live: the expected time of fresh live data."
+    )
+
+    @classmethod
+    def of(cls, used: TimeUsed) -> Self:
+        """Render a time used."""
+        return cls(instant=used.instant, basis=used.basis)
+
+
 class ConnectionModel(_Model):
     """A departure that follows the arrival."""
 
     run: TrainRunSummaryModel
     call: CallModel
     scheduled_window_s: float = Field(description="Scheduled departure minus scheduled arrival.")
+    live: SourcedLiveCall = Field(description="Live state of the departure, or why there is none.")
+    departure: TimeUsedModel = Field(description="The departure the window is measured to.")
+    window_s: float | None = Field(
+        description="Departure minus arrival on the times used; null when the departure does "
+        "not take place."
+    )
     assessment: SourcedWalkAssessment
 
     @classmethod
@@ -1048,7 +1110,10 @@ class ConnectionModel(_Model):
         return cls(
             run=TrainRunSummaryModel.of(connection.run),
             call=CallModel.of(connection.call),
-            scheduled_window_s=connection.window_s,
+            scheduled_window_s=connection.scheduled_window_s,
+            live=SourcedLiveCall.of(connection.live),
+            departure=TimeUsedModel.of(connection.departure),
+            window_s=connection.window_s,
             assessment=assessment,
         )
 
@@ -1058,6 +1123,11 @@ class ArrivalConnectionsModel(_Model):
 
     run: TrainRunSummaryModel
     call: CallModel
+    live: SourcedLiveCall = Field(description="Live state of the arrival, or why there is none.")
+    arrival: TimeUsedModel = Field(
+        description="The arrival the windows are measured from; when it does not take place, "
+        "there is no connection."
+    )
     connections: list[ConnectionModel]
 
 
@@ -1076,7 +1146,7 @@ class SourcedSpeedRange(_Model):
 
 
 class ConnectionList(_Model):
-    """The connections of the runs of a number at a station, on schedule."""
+    """The connections of the runs of a number at a station."""
 
     number: str = Field(description="The number searched, in canonical form.")
     service_date: date
@@ -1096,7 +1166,7 @@ class ConnectionList(_Model):
             service_date=answer.service_date,
             station_id=answer.station_id,
             window_minutes=answer.window_minutes,
-            notice=CONNECTION_NOTICE,
+            notice=LIVE_CONNECTION_NOTICE if answer.uses_live_times else CONNECTION_NOTICE,
             walking_speeds=SourcedSpeedRange(
                 value=SpeedRangeModel(
                     slow_m_s=answer.speeds.value.slow_m_s, fast_m_s=answer.speeds.value.fast_m_s
@@ -1107,6 +1177,8 @@ class ConnectionList(_Model):
                 ArrivalConnectionsModel(
                     run=TrainRunSummaryModel.of(arrival.run),
                     call=CallModel.of(arrival.call),
+                    live=SourcedLiveCall.of(arrival.live),
+                    arrival=TimeUsedModel.of(arrival.arrival),
                     connections=[ConnectionModel.of(c) for c in arrival.connections],
                 )
                 for arrival in answer.arrivals
