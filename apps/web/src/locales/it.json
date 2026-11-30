@@ -117,7 +117,27 @@
     "stairs": "Nessuna scala | Una scala | {n} scale",
     "escalators": "Nessuna scala mobile | Una scala mobile | {n} scale mobili",
     "lifts": "Nessun ascensore | Un ascensore | {n} ascensori",
-    "note": "Percorso lungo le vie pedonali della mappa OpenStreetMap, non verificato sul posto; non attraversa mai i binari. Il tempo a piedi dipende dal tuo passo e non è incluso."
+    "note": "Percorso lungo le vie pedonali della mappa OpenStreetMap, non verificato sul posto; non attraversa mai i binari. Il tempo a piedi dipende dal tuo passo e non è incluso.",
+    "route": {
+      "heading": "Passo per passo",
+      "walk": "Cammina per {length} m",
+      "along": "Cammina per {length} m lungo il marciapiede del binario {tracks} | Cammina per {length} m lungo il marciapiede dei binari {tracks}",
+      "underpass": "Cammina per {length} m nel sottopassaggio",
+      "overpass": "Cammina per {length} m sul sovrappasso",
+      "stairs": {
+        "up": "Sali le scale",
+        "down": "Scendi le scale",
+        "unknown": "Prendi le scale"
+      },
+      "escalator": {
+        "up": "Sali con la scala mobile",
+        "down": "Scendi con la scala mobile",
+        "unknown": "Prendi la scala mobile"
+      },
+      "lift": "Prendi l'ascensore",
+      "arrival": "Sei al binario {track}.",
+      "start": "Il percorso parte dal punto del marciapiede del binario {track} più vicino al primo passo: cerca le indicazioni per scale, ascensori o sottopassaggio."
+    }
   },
   "trains": {
     "search": {

@@ -7,6 +7,7 @@ import { walk } from "@/api/railspot";
 import ProvenanceNote from "@/components/ProvenanceNote.vue";
 import ResultState from "@/components/ResultState.vue";
 import UnknownValue from "@/components/UnknownValue.vue";
+import WalkRoute from "@/components/station/WalkRoute.vue";
 import { useRequest } from "@/composables/useRequest";
 import { wholeNumber } from "@/format";
 
@@ -76,6 +77,12 @@ async function find(): Promise<void> {
             <li>{{ t("walk.escalators", data.path.value.escalators) }}</li>
             <li>{{ t("walk.lifts", data.path.value.lifts) }}</li>
           </ul>
+          <WalkRoute
+            v-if="data.path.value.steps.length > 0"
+            :steps="data.path.value.steps"
+            :from="data.from_track"
+            :to="data.to_track"
+          />
         </template>
       </div>
       <p class="hint">{{ t("walk.note") }}</p>

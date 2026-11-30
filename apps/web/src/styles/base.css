@@ -363,6 +363,49 @@ fieldset {
   border-bottom: 1px solid var(--rs-color-border);
 }
 
+/* A walk step by step: numbered steps, the arrival marked in giallo segnale. */
+.walk-route__steps {
+  margin: var(--rs-space-2) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: walk-step;
+  border: 1px solid var(--rs-color-border);
+  border-radius: var(--rs-radius-md);
+  background: var(--rs-color-surface);
+}
+
+.walk-route__steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--rs-space-3);
+  min-height: var(--rs-size-target);
+  padding: var(--rs-space-2) var(--rs-space-3);
+  border-bottom: 1px solid var(--rs-color-border);
+  counter-increment: walk-step;
+}
+
+.walk-route__steps li:last-child {
+  border-bottom: 0;
+}
+
+.walk-route__steps li::before {
+  content: counter(walk-step);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--rs-radius-pill);
+  background: var(--rs-color-night);
+  color: var(--rs-color-on-night);
+  font-weight: var(--rs-font-weight-bold);
+}
+
+.walk-route__steps .walk-route__arrival::before {
+  background: var(--rs-color-signal);
+  color: var(--rs-color-night);
+}
+
 .badge {
   display: inline-flex;
   align-items: center;

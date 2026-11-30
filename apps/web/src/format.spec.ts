@@ -4,6 +4,7 @@ import {
   clockTime,
   dateAndTime,
   delayMinutes,
+  listed,
   metresRange,
   minutesRange,
   serviceDay,
@@ -39,5 +40,13 @@ describe("formats", () => {
     expect(delayMinutes(300)).toBe(5);
     expect(delayMinutes(-20)).toBe(0);
     expect(Object.is(delayMinutes(-20), -0)).toBe(false);
+  });
+});
+
+describe("listed", () => {
+  it("joins items as Italian lists them", () => {
+    expect(listed(["3"])).toBe("3");
+    expect(listed(["3", "4"])).toBe("3 e 4");
+    expect(listed(["3", "4", "5"])).toBe("3, 4 e 5");
   });
 });
