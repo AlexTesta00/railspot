@@ -1,5 +1,6 @@
 """Errors as RFC 9457 problem details (``application/problem+json``)."""
 
+import math
 from http import HTTPStatus
 from typing import Any
 
@@ -23,14 +24,35 @@ UNAVAILABLE: Responses = {
 INVALID: Responses = {
     HTTPStatus.UNPROCESSABLE_CONTENT.value: {
         "model": Problem,
-        "description": "The query cannot be answered as asked",
+        "description": "The query cannot be answered as asked; the type says why when it can",
     }
 }
+RATE_LIMITED: Responses = {
+    HTTPStatus.TOO_MANY_REQUESTS.value: {
+        "model": Problem,
+        "description": "Too many reports from this client; retry after the Retry-After delay",
+    }
+}
+TOO_MANY_REPORTS = "urn:railspot:problem:too-many-reports"
 
 
-def problem(status: HTTPStatus, detail: str, headers: dict[str, str] | None = None) -> JSONResponse:
+class RateLimitedError(Exception):
+    """A client sent more requests than its limit allows."""
+
+    def __init__(self, retry_after_s: float) -> None:
+        """Keep how long the client must wait."""
+        super().__init__(f"too many reports; retry after {math.ceil(retry_after_s)} s")
+        self.retry_after_s = retry_after_s
+
+
+def problem(
+    status: HTTPStatus,
+    detail: str,
+    headers: dict[str, str] | None = None,
+    problem_type: str = "about:blank",
+) -> JSONResponse:
     """A problem-details response."""
-    body = Problem(title=status.phrase, status=status.value, detail=detail)
+    body = Problem(type=problem_type, title=status.phrase, status=status.value, detail=detail)
     return JSONResponse(
         body.model_dump(), status_code=status.value, media_type=PROBLEM_JSON, headers=headers
     )
@@ -50,8 +72,19 @@ def install_error_handlers(app: FastAPI) -> None:
         )
 
     async def invalid(_: Request, error: Exception) -> JSONResponse:
-        return problem(HTTPStatus.UNPROCESSABLE_CONTENT, str(error))
+        problem_type = error.problem_type if isinstance(error, InvalidQueryError) else "about:blank"
+        return problem(HTTPStatus.UNPROCESSABLE_CONTENT, str(error), problem_type=problem_type)
+
+    async def rate_limited(_: Request, error: Exception) -> JSONResponse:
+        wait = error.retry_after_s if isinstance(error, RateLimitedError) else 60.0
+        return problem(
+            HTTPStatus.TOO_MANY_REQUESTS,
+            str(error),
+            headers={"Retry-After": str(math.ceil(wait))},
+            problem_type=TOO_MANY_REPORTS,
+        )
 
     app.add_exception_handler(NotFoundError, not_found)
     app.add_exception_handler(UnavailableError, unavailable)
     app.add_exception_handler(InvalidQueryError, invalid)
+    app.add_exception_handler(RateLimitedError, rate_limited)

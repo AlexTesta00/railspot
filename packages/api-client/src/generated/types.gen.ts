@@ -730,6 +730,71 @@ export type LiveRunModel = {
 export type Mode = 'rail' | 'bus' | 'other';
 
 /**
+ * ObservationKind
+ *
+ * What a passenger reports.
+ */
+export type ObservationKind = 'platform' | 'coach-position';
+
+/**
+ * ObservationReportModel
+ *
+ * An anonymous report of a passenger at a station (D-0058, D-0060).
+ */
+export type ObservationReportModel = {
+    /**
+     * platform: the track the train used; coach-position: where a part stopped.
+     */
+    kind: ObservationKind;
+    /**
+     * Station Id
+     */
+    station_id: string;
+    /**
+     * Train Number
+     *
+     * Public number.
+     */
+    train_number: string;
+    /**
+     * Track
+     *
+     * The track as the platform signs name it.
+     */
+    track: string;
+    /**
+     * Part
+     *
+     * For a coach position: the front of the train, or a coach.
+     */
+    part?: 'front' | 'coach' | null;
+    /**
+     * Coach
+     *
+     * The number the coach shows, for part coach.
+     */
+    coach?: number | null;
+    /**
+     * Sector
+     *
+     * For a coach position: the letter of the platform sector.
+     */
+    sector?: string | null;
+    /**
+     * Notice
+     *
+     * Version of the notice the passenger read.
+     */
+    notice: string;
+    /**
+     * Confirmed
+     *
+     * The passenger confirmed the notice; reports without it are refused.
+     */
+    confirmed: true;
+};
+
+/**
  * PlacementModel
  *
  * A train along a platform: every hypothesis, and every coach over all of them.
@@ -908,6 +973,51 @@ export type ReadinessStatus = {
      * State of the database.
      */
     database: DependencyState;
+};
+
+/**
+ * RecordedObservationModel
+ *
+ * A report as RailSpot keeps it: nothing about the person.
+ */
+export type RecordedObservationModel = {
+    /**
+     * Id
+     */
+    id: string;
+    kind: ObservationKind;
+    /**
+     * Station Id
+     */
+    station_id: string;
+    /**
+     * Train Number
+     *
+     * The number, in canonical form.
+     */
+    train_number: string;
+    /**
+     * Service Date
+     *
+     * Service date of the run the report was matched to.
+     */
+    service_date: string;
+    /**
+     * Track
+     */
+    track: string;
+    /**
+     * Received At
+     *
+     * The minute the report arrived (UTC).
+     */
+    received_at: string;
+    /**
+     * Kept Until
+     *
+     * When the report is deleted (UTC).
+     */
+    kept_until: string;
 };
 
 /**
@@ -1758,7 +1868,7 @@ export type SearchStationsData = {
 
 export type SearchStationsErrors = {
     /**
-     * The query cannot be answered as asked
+     * The query cannot be answered as asked; the type says why when it can
      */
     422: Problem;
     /**
@@ -1876,7 +1986,7 @@ export type FindTrainRunsData = {
 
 export type FindTrainRunsErrors = {
     /**
-     * The query cannot be answered as asked
+     * The query cannot be answered as asked; the type says why when it can
      */
     422: Problem;
     /**
@@ -1987,7 +2097,7 @@ export type FindCoachPositionsData = {
 
 export type FindCoachPositionsErrors = {
     /**
-     * The query cannot be answered as asked
+     * The query cannot be answered as asked; the type says why when it can
      */
     422: Problem;
     /**
@@ -2086,7 +2196,7 @@ export type FindStationPathErrors = {
      */
     404: Problem;
     /**
-     * The query cannot be answered as asked
+     * The query cannot be answered as asked; the type says why when it can
      */
     422: Problem;
     /**
@@ -2144,7 +2254,7 @@ export type FindConnectionsErrors = {
      */
     404: Problem;
     /**
-     * The query cannot be answered as asked
+     * The query cannot be answered as asked; the type says why when it can
      */
     422: Problem;
     /**
@@ -2179,3 +2289,40 @@ export type ListLiveFeedsResponses = {
 };
 
 export type ListLiveFeedsResponse = ListLiveFeedsResponses[keyof ListLiveFeedsResponses];
+
+export type ReportObservationData = {
+    body: ObservationReportModel;
+    path?: never;
+    query?: never;
+    url: '/api/v1/observations';
+};
+
+export type ReportObservationErrors = {
+    /**
+     * Not found
+     */
+    404: Problem;
+    /**
+     * The query cannot be answered as asked; the type says why when it can
+     */
+    422: Problem;
+    /**
+     * Too many reports from this client; retry after the Retry-After delay
+     */
+    429: Problem;
+    /**
+     * The database is unavailable
+     */
+    503: Problem;
+};
+
+export type ReportObservationError = ReportObservationErrors[keyof ReportObservationErrors];
+
+export type ReportObservationResponses = {
+    /**
+     * Successful Response
+     */
+    201: RecordedObservationModel;
+};
+
+export type ReportObservationResponse = ReportObservationResponses[keyof ReportObservationResponses];

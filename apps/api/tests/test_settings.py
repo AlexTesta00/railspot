@@ -107,3 +107,12 @@ def test_invalid_live_feeds_are_rejected(
 
     with pytest.raises(ValidationError):
         Settings()
+
+
+def test_the_client_address_header_is_a_header_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("RAILSPOT_CLIENT_ADDRESS_HEADER", "X-Real-IP")
+    assert Settings().client_address_header == "X-Real-IP"
+
+    monkeypatch.setenv("RAILSPOT_CLIENT_ADDRESS_HEADER", "X-Real-IP: forged")
+    with pytest.raises(ValidationError):
+        Settings()

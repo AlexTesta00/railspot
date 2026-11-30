@@ -46,6 +46,7 @@ def test_operation_ids_are_the_endpoint_function_names(settings: Settings) -> No
         "find_station_path",
         "find_connections",
         "list_live_feeds",
+        "report_observation",
     ]
 
 

@@ -82,6 +82,15 @@ class Settings(BaseSettings):
         description="Longest a single API query may run, in milliseconds.",
     )
 
+    client_address_header: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z][A-Za-z0-9-]{0,63}$",
+        description=(
+            "Request header that carries the client address, set by a reverse proxy that "
+            "overwrites it (NGINX sets X-Real-IP); without it, the peer address of the "
+            "connection. Used only to limit reports per client, in memory (D-0061)."
+        ),
+    )
     live_feeds: tuple[LiveFeedSettings, ...] = Field(
         default=(),
         description=(
