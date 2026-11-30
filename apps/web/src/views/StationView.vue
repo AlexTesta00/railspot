@@ -8,7 +8,7 @@ import type {
 } from "@railspot/api-client";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute } from "vue-router";
+import { RouterLink, useRoute } from "vue-router";
 
 import { coverage, platforms, station } from "@/api/railspot";
 import AttributionList from "@/components/AttributionList.vue";
@@ -113,6 +113,11 @@ const attributions = computed(() => {
           />
         </section>
 
+        <p>
+          <RouterLink :to="{ name: 'connections', query: { stazione: stationId } }">
+            {{ t("station.connectionsLink") }}
+          </RouterLink>
+        </p>
         <AttributionList :attributions="attributions" />
       </template>
     </ResultState>

@@ -3,18 +3,25 @@
     "name": "RailSpot",
     "skipToContent": "Vai al contenuto principale",
     "homeLink": "RailSpot, pagina iniziale",
-    "developmentNotice": "Prototipo tecnico in sviluppo: le indicazioni ferroviarie non sono ancora disponibili."
+    "developmentNotice": "Prototipo tecnico in sviluppo: orari programmati e mappe aperte, senza dati in tempo reale autorizzati e senza alcuna garanzia."
   },
   "pageTitle": {
     "home": "RailSpot",
     "notFound": "Pagina non trovata · RailSpot",
     "stations": "Stazioni · RailSpot",
     "station": "Stazione · RailSpot",
-    "trains": "Treni · RailSpot"
+    "trains": "Treni · RailSpot",
+    "connections": "Coincidenze · RailSpot"
   },
   "home": {
     "heading": "RailSpot",
-    "tagline": "RailSpot ti aiuterà a sapere dove attendere il treno sul marciapiede e come raggiungere la coincidenza."
+    "tagline": "RailSpot ti aiuterà a sapere dove attendere il treno sul marciapiede e come raggiungere la coincidenza.",
+    "flowsHeading": "Cosa puoi fare",
+    "flows": {
+      "stations": "Cerca una stazione: binari, percorsi a piedi e cosa sa RailSpot",
+      "trains": "Cerca un treno: fermate, orari e stato in tempo reale",
+      "connections": "Controlla le coincidenze dopo un arrivo"
+    }
   },
   "serviceStatus": {
     "heading": "Stato del servizio",
@@ -50,7 +57,8 @@
   "nav": {
     "label": "Navigazione principale",
     "stations": "Stazioni",
-    "trains": "Treni"
+    "trains": "Treni",
+    "connections": "Coincidenze"
   },
   "stations": {
     "pilot": "stazione pilota",
@@ -65,7 +73,8 @@
   },
   "station": {
     "heading": "Stazione",
-    "notFound": "Questa stazione non è nel catalogo di RailSpot."
+    "notFound": "Questa stazione non è nel catalogo di RailSpot.",
+    "connectionsLink": "Cerca le coincidenze in questa stazione"
   },
   "coverage": {
     "heading": "Cosa sa RailSpot di questa stazione",
@@ -139,5 +148,48 @@
     "fresh": "Dati in tempo reale aggiornati meno di un minuto fa. | Dati in tempo reale aggiornati un minuto fa. | Dati in tempo reale aggiornati {n} minuti fa.",
     "stale": "Dati in tempo reale non aggiornati da meno di un minuto: solo come riferimento. | Dati in tempo reale non aggiornati da un minuto: solo come riferimento. | Dati in tempo reale non aggiornati da {n} minuti: solo come riferimento, non descrivono la situazione attuale.",
     "cancelled": "Treno soppresso, secondo i dati in tempo reale."
+  },
+  "connections": {
+    "heading": "Coincidenze dopo un arrivo",
+    "number": "Numero del treno con cui arrivi",
+    "numberHint": "Il treno su cui viaggi fino alla stazione di cambio.",
+    "windowLabel": "Partenze entro",
+    "windowOption": "{minutes} minuti dall'arrivo",
+    "submit": "Cerca le coincidenze",
+    "station": {
+      "legend": "Stazione di cambio",
+      "find": "Cerca la stazione",
+      "chosen": "Stazione scelta: {name}.",
+      "change": "Cambia stazione",
+      "missing": "Scegli la stazione di cambio."
+    },
+    "noticeSchedule": "Solo sugli orari programmati: i ritardi non sono noti, il tempo su scale, scale mobili e ascensori non è incluso e nessuna coincidenza è garantita.",
+    "noticeLive": "Sugli orari previsti dai dati in tempo reale freschi, dove ci sono, e sugli orari programmati altrove: le previsioni cambiano, il tempo su scale, scale mobili e ascensori non è incluso e nessuna coincidenza è garantita.",
+    "found": "Nessun arrivo. | Un arrivo del treno in questa stazione. | {n} arrivi del treno in questa stazione.",
+    "noArrival": "Il treno {number} non ferma a {station} {day} secondo gli orari importati.",
+    "arrival": "{train} in arrivo a {station} alle {time}",
+    "arrivalExpected": "Arrivo previsto alle {time}, secondo i dati in tempo reale: le finestre partono da qui.",
+    "arrivalCancelled": "Il treno è soppresso secondo i dati in tempo reale: nessuna coincidenza da questo arrivo.",
+    "arrivalSkipped": "Il treno non ferma in questa stazione secondo i dati in tempo reale: nessuna coincidenza da questo arrivo.",
+    "arrivalOnSchedule": "Nessun dato in tempo reale sull'arrivo: le finestre partono dall'orario programmato.",
+    "arrivalStale": "I dati in tempo reale sull'arrivo non sono aggiornati: le finestre partono dall'orario programmato.",
+    "none": "Nessuna partenza nei {minutes} minuti dopo l'arrivo.",
+    "departureScheduled": "Partenza alle {scheduled}",
+    "departureExpected": "Partenza programmata alle {scheduled}, prevista alle {expected} secondo i dati in tempo reale",
+    "cancelled": "Treno soppresso secondo i dati in tempo reale: nessuna coincidenza.",
+    "skipped": "Il treno non ferma qui secondo i dati in tempo reale: nessuna coincidenza.",
+    "window": "Tempo per il cambio: {minutes} min",
+    "windowChanged": "Tempo per il cambio: {minutes} min con gli orari previsti ({scheduled} min secondo l'orario)",
+    "notAssessed": "Il percorso a piedi non è valutabile in questa stazione.",
+    "state": {
+      "fits": "Basta anche nel caso più sfavorevole considerato (binari più lontani, passo lento). Non è una garanzia.",
+      "depends": "Dipende dai binari e dal passo: nel caso più sfavorevole considerato non basta.",
+      "too-short": "Troppo stretta: non basta nemmeno tra i binari più vicini al passo più veloce."
+    },
+    "distance": "A piedi: da {from} a {to} m, secondo i binari",
+    "walkingTime": "Tempo a piedi: da {from} a {to} min",
+    "margin": "Margine: da {from} a {to} min",
+    "unconnected": "Per una coppia di binari la mappa non mostra un percorso a piedi. | Per {n} coppie di binari la mappa non mostra un percorso a piedi.",
+    "speeds": "Passo ipotizzato: da {from} a {to} km/h, in piano, secondo un manuale statunitense di progettazione stradale; non è stato misurato nelle stazioni italiane."
   }
 }

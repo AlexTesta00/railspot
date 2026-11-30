@@ -52,6 +52,9 @@ describe("StationView", () => {
     ]);
     expect(wrapper.text()).toContain("Fonte: openstreetmap");
     expect(wrapper.findAll(".attributions li")).toHaveLength(1);
+    expect(wrapper.get("a[href='/coincidenze?stazione=alfa']").text()).toBe(
+      "Cerca le coincidenze in questa stazione",
+    );
   });
 
   it("finds the walk between two platforms, optionally step-free", async () => {

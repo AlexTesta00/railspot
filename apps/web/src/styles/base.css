@@ -217,3 +217,38 @@ select {
   color: var(--rs-color-text-muted);
   font-style: italic;
 }
+
+.station-picker {
+  display: grid;
+  gap: var(--rs-space-2);
+  border: 1px solid var(--rs-color-border);
+}
+
+.station-picker__matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rs-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.notice {
+  padding: var(--rs-space-2) var(--rs-space-3);
+  border: 1px solid var(--rs-color-border);
+  background: var(--rs-color-surface);
+}
+
+.connection-list {
+  padding: 0;
+  list-style: none;
+}
+
+.connection {
+  margin-bottom: var(--rs-space-3);
+  padding-left: var(--rs-space-3);
+  border-left: 4px solid var(--rs-color-border);
+}
+
+.connection p {
+  margin-block: var(--rs-space-1);
+}

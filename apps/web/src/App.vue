@@ -19,6 +19,9 @@ const { t } = useI18n();
         <li>
           <RouterLink :to="{ name: 'trains' }">{{ t("nav.trains") }}</RouterLink>
         </li>
+        <li>
+          <RouterLink :to="{ name: 'connections' }">{{ t("nav.connections") }}</RouterLink>
+        </li>
       </ul>
     </nav>
   </header>
