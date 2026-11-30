@@ -113,6 +113,7 @@
     "stepFree": "Solo percorsi senza gradini",
     "submit": "Calcola il percorso",
     "unknown": "Nessun percorso a piedi noto tra questi due binari.",
+    "implausible": "La mappa dà un percorso di {length} m tra due marciapiedi distanti {distance} m: è oltre i {limit} m di un percorso credibile, quindi non lo mostriamo. Probabilmente nella mappa manca un collegamento: segui le indicazioni in stazione.",
     "length": "Lunghezza del percorso: {length} m",
     "stairs": "Nessuna scala | Una scala | {n} scale",
     "escalators": "Nessuna scala mobile | Una scala mobile | {n} scale mobili",
@@ -221,6 +222,7 @@
     "walkingTime": "Tempo a piedi: da {from} a {to} min",
     "margin": "Margine: da {from} a {to} min",
     "unconnected": "Per una coppia di binari la mappa non mostra un percorso a piedi. | Per {n} coppie di binari la mappa non mostra un percorso a piedi.",
+    "implausible": "Per una coppia di binari il percorso della mappa non è credibile ed è escluso dal calcolo. | Per {n} coppie di binari il percorso della mappa non è credibile ed è escluso dal calcolo.",
     "speeds": "Passo ipotizzato: da {from} a {to} km/h, in piano, secondo un manuale statunitense di progettazione stradale; non è stato misurato nelle stazioni italiane."
   },
   "report": {

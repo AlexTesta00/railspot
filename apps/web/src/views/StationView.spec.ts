@@ -5,7 +5,7 @@ import { createMemoryHistory } from "vue-router";
 import { coverage, platforms, station, walk } from "@/api/railspot";
 import { i18n } from "@/i18n";
 import { createAppRouter } from "@/router";
-import { COVERAGE, PLATFORMS, STATION, WALK } from "@/testing/fixtures";
+import { COVERAGE, IMPLAUSIBLE_WALK, PLATFORMS, STATION, WALK } from "@/testing/fixtures";
 import StationView from "@/views/StationView.vue";
 
 vi.mock("@/api/railspot", () => ({
@@ -104,14 +104,38 @@ describe("StationView", () => {
     );
     expect(without.wrapper.find("form.walk-finder").exists()).toBe(false);
 
+    const none = { value: null, unknown_reason: "No walk." };
     vi.mocked(walk).mockResolvedValueOnce({
       kind: "ok",
-      data: { ...WALK, path: { value: null, unknown_reason: "No walk." } },
+      data: { ...WALK, path: none, check: none },
     });
     const { wrapper } = await mountAt("/stazioni/alfa");
     await wrapper.get("form.walk-finder").trigger("submit");
     await flushPromises();
     expect(wrapper.text()).toContain("Nessun percorso a piedi noto tra questi due binari.");
+    expect(wrapper.find("[aria-labelledby=walk-heading] .provenance-note").exists()).toBe(false);
+  });
+
+  it("withholds a walk the map makes implausible, and says why", async () => {
+    vi.mocked(walk).mockResolvedValueOnce({ kind: "ok", data: IMPLAUSIBLE_WALK });
+    const { wrapper } = await mountAt("/stazioni/alfa");
+
+    await wrapper.get("form.walk-finder").trigger("submit");
+    await flushPromises();
+
+    expect(wrapper.text()).toContain(
+      "La mappa dà un percorso di 3578 m tra due marciapiedi distanti 177 m: è oltre i 932 m di " +
+        "un percorso credibile, quindi non lo mostriamo. Probabilmente nella mappa manca un " +
+        "collegamento: segui le indicazioni in stazione.",
+    );
+    expect(wrapper.find(".walk-route").exists()).toBe(false);
+    expect(wrapper.find(".walk-length").exists()).toBe(false);
+    expect(wrapper.get("[role=status] [lang=en]").text()).toBe(
+      IMPLAUSIBLE_WALK.path.unknown_reason,
+    );
+    expect(wrapper.get("[aria-labelledby=walk-heading] .provenance-note").text()).toContain(
+      "Fonte: openstreetmap",
+    );
   });
 
   it("says when the station is not in the catalogue", async () => {
