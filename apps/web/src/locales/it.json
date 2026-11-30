@@ -184,10 +184,15 @@
     "window": "Tempo per il cambio: {minutes} min",
     "windowChanged": "Tempo per il cambio: {minutes} min con gli orari previsti ({scheduled} min secondo l'orario)",
     "notAssessed": "Il percorso a piedi non è valutabile in questa stazione.",
+    "stateLabel": {
+      "fits": "Ci sta",
+      "depends": "Dipende",
+      "too-short": "Troppo stretta"
+    },
     "state": {
       "fits": "Basta anche nel caso più sfavorevole considerato (binari più lontani, passo lento). Non è una garanzia.",
-      "depends": "Dipende dai binari e dal passo: nel caso più sfavorevole considerato non basta.",
-      "too-short": "Troppo stretta: non basta nemmeno tra i binari più vicini al passo più veloce."
+      "depends": "Secondo i binari e il passo: nel caso più sfavorevole considerato non basta.",
+      "too-short": "Non basta nemmeno tra i binari più vicini al passo più veloce."
     },
     "distance": "A piedi: da {from} a {to} m, secondo i binari",
     "walkingTime": "Tempo a piedi: da {from} a {to} min",

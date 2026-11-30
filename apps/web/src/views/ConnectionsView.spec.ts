@@ -110,7 +110,7 @@ describe("ConnectionsView", () => {
       "Tempo per il cambio: -14 min con gli orari previsti (4 min secondo l'orario)",
     );
     expect(late?.get(".connection__state").text()).toBe(
-      "Troppo stretta: non basta nemmeno tra i binari più vicini al passo più veloce.",
+      "Troppo stretta. Non basta nemmeno tra i binari più vicini al passo più veloce.",
     );
     expect(cancelled?.text()).toContain(
       "Treno soppresso secondo i dati in tempo reale: nessuna coincidenza.",
@@ -122,7 +122,10 @@ describe("ConnectionsView", () => {
       "Margine: da -7 a 4 min",
     ]);
     expect(mixed?.text()).toContain("Partenza alle 08:50");
-    expect(mixed?.text()).toContain("Dipende dai binari e dal passo");
+    expect(mixed?.get(".connection__state").text()).toContain(
+      "Dipende. Secondo i binari e il passo",
+    );
+    expect(reached?.get(".connection__state").text()).toContain("Ci sta. Basta anche");
     expect(reached?.get(".connection__state").text()).toContain("Non è una garanzia.");
     expect(reached?.text()).toContain(
       "Per 2 coppie di binari la mappa non mostra un percorso a piedi.",
