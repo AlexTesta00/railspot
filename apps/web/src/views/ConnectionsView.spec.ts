@@ -97,10 +97,10 @@ describe("ConnectionsView", () => {
       "Arrivo previsto alle 08:45, secondo i dati in tempo reale: le finestre partono da qui.",
     );
     expect(texts(wrapper, ".connection__train")).toEqual([
-      "Treno 90003 per Beta",
-      "Treno 90009 per Beta",
-      "Treno 90005 per Beta",
-      "Treno 90007 per Beta",
+      "Treno 90003 · S99 · per Beta",
+      "Treno 90009 · S99 · per Beta",
+      "Treno 90005 · S99 · per Beta",
+      "Treno 90007 · S99 · per Beta",
     ]);
     const [late, cancelled, mixed, reached] = wrapper.findAll(".connection");
     expect(late?.text()).toContain(

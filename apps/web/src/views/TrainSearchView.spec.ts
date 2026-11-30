@@ -177,4 +177,25 @@ describe("TrainSearchView", () => {
     expect(wrapper.findAll(".call-platform")[0]?.text()).toBe("binario 3");
     expect(wrapper.text()).not.toContain("Binari: non comunicati");
   });
+
+  it("shows only the departure of the first stop and the arrival of the last one", async () => {
+    const base = syntheticRun();
+    const last = base.calls.length - 1;
+    const calls = base.calls.map((call, index) => {
+      if (index === 0) {
+        return { ...call, arrival: call.departure };
+      }
+      return index === last ? { ...call, departure: call.arrival } : call;
+    });
+    vi.mocked(trainRuns).mockResolvedValueOnce({
+      kind: "ok",
+      data: runList([{ ...base, calls }]),
+    });
+
+    const { wrapper } = await mountAt(ASKED);
+
+    const times = wrapper.findAll(".call-times").map((node) => node.text());
+    expect(times[0]).toBe("partenza 08:00");
+    expect(times.at(-1)).toBe("arrivo 09:00");
+  });
 });

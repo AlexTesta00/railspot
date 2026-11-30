@@ -13,25 +13,44 @@ const props = defineProps<{
 
 const { t } = useI18n();
 
-/** Each call with its scheduled times and what the live data say about it. */
+/**
+ * Each call with its scheduled times and what the live data say about it.
+ *
+ * As in printed timetables, the first stop shows only its departure and the last one only its
+ * arrival when they have one: timetables state both at the terminals, with the same time.
+ */
 const rows = computed(() => {
   const live = new Map((props.live?.calls ?? []).map((call) => [call.sequence, call]));
-  return props.calls.map((call) => ({
-    call,
-    scheduled: joined([
-      call.arrival === null ? null : t("calls.arrival", { time: clockTime(call.arrival) }),
-      call.departure === null ? null : t("calls.departure", { time: clockTime(call.departure) }),
-    ]),
-    live: liveText(live.get(call.sequence)),
-  }));
+  const last = props.calls.length - 1;
+  return props.calls.map((call, index) => {
+    const omitted = {
+      arrival: index === 0 && call.departure !== null,
+      departure: index === last && call.arrival !== null,
+    };
+    return {
+      call,
+      scheduled: joined([
+        call.arrival === null || omitted.arrival
+          ? null
+          : t("calls.arrival", { time: clockTime(call.arrival) }),
+        call.departure === null || omitted.departure
+          ? null
+          : t("calls.departure", { time: clockTime(call.departure) }),
+      ]),
+      live: liveText(live.get(call.sequence), omitted),
+    };
+  });
 });
 
 function joined(parts: readonly (string | null)[]): string {
   return parts.filter((part): part is string => part !== null).join(" · ");
 }
 
-/** What the live data say about a call, in words. */
-function liveText(call: LiveCallModel | undefined): string {
+/** What the live data say about a call, in words, leaving out the events a terminal omits. */
+function liveText(
+  call: LiveCallModel | undefined,
+  omitted: { readonly arrival: boolean; readonly departure: boolean },
+): string {
   if (call?.state === "skipped") {
     return t("calls.skipped");
   }
@@ -39,8 +58,10 @@ function liveText(call: LiveCallModel | undefined): string {
     return t("calls.noLiveData");
   }
   return joined([
-    call.arrival === null ? null : t("calls.expectedArrival", { expected: expected(call.arrival) }),
-    call.departure === null
+    call.arrival === null || omitted.arrival
+      ? null
+      : t("calls.expectedArrival", { expected: expected(call.arrival) }),
+    call.departure === null || omitted.departure
       ? null
       : t("calls.expectedDeparture", { expected: expected(call.departure) }),
   ]);
