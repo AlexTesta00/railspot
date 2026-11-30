@@ -135,6 +135,13 @@ def test_import_the_openstreetmap_layout_of_a_station(
     assert "(2 with the side of the track)" in report
     assert report.endswith("and 2 lifts\n")
 
+    assert main(["map-gaps", "--station", "riccione"]) == 0
+    gaps = capsys.readouterr().out
+    assert gaps.startswith("# Gaps of the station maps\n")
+    assert "| Riccione | 3 | 3 | 0 | 0 | 0 | 0 |" in gaps
+    assert main(["map-gaps", "--station", "riccione", "--station", "rimini"]) == 1
+    assert "station 'rimini' has no imported OpenStreetMap layout" in capsys.readouterr().err
+
     unknown = ["import-osm", "--station", "atlantis", "--retrieved-at", "2026-11-29T10:02:56Z"]
     assert main([*unknown, str(extract)]) == 1
     assert "station 'atlantis' is not in the catalogue" in capsys.readouterr().err

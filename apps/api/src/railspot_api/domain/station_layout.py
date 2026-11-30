@@ -198,7 +198,7 @@ class StationLayout:
     @property
     def tracks(self) -> tuple[str, ...]:
         """Track numbers that have a platform reachable on foot, in natural order."""
-        return tuple(sorted(self.platform_nodes, key=_natural))
+        return tuple(sorted(self.platform_nodes, key=track_order))
 
     def path(self, origin: str, destination: str, *, step_free: bool = False) -> Path | None:
         """The shortest walk from the platform of track ``origin`` to that of ``destination``.
@@ -330,7 +330,7 @@ def walk_bounds(
     return bounds
 
 
-def _natural(track: str) -> tuple[bool, int, str]:
+def track_order(track: str) -> tuple[bool, int, str]:
     """Order track numbers as people do: 2 before 10, numbered before unnumbered, then by text."""
     digits = "".join(itertools.takewhile(str.isdigit, track))
     return (not digits, int(digits) if digits else 0, track)
