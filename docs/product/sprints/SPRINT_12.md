@@ -11,7 +11,7 @@
 - Out of scope: building the screens whose data do not exist (coach positions, steps of a walk,
   live updates); notifications; accounts.
 - Branch: `feat/s12-screens`, merged into `main` through one pull request.
-- Status: **in progress.**
+- Status: **completed on 2026-11-30, awaiting the Project Owner's approval.**
 
 ## Rules for this sprint
 
@@ -68,3 +68,60 @@
 
 - Objective: the decisions and ADR, the registers, this report, the handoff and the pull request.
 - Commit: `docs(ai): add the sprint 12 report and handoff`.
+
+## Plan and outcome
+
+Commit references are those of the branch; the rebase merge gives the commits new identifiers on
+`main`, which the first task of the next sprint records.
+
+| ID      | Task                              | Outcome                                                                                                                                                                                           | Commits               |
+| ------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| S12-C01 | Close the Sprint 11 handoff       | Approval, option A, merge and commit references on `main` recorded; the roadmap gave Sprint 12 to the screens to come                                                                             | `6232b69`             |
+| S12-C02 | Plan the sprint                   | This plan and decision D-0076                                                                                                                                                                     | `b444195`             |
+| S12-C03 | Screens to come                   | Six screens on the design canvas, approved by the Project Owner (D-0077): where to wait (an example and what it says today), the step-by-step walk, trip monitoring, without a network, installed | the canvas, `2357159` |
+| S12-C04 | Installable application           | A manifest built from the catalogue and the tokens; plain and adaptive icons rendered from the mark                                                                                               | `441682e`             |
+| S12-C05 | The last result without a network | A service worker of RailSpot's own: the application opens without a network, the last answers are shown with their time; 50 answers, 24 hours, on the device only (D-0078, ADR-0023)              | `4c8e766`             |
+| S12-C06 | Tests                             | Unit tests of what is kept and for how long; the manifest and the offline behaviour in Chromium                                                                                                   | `6d0764a`             |
+| S12-C07 | Report and handoff                | Decision D-0079, ADR-0023, the threat model, this report, the handoff and the pull request                                                                                                        | the closing commits   |
+
+### Deviations from the plan
+
+- **The offline behaviour was also checked against NGINX.** The end-to-end tests run on the Vite
+  preview; a run in Chromium against the container stack confirmed the registration, the kept
+  answer of the 2931 and the banner without a network.
+- **The design canvas's built-in browser cannot run a service worker**, so the offline mode is
+  tried in a browser such as Chrome or Safari.
+
+## What the work showed
+
+- **The step-by-step walk is within reach.** Of the screens to come it is the only one whose data
+  RailSpot already has: the walkway graph from OpenStreetMap holds the steps; only the API does not
+  return them yet.
+- **The others wait for data.** Where to wait needs formations, stopping positions and sectors;
+  trip monitoring needs an authorized live source; the screens say so today.
+- **An honest offline mode is small** once every answer can carry its time: a hundred lines of
+  rules and wiring, no dependency.
+- **Synthetic test routes and service workers do not mix**: the flows block the service worker,
+  and one spec allows it to test the offline behaviour.
+
+## Problems found and solved during the sprint
+
+| Problem                                                                           | Resolution                                                                                                 |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| A module shared with the application would make the service worker import a chunk | The service worker bundles its own rules; the header is repeated in the application and compared by a test |
+| Playwright's page routes do not see the requests a service worker makes           | The flows block the service worker; the offline spec allows it                                             |
+| jsdom's Blob is not accepted by Node's Response                                   | Answers are copied through an ArrayBuffer                                                                  |
+| Vite 8 deprecates `rollupOptions`                                                 | `rolldownOptions`                                                                                          |
+| NGINX's `mime.types` has no type for `.webmanifest`                               | A location sets `application/manifest+json`                                                                |
+
+## Report
+
+The quality-gate results, the repository state, the open problems and the review requests at
+hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
+
+### Proposed Sprint 13 (not started)
+
+| Option                          | Content                                                                                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A. Step-by-step walks           | The API returns the steps of a walk from the OpenStreetMap walkway graph (corridors, stairs, escalators, lifts, lengths, levels), and the station page shows them as designed; checked on the pilot stations |
+| B. Accounts (roadmap Sprint 13) | Authentication through an established provider (a provider and cost decision), profile and preferences such as step-free walks and walking pace, consent records                                             |
