@@ -1,4 +1,4 @@
-"""Command-line operations of the RailSpot API: migrations, data imports and retention.
+"""Command-line operations of the RailSpot API: migrations, data imports, retention and reports.
 
 Run ``railspot-api --help``. The database comes from ``RAILSPOT_DATABASE_URL``. Exit codes: 0 on
 success, 1 when the data or the database refuse the operation, 2 on a usage or configuration
@@ -18,6 +18,7 @@ from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from railspot_api.application.errors import UnavailableError
+from railspot_api.application.map_gaps import MapGapsRefusedError, map_gaps_report
 from railspot_api.application.observations import ObservationRetention
 from railspot_api.application.station_layout import (
     LAYOUT_SOURCE,
@@ -37,7 +38,10 @@ from railspot_api.infrastructure.osm import OsmError, read_osm
 from railspot_api.infrastructure.osm_store import OsmLayerStore
 from railspot_api.infrastructure.reference_files import ReferenceDataError, read_reference_data
 from railspot_api.infrastructure.reference_store import ReferenceStore, ReferenceStoreError
-from railspot_api.infrastructure.repositories import SqlStationRepository
+from railspot_api.infrastructure.repositories import (
+    SqlStationLayoutRepository,
+    SqlStationRepository,
+)
 from railspot_api.infrastructure.timetable_store import SourceReader, TimetableStore
 from railspot_api.settings import Settings
 
@@ -84,6 +88,17 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "purge-observations",
         help="delete the passenger observations whose twelve months have passed",
+    )
+    gaps = commands.add_parser(
+        "map-gaps",
+        help="write a Markdown report of the gaps of imported station maps to standard output",
+    )
+    gaps.add_argument(
+        "--station",
+        required=True,
+        action="append",
+        dest="stations",
+        help="catalogue id of a station with an imported layout; repeat it for several",
     )
     return parser
 
@@ -157,6 +172,18 @@ async def _import_osm(url: str, station_id: str, retrieved_at: datetime, path: P
     )
 
 
+async def _map_gaps(url: str, station_ids: Sequence[str]) -> str:
+    database = Database.connect(url, statement_timeout_ms=IMPORT_STATEMENT_TIMEOUT_MS)
+    try:
+        return await map_gaps_report(
+            station_ids,
+            SqlStationRepository(database.engine),
+            SqlStationLayoutRepository(database.engine),
+        )
+    finally:
+        await database.dispose()
+
+
 async def _purge_observations(url: str) -> str:
     database = Database.connect(url, statement_timeout_ms=IMPORT_STATEMENT_TIMEOUT_MS)
     try:
@@ -198,6 +225,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             case "purge-observations":
                 report = asyncio.run(_purge_observations(url))
+            case "map-gaps":
+                report = asyncio.run(_map_gaps(url, arguments.stations))
             case _:
                 report = asyncio.run(
                     _import_gtfs(url, arguments.source, arguments.retrieved_at, arguments.file)
@@ -209,6 +238,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         TimetableImportRefusedError,
         OsmError,
         LayoutImportRefusedError,
+        MapGapsRefusedError,
         UnavailableError,
     ) as error:
         sys.stderr.write(f"{error}\n")

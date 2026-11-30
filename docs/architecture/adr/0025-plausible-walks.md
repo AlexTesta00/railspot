@@ -31,6 +31,11 @@ platforms, and between the two ends of the walk (Sprint 14 report).
   would fit then depends on the platforms.
 - **One rule for every walk.** Shortest and step-free walks are checked alike, at every station;
   the check says nothing about walking time.
+- **Gaps listed for the map's contributors (D-0086).** `railspot-api map-gaps` lists, for each
+  station asked, the platforms that no walkway reaches, the groups of platforms the walkways join
+  both ways and the pairs of tracks without a walk or with an implausible one, shortest and
+  step-free, with links to the map elements of the platforms involved and the OpenStreetMap
+  attribution. RailSpot does not edit the map.
 
 ## Consequences
 
