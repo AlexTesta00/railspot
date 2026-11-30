@@ -1,0 +1,78 @@
+# Sprint 11 — Design: identity and design system
+
+- Start: 2026-11-30, after the Project Owner approved Sprint 10 and chose option A of its report
+  (D-0072).
+- Goal: RailSpot gets a visual identity and a design system of its own, approved by the Project
+  Owner, and the web application adopts them in place of the provisional neutral style, for every
+  state of every existing screen.
+- Decision of the Project Owner on 2026-11-30: a new design system made for RailSpot, not one of
+  the design systems of other projects in the account (D-0072).
+- Why: the application is designed before it is deployed (D-0071); the brief for Claude Design is in
+  [`docs/design/DESIGN_HANDOFF.md`](../../design/DESIGN_HANDOFF.md).
+- Out of scope: new features (coach positions stay unknown until a source exists), maps, the
+  installable application, accounts.
+- Branch: `feat/s11-design`, merged into `main` through one pull request.
+- Status: **in progress.**
+
+## Rules for this sprint
+
+- Claude Design, on a design canvas in Claude, proposes; the Project Owner approves the identity
+  before any of it is implemented (AGENTS.md §12).
+- RailSpot must not look like a railway operator or a station operator: no colours, logos or
+  lettering of theirs.
+- Fonts only under open licences, served by RailSpot itself (the CSP allows no other origin); adding
+  their licence to the dependency policy is the Project Owner's call (D-0022).
+- WCAG 2.2 AA by construction: every pair of colours used for text is tested for contrast, a state
+  is never told by colour alone, primary targets are at least 44 px, layouts reflow at 320 px.
+- Copy stays in the Italian catalogue; a wording the design changes is part of what the Project
+  Owner approves. Behaviour does not change.
+- Mock-ups use real scheduled data or say they are illustrative.
+
+## Tasks
+
+### S11-C01 — Close the Sprint 10 handoff
+
+- Commit: `docs(ai): record the sprint 10 approval and merge`.
+
+### S11-C02 — Plan the sprint
+
+- Objective: this document and decision D-0072.
+- Commit: `docs(product): plan sprint 11 design`.
+
+### S11-C03 — Identity directions
+
+- Objective: three directions on the design canvas, each with its palette and contrasts, type,
+  wordmark, the train and connection screens on real scheduled data and the platform diagram; the
+  Project Owner chooses one.
+- Acceptance: the Project Owner's choice recorded as a decision.
+
+### S11-C04 — Design system
+
+- Objective: the chosen direction as design tokens (W3C Design Tokens Community Group format) in
+  `packages/design-tokens/`, built into CSS custom properties for the web application, with a test
+  of the contrast of every text pair; component specifications on the canvas.
+- Commit: `feat(design): add the railspot design tokens`.
+
+### S11-C05 — Screens
+
+- Objective: mock-ups of every existing screen in every state (home, stations, station page with
+  platforms, walks and the report form, trains, connections, privacy, not found), approved by the
+  Project Owner.
+
+### S11-C06 — Implementation
+
+- Objective: the web application takes the tokens, the self-hosted fonts and the component styles;
+  the neutral style goes.
+- Commit: `feat(web): adopt the railspot design system`.
+
+### S11-C07 — Accessibility and end-to-end
+
+- Objective: axe on every page, reflow at 320 px, keyboard paths, contrast tests; the end-to-end
+  tests follow the new markup.
+- Commit: `test(e2e): cover the designed screens`.
+
+### S11-C08 — Report and handoff
+
+- Objective: the ADR on the design system, the registers, this report, the handoff and the pull
+  request.
+- Commit: `docs(ai): add the sprint 11 report and handoff`.
