@@ -11,7 +11,8 @@
 - Out of scope: building the screens whose data do not exist (coach positions, steps of a walk,
   live updates); notifications; accounts.
 - Branch: `feat/s12-screens`, merged into `main` through one pull request.
-- Status: **completed on 2026-11-30, awaiting the Project Owner's approval.**
+- Status: **completed and approved by the Project Owner on 2026-11-30**; merged into `main`
+  through pull request [AlexTesta00/railspot#12](https://github.com/AlexTesta00/railspot/pull/12).
 
 ## Rules for this sprint
 
@@ -71,17 +72,16 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives the commits new identifiers on
-`main`, which the first task of the next sprint records.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                              | Outcome                                                                                                                                                                                           | Commits               |
 | ------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| S12-C01 | Close the Sprint 11 handoff       | Approval, option A, merge and commit references on `main` recorded; the roadmap gave Sprint 12 to the screens to come                                                                             | `6232b69`             |
-| S12-C02 | Plan the sprint                   | This plan and decision D-0076                                                                                                                                                                     | `b444195`             |
-| S12-C03 | Screens to come                   | Six screens on the design canvas, approved by the Project Owner (D-0077): where to wait (an example and what it says today), the step-by-step walk, trip monitoring, without a network, installed | the canvas, `2357159` |
-| S12-C04 | Installable application           | A manifest built from the catalogue and the tokens; plain and adaptive icons rendered from the mark                                                                                               | `441682e`             |
-| S12-C05 | The last result without a network | A service worker of RailSpot's own: the application opens without a network, the last answers are shown with their time; 50 answers, 24 hours, on the device only (D-0078, ADR-0023)              | `4c8e766`             |
-| S12-C06 | Tests                             | Unit tests of what is kept and for how long; the manifest and the offline behaviour in Chromium                                                                                                   | `6d0764a`             |
+| S12-C01 | Close the Sprint 11 handoff       | Approval, option A, merge and commit references on `main` recorded; the roadmap gave Sprint 12 to the screens to come                                                                             | `7070a1c`             |
+| S12-C02 | Plan the sprint                   | This plan and decision D-0076                                                                                                                                                                     | `7e92653`             |
+| S12-C03 | Screens to come                   | Six screens on the design canvas, approved by the Project Owner (D-0077): where to wait (an example and what it says today), the step-by-step walk, trip monitoring, without a network, installed | the canvas, `eb7588d` |
+| S12-C04 | Installable application           | A manifest built from the catalogue and the tokens; plain and adaptive icons rendered from the mark                                                                                               | `ec78183`             |
+| S12-C05 | The last result without a network | A service worker of RailSpot's own: the application opens without a network, the last answers are shown with their time; 50 answers, 24 hours, on the device only (D-0078, ADR-0023)              | `698c521`             |
+| S12-C06 | Tests                             | Unit tests of what is kept and for how long; the manifest and the offline behaviour in Chromium                                                                                                   | `0027b60`             |
 | S12-C07 | Report and handoff                | Decision D-0079, ADR-0023, the threat model, this report, the handoff and the pull request                                                                                                        | the closing commits   |
 
 ### Deviations from the plan
@@ -119,9 +119,11 @@ Commit references are those of the branch; the rebase merge gives the commits ne
 The quality-gate results, the repository state, the open problems and the review requests at
 hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
 
-### Proposed Sprint 13 (not started)
+### Proposed Sprint 13
 
 | Option                          | Content                                                                                                                                                                                                      |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A. Step-by-step walks           | The API returns the steps of a walk from the OpenStreetMap walkway graph (corridors, stairs, escalators, lifts, lengths, levels), and the station page shows them as designed; checked on the pilot stations |
 | B. Accounts (roadmap Sprint 13) | Authentication through an established provider (a provider and cost decision), profile and preferences such as step-free walks and walking pace, consent records                                             |
+
+The Project Owner approved Sprint 12 and chose option A on 2026-11-30.
