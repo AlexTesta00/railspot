@@ -11,7 +11,8 @@
 - Out of scope: walking times per step (the pace stays an unvalidated assumption, D-0047), floors
   and levels (mapped in three stations only), platform sectors and landmarks, maps.
 - Branch: `feat/s13-walk-steps`, merged into `main` through one pull request.
-- Status: **completed on 2026-11-30, awaiting the Project Owner's approval.**
+- Status: **completed and approved by the Project Owner on 2026-11-30**; merged into `main`
+  through pull request [AlexTesta00/railspot#13](https://github.com/AlexTesta00/railspot/pull/13).
 
 ## Rules for this sprint
 
@@ -70,19 +71,18 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives the commits new identifiers on
-`main`, which the first task of the next sprint records.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                                 | Outcome                                                                                                                                                      | Commits              |
 | ------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
-| S13-C01 | Close the Sprint 12 handoff          | Approval, option A, merge and commit references on `main` recorded; the roadmap gave Sprint 13 to the step-by-step walks                                     | `43f8b3c`            |
-| S13-C02 | Plan the sprint                      | This plan and decision D-0080                                                                                                                                | `a94b28d`            |
-| S13-C03 | What the map says about each stretch | Incline and passage kept per arc; stored layouts in version 2, version 1 still read (D-0081)                                                                 | `8e15068`            |
-| S13-C04 | Steps of a walk                      | Walks, stairs and escalators with their direction, lifts taken; links under 10 m joined; property tests that the steps add up to the walk (D-0082, ADR-0024) | `1412c38`            |
-| S13-C05 | Steps in the API                     | The walk resource returns its steps; lifts counted as taken; the contract and the client follow                                                              | `226bb3b`            |
-| S13-C06 | Steps on the station page            | Numbered steps in Italian as on the approved screen, the arrival, where the walk starts; tracks on the same platform said so                                 | `d9405e8`, `65cbef4` |
-| S13-C07 | Check on the pilot stations          | The eight layouts re-imported from the extracts on the developer's machine; 38 walks read (below); the map gaps they showed recorded in R-20                 | the closing commits  |
-| S13-C08 | Report and handoff                   | This report, the handoff, the registers and the pull request                                                                                                 | the closing commits  |
+| S13-C01 | Close the Sprint 12 handoff          | Approval, option A, merge and commit references on `main` recorded; the roadmap gave Sprint 13 to the step-by-step walks                                     | `bb46c3e`            |
+| S13-C02 | Plan the sprint                      | This plan and decision D-0080                                                                                                                                | `141228b`            |
+| S13-C03 | What the map says about each stretch | Incline and passage kept per arc; stored layouts in version 2, version 1 still read (D-0081)                                                                 | `021bfd1`            |
+| S13-C04 | Steps of a walk                      | Walks, stairs and escalators with their direction, lifts taken; links under 10 m joined; property tests that the steps add up to the walk (D-0082, ADR-0024) | `f75151c`            |
+| S13-C05 | Steps in the API                     | The walk resource returns its steps; lifts counted as taken; the contract and the client follow                                                              | `0244777`            |
+| S13-C06 | Steps on the station page            | Numbered steps in Italian as on the approved screen, the arrival, where the walk starts; tracks on the same platform said so                                 | `9626cd7`, `456e907` |
+| S13-C07 | Check on the pilot stations          | The eight layouts re-imported from the extracts on the developer's machine; 38 walks read (below); the map gaps they showed recorded in R-20                 | `00afe66`            |
+| S13-C08 | Report and handoff                   | This report, the handoff, the registers and the pull request                                                                                                 | `00afe66`            |
 
 ### Deviations from the plan
 
@@ -134,9 +134,11 @@ through an underpass or over an overpass, 28 lifts.
 The quality-gate results, the repository state, the open problems and the review requests at
 hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
 
-### Proposed Sprint 14 (not started)
+### Proposed Sprint 14
 
 | Option                          | Content                                                                                                                                                                                                                                   |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A. Plausible walks              | Each walk checked against the distance between its platforms, with the bound to agree; a walk the map makes implausible answered as unknown with its reason; a report of the gaps per pilot station, to contribute fixes to OpenStreetMap |
 | B. Accounts (roadmap Sprint 14) | Authentication through an established provider (a provider and cost decision), profile and preferences such as step-free walks and walking pace, consent records                                                                          |
+
+The Project Owner approved Sprint 13 and chose option A on 2026-11-30.
