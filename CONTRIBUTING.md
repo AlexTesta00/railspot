@@ -188,6 +188,14 @@ walkways. Refresh a layout when the station changes or before guidance depends o
 commit the extract, and keep the attribution "© OpenStreetMap contributors" wherever the layer
 is shown; the derivation rules are those of `apps/api/src/railspot_api/infrastructure/osm.py`.
 
+After importing, list the gaps of the imported maps (platforms no walkway reaches, platforms the
+walkways do not join, implausible walks) and refresh the report of the pilot stations; fixes
+belong in OpenStreetMap, made by its contributors, never in RailSpot:
+
+```bash
+uv run railspot-api map-gaps --station riccione --station rimini --station brescia --station firenze-santa-maria-novella --station bologna-centrale --station milano-centrale --station roma-termini --station napoli-centrale > docs/research/MAP_GAPS.md && pnpm format
+```
+
 A new
 data source needs a record in the [source study](docs/research/DATA_SOURCES.md), an entry in
 `data/reference/sources.json` and a row in the [licence register](docs/research/LICENSING.md) in

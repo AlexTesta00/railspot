@@ -47,6 +47,10 @@ third-party data, which keeps the licence of its source.
   Sprint 5 (platform edges and walkways) is a derivative database, offered under ODbL when used
   publicly, either as a machine-readable copy or as the documented query and derivation rules that
   rebuild it (ODbL 1.0 §4.6).
+- The report of the map gaps of the pilot stations ([`MAP_GAPS.md`](MAP_GAPS.md), D-0086) is
+  produced from that layer: it holds counts, track numbers, lengths and links to map elements, no
+  geometry or tags, and carries the attribution "© OpenStreetMap contributors" with the licence
+  (ODbL 1.0 §4.3).
 - A source can feed RailSpot only when its registry entry allows it
   ([`sources.json`](../../data/reference/sources.json): `enabled` requires an authorization of
   `not-required` or `obtained`), and its adapter implements the obligations above from the start
