@@ -24,6 +24,7 @@ const { t } = useI18n();
     <h2>{{ t("privacy.requests.heading") }}</h2>
     <p>{{ t("privacy.requests.searches") }}</p>
     <p>{{ t("privacy.requests.address") }}</p>
+    <p>{{ t("privacy.requests.offline") }}</p>
     <p>{{ t("privacy.requests.hosting") }}</p>
 
     <h2>{{ t("privacy.reports.heading") }}</h2>

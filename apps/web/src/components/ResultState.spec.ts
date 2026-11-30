@@ -26,6 +26,18 @@ describe("ResultState", () => {
     expect(wrapper.find("[role=alert]").exists()).toBe(false);
   });
 
+  it("shows a kept answer with the time it was kept and a retry", async () => {
+    const wrapper = mountWith({ kind: "ok", data: "Rimini", savedAt: "2026-11-30T08:42:00Z" });
+
+    expect(wrapper.get("[role=status]").text()).toContain(
+      "Senza rete: questo è il risultato salvato alle 09:42",
+    );
+    expect(wrapper.get(".data").text()).toBe("Rimini");
+    await wrapper.get("button").trigger("click");
+
+    expect(wrapper.emitted("retry")).toHaveLength(1);
+  });
+
   it("explains a missing resource, with a message of the view when it has one", () => {
     expect(mountWith({ kind: "not-found" }).get("[role=alert]").text()).toBe(
       "Nessun risultato per questa richiesta.",

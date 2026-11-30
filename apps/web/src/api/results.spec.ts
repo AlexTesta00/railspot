@@ -14,6 +14,19 @@ describe("settle", () => {
     });
   });
 
+  it("marks an answer kept for use without a network with the instant it arrived", async () => {
+    const response = new Response(null, {
+      status: 200,
+      headers: { "X-RailSpot-Saved-At": "2026-11-30T08:42:00.000Z" },
+    });
+
+    await expect(settle(respond({ data: { answer: 42 }, response }))).resolves.toEqual({
+      kind: "ok",
+      data: { answer: 42 },
+      savedAt: "2026-11-30T08:42:00.000Z",
+    });
+  });
+
   it("bounds every call with a time limit", async () => {
     const timeout = vi.spyOn(AbortSignal, "timeout");
     const call = vi.fn(respond({ data: 1 }));

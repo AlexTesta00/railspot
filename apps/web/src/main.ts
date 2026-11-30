@@ -13,3 +13,10 @@ import "@fontsource/atkinson-hyperlegible-mono/700.css";
 import "@/styles/base.css";
 
 createApp(App).use(i18n).use(createAppRouter()).mount("#app");
+
+// Use without a network (ADR-0023), in production builds, where the service worker exists. The
+// application works the same without it, so a refused registration (some private modes refuse
+// service workers) only means no offline use.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+}

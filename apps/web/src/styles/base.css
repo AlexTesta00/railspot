@@ -562,6 +562,22 @@ fieldset {
   font-size: var(--rs-font-size-md);
 }
 
+.saved-result {
+  display: grid;
+  gap: var(--rs-space-2);
+  justify-items: start;
+  margin-bottom: var(--rs-space-3);
+  padding: var(--rs-space-3) var(--rs-space-4);
+  border-radius: var(--rs-radius-md);
+  background: var(--rs-color-state-unknown-bg);
+  color: var(--rs-color-state-unknown-fg);
+}
+
+.saved-result p {
+  margin: 0;
+  font-weight: var(--rs-font-weight-bold);
+}
+
 .result-state--problem {
   padding: var(--rs-space-3) var(--rs-space-4);
   border-radius: var(--rs-radius-md);

@@ -43,6 +43,7 @@
     "rateLimited": "Troppe richieste in poco tempo da questa connessione: riprova tra qualche istante.",
     "notFound": "Nessun risultato per questa richiesta.",
     "retry": "Riprova",
+    "saved": "Senza rete: questo è il risultato salvato alle {time} e potrebbe non essere aggiornato.",
     "technicalDetail": "Dettaglio tecnico (in inglese)",
     "attributions": "Fonti e licenze"
   },
@@ -236,7 +237,7 @@
     "notCollected": {
       "heading": "Cosa RailSpot non raccoglie",
       "account": "Nessun account: RailSpot si usa senza registrazione, senza nome, email o telefono.",
-      "cookies": "Nessun cookie e nessun dato salvato nel browser.",
+      "cookies": "Nessun cookie.",
       "tracking": "Nessuno strumento di analisi, di tracciamento o di pubblicità: le pagine non caricano risorse da altri siti.",
       "location": "Nessuna posizione del dispositivo: la geolocalizzazione è disattivata."
     },
@@ -244,6 +245,7 @@
       "heading": "Ricerche e indirizzo IP",
       "searches": "Le stazioni, i treni e le coincidenze che cerchi arrivano al server di RailSpot solo per ottenere la risposta: RailSpot non tiene un registro delle richieste.",
       "address": "Il tuo indirizzo IP serve a ricevere la risposta e a limitare le richieste troppo frequenti. RailSpot lo usa soltanto nella memoria del servizio, trasformato in un codice cifrato con una chiave che cambia a ogni riavvio, e non lo scrive in alcun registro né nel database.",
+      "offline": "Per mostrarti un risultato quando non hai rete, l'app tiene sul tuo dispositivo le risposte delle ultime ricerche: al massimo 50, per non più di 24 ore. Non le invia a nessuno; le cancelli eliminando i dati del sito dalle impostazioni del browser.",
       "hosting": "Il fornitore che ospiterà RailSpot gestirà il traffico di rete del servizio: quando sarà scelto, questa pagina dirà chi è e che cosa registra."
     },
     "reports": {

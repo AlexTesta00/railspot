@@ -2,6 +2,7 @@
 import { useI18n } from "vue-i18n";
 
 import type { ApiResult } from "@/api/results";
+import { clockTime } from "@/format";
 
 const props = defineProps<{
   /** The outcome of the request; `null` while it is in flight. */
@@ -33,7 +34,13 @@ function problem(kind: Exclude<ApiResult<T>["kind"], "ok">): string {
 
 <template>
   <p v-if="result === null" role="status" class="result-state">{{ t("common.loading") }}</p>
-  <slot v-else-if="result.kind === 'ok'" :data="result.data" />
+  <template v-else-if="result.kind === 'ok'">
+    <div v-if="result.savedAt !== undefined" role="status" class="saved-result">
+      <p>{{ t("common.saved", { time: clockTime(result.savedAt) }) }}</p>
+      <button type="button" @click="emit('retry')">{{ t("common.retry") }}</button>
+    </div>
+    <slot :data="result.data" />
+  </template>
   <div v-else role="alert" class="result-state result-state--problem">
     <p>{{ problem(result.kind) }}</p>
     <button

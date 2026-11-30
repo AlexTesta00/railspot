@@ -40,6 +40,19 @@ export default defineConfig({
     __INTLIFY_DROP_MESSAGE_COMPILER__: false,
     __INTLIFY_PROD_DEVTOOLS__: false,
   },
+  build: {
+    rolldownOptions: {
+      // The service worker is a second entry, served at the root under a fixed name so that its
+      // scope is the whole application (ADR-0023).
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        sw: fileURLToPath(new URL("./src/offline/sw.ts", import.meta.url)),
+      },
+      output: {
+        entryFileNames: (chunk) => (chunk.name === "sw" ? "sw.js" : "assets/[name]-[hash].js"),
+      },
+    },
+  },
   server: { host: "127.0.0.1", port: 5173, strictPort: true, proxy },
   preview: { host: "127.0.0.1", port: 4173, strictPort: true, proxy },
   test: {
@@ -52,8 +65,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,vue}"],
-      // Bootstrap wiring only; it is exercised by the end-to-end tests.
-      exclude: ["src/main.ts"],
+      // Bootstrap and service-worker wiring only; the end-to-end tests exercise them.
+      exclude: ["src/main.ts", "src/offline/sw.ts"],
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage",
       // Initial frontend quality gate (ADR-0006).
