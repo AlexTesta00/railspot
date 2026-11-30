@@ -139,7 +139,7 @@ def test_pnpm_report_is_read_from_the_pnpm_cli(
     monkeypatch.setattr(subprocess, "run", fake_run)
 
     assert licenses.run_pnpm_licenses(tmp_path) == {"MIT": []}
-    assert calls == [["/usr/bin/pnpm", "licenses", "list", "--json"]]
+    assert calls == [["/usr/bin/pnpm", "licenses", "list", "--json", "--recursive"]]
 
 
 def test_missing_pnpm_is_reported(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
