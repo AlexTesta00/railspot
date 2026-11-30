@@ -61,6 +61,7 @@ from railspot_api.domain.live import (
     StopUpdate,
     StopUpdateKind,
 )
+from railspot_api.domain.navigation import Arc, Movement, NavigationGraph
 from railspot_api.domain.placement import Direction, StoppingPosition
 from railspot_api.domain.platform import PlatformAxis, Sector
 from railspot_api.domain.provenance import (
@@ -80,6 +81,7 @@ from railspot_api.domain.rolling_stock import (
     UnitType,
 )
 from railspot_api.domain.service_time import ServiceTime
+from railspot_api.domain.station_layout import EdgeOrigin, PlatformEdge
 from railspot_api.domain.timetable import Mode, ScheduledStop, ScheduledTrip, run_on
 from railspot_api.http.schemas import (
     ProvenanceModel,
@@ -95,6 +97,7 @@ from railspot_api.settings import Settings
 from station_testing import (
     ISLAND_AXIS_M,
     ORIGIN,
+    PLANE,
     SHORTEST_1_TO_3_M,
     STEP_FREE_1_TO_3_M,
     write_station,
@@ -784,6 +787,45 @@ def _with_layout(memory: InMemory, directory: Path) -> InMemory:
     return repository
 
 
+def _with_detour(repository: InMemory) -> InMemory:
+    """Track 9's platform lies 10 m south of the island, but the map reaches it 1 km away.
+
+    The walk from track 1 is 1010 m to the far node and 1000 m back: 2010 m against a limit of
+    3 x 10 + 400 = 430 m for platforms 10 m apart.
+    """
+    layout = repository.layouts["rimini"]
+    near, far = PLANE.unproject(-150, -12), PLANE.unproject(-150, -1012)
+    detour = (
+        Arc(201, 9902, 1010.0, Movement.WALK, None),
+        Arc(9902, 201, 1010.0, Movement.WALK, None),
+        Arc(9902, 9901, 1000.0, Movement.WALK, None),
+        Arc(9901, 9902, 1000.0, Movement.WALK, None),
+    )
+    repository.layouts["rimini"] = StationLayout(
+        station=layout.station,
+        edges=(
+            *layout.edges,
+            PlatformEdge(
+                track="9",
+                origin=EdgeOrigin.PLATFORM_LINE,
+                axis=(near, PLANE.unproject(-50, -12)),
+                length_m=100.0,
+                platform_side=Unknown("Not mapped."),
+                provenance=layout.provenance,
+            ),
+        ),
+        graph=NavigationGraph(
+            layout.graph.arcs + detour,
+            lifts=layout.graph.lifts,
+            unusable_lifts=layout.graph.unusable_lifts,
+        ),
+        positions={**layout.positions, 9901: near, 9902: far},
+        platform_nodes={**layout.platform_nodes, "9": frozenset({9901})},
+        provenance=layout.provenance,
+    )
+    return repository
+
+
 def test_stations_without_an_imported_layout_say_so(api: TestClient) -> None:
     body = api.get("/api/v1/stations/rimini/platforms").json()
 
@@ -876,6 +918,20 @@ def test_unwalkable_or_unknown_queries_are_explained(memory: InMemory, tmp_path:
     detail = _problem(unknown_track, HTTPStatus.UNPROCESSABLE_CONTENT)["detail"]
     assert detail == "track '77' has no platform reachable on foot in the map"
     _problem(unknown_station, HTTPStatus.NOT_FOUND)
+
+
+def test_a_walk_the_map_makes_implausible_is_withheld(memory: InMemory, tmp_path: Path) -> None:
+    client = _client(_with_detour(_with_layout(memory, tmp_path)))
+
+    body = client.get("/api/v1/stations/rimini/paths", params={"from_track": "1", "to_track": "9"})
+
+    path = body.json()["path"]
+    assert path["value"] is None
+    assert path["unknown_reason"] == (
+        "The map gives a walk of 2010 m between platforms 10 m apart, longer than the 430 m a "
+        "plausible walk may measure (3 times the distance plus 400 m): a connection is probably "
+        "missing from the map."
+    )
 
 
 def test_layouts_of_sources_not_authorized_for_display_are_withheld(
@@ -987,6 +1043,19 @@ def test_connections_are_assessed_on_schedule(memory: InMemory, tmp_path: Path) 
     assert comfortable["value"]["platform_pairs"] == 9
     assert comfortable["provenance"]["source"] == "railspot-geometric-engine"
     assert [a["source"] for a in body["attributions"]] == ["openstreetmap", "trenord-gtfs"]
+
+
+def test_connections_leave_implausible_walks_out(memory: InMemory, tmp_path: Path) -> None:
+    repository = InMemory(memory.data, CONNECTING_TRIPS)
+    repository.layouts = _with_detour(_with_layout(memory, tmp_path)).layouts
+
+    body = _client(repository).get("/api/v1/connections", params=CONNECTIONS).json()
+
+    comfortable = body["arrivals"][0]["connections"][2]["assessment"]["value"]
+    # Without the check the walk from track 1 to track 9 would stretch the bound to 2410 m.
+    assert comfortable["distance"]["end_m"] == pytest.approx(2 * ISLAND_AXIS_M)
+    assert comfortable["state"] == "depends", "six pairs of platforms have no plausible walk"
+    assert comfortable["platform_pairs"] == 16
 
 
 def test_connections_without_a_layout_have_no_assessment(memory: InMemory) -> None:

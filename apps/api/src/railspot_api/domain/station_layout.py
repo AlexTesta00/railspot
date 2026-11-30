@@ -12,6 +12,14 @@ Sides
     The side of a track on which a platform lies is seen looking along the axis from its start:
     ``left`` or ``right`` (:class:`~railspot_api.domain.rolling_stock.Side`).
 
+Distance between platforms
+    The straight distance between the platforms of two tracks is the distance between their
+    nearest nodes: the points of the map that outline a platform or join it to a walkway. It is
+    measured in the plane tangent to WGS 84 at the node of the layout with the lowest id, so that
+    it does not depend on the order of the tracks; another tangent point within the station would
+    change it by a few parts in ten thousand (:class:`~railspot_api.domain.geo.LocalPlane`), far
+    less than what a plausible walk is allowed. Platforms that share a node are zero apart.
+
 Limits
     Lengths are those of the platforms as mapped, not of the stretch where doors may open; for an
     area the axis is its longest diagonal, longer than the platform by about ``w^2 / (2 L)`` for a
@@ -29,6 +37,7 @@ from railspot_api.domain.checks import require_text
 from railspot_api.domain.errors import DomainError
 from railspot_api.domain.intervals import Interval
 from railspot_api.domain.platform import MAX_PLATFORM_LENGTH_M
+from railspot_api.domain.plausibility import WalkCheck
 from railspot_api.domain.rolling_stock import Side
 from railspot_api.domain.walk_steps import walk_steps
 lazy from railspot_api.domain.geo import GeoPoint, LocalPlane
@@ -175,7 +184,11 @@ class StationLayout:
     provenance: Provenance
 
     def __post_init__(self) -> None:
-        """Every node of the graph and of the platforms has a position."""
+        """Every platform has a node; every node of the graph and the platforms has a position."""
+        empty = sorted(track for track, nodes in self.platform_nodes.items() if not nodes)
+        if empty:
+            message = f"platforms without a node in the layout of {self.station!r}: {empty}"
+            raise DomainError(message)
         placed = set(self.positions)
         missing = sorted((self.graph.nodes | set().union(*self.platform_nodes.values())) - placed)
         if missing:
@@ -196,13 +209,32 @@ class StationLayout:
         Raises:
             DomainError: if a track has no platform reachable on foot in the layout.
         """
-        for track in (origin, destination):
-            if track not in self.platform_nodes:
-                message = f"track {track!r} has no platform reachable on foot in the map"
-                raise DomainError(message)
+        self._require_tracks(origin, destination)
         return self.graph.shortest_path(
             self.platform_nodes[origin], self.platform_nodes[destination], step_free=step_free
         )
+
+    def platform_distance_m(self, origin: str, destination: str) -> float:
+        """The straight distance between the platforms of tracks ``origin`` and ``destination``.
+
+        Raises:
+            DomainError: if a track has no platform reachable on foot in the layout.
+        """
+        self._require_tracks(origin, destination)
+        plane = self._plane()
+        return _nearest_m(self._projected(plane, origin), self._projected(plane, destination))
+
+    def platform_distances(self) -> dict[tuple[str, str], float]:
+        """The straight distance between the platforms of every pair of tracks, in metres."""
+        if not self.platform_nodes:
+            return {}
+        plane = self._plane()
+        points = {track: self._projected(plane, track) for track in self.platform_nodes}
+        distances: dict[tuple[str, str], float] = {}
+        for origin, destination in itertools.combinations_with_replacement(points, 2):
+            distance = _nearest_m(points[origin], points[destination])
+            distances[origin, destination] = distances[destination, origin] = distance
+        return distances
 
     def steps(self, path: Path) -> tuple[WalkStep, ...]:
         """The steps of a walk through this layout (:mod:`~railspot_api.domain.walk_steps`)."""
@@ -215,6 +247,41 @@ class StationLayout:
             lifts=self.graph.lifts,
             tracks_at={node: tuple(tracks) for node, tracks in tracks_at.items()},
         )
+
+    def _require_tracks(self, *tracks: str) -> None:
+        for track in tracks:
+            if track not in self.platform_nodes:
+                message = f"track {track!r} has no platform reachable on foot in the map"
+                raise DomainError(message)
+
+    def _plane(self) -> LocalPlane:
+        """The plane distances between platforms are measured in (see the module notes)."""
+        return LocalPlane(self.positions[min(self.positions)])
+
+    def _projected(self, plane: LocalPlane, track: str) -> list[tuple[float, float]]:
+        return [plane.project(self.positions[node]) for node in self.platform_nodes[track]]
+
+
+def _nearest_m(
+    first: Sequence[tuple[float, float]], second: Sequence[tuple[float, float]]
+) -> float:
+    """The distance between the nearest two points of ``first`` and ``second``, in the plane."""
+    return min(math.dist(a, b) for a in first for b in second)
+
+
+def walk_checks(
+    layout: StationLayout, *, step_free: bool = False
+) -> dict[tuple[str, str], WalkCheck]:
+    """The shortest walks between the platforms of every pair of tracks, checked for plausibility.
+
+    Each walk is checked against the distance between its platforms
+    (:mod:`~railspot_api.domain.plausibility`); pairs the map does not connect are left out.
+    """
+    distances = layout.platform_distances()
+    return {
+        pair: WalkCheck(length, distances[pair])
+        for pair, length in walking_distances(layout, step_free=step_free).items()
+    }
 
 
 def walking_distances(
@@ -235,23 +302,25 @@ def walking_distances(
 
 
 def walk_bounds(
-    layout: StationLayout, *, step_free: bool = False
+    layout: StationLayout, checks: Mapping[tuple[str, str], WalkCheck]
 ) -> dict[tuple[str, str], Interval]:
     """Bounds of the walk from anywhere on one track's platform to anywhere on another's.
 
-    The lower bound is the shortest walk between the two platforms, from their nearest points.
-    Where along each platform the walk starts and ends is unknown, so the upper bound adds the
-    length of both platforms, ``d + L_a + L_b``, or is ``L_a`` along a single platform: a
-    conservative bound, not an estimate. Pairs the map does not connect, and tracks without a
-    platform length, are left out.
+    For each pair of ``checks`` (:func:`walk_checks`) whose walk is plausible, the lower bound is
+    that walk, the shortest between the two platforms, from their nearest points. Where along each
+    platform the walk starts and ends is unknown, so the upper bound adds the length of both
+    platforms, ``d + L_a + L_b``, or is ``L_a`` along a single platform: a conservative bound, not
+    an estimate. Implausible walks, pairs the map does not connect and tracks without a platform
+    length are left out.
     """
     lengths: dict[str, float] = {}
     for edge in layout.edges:
         lengths[edge.track] = max(lengths.get(edge.track, 0.0), edge.length_m)
     bounds: dict[tuple[str, str], Interval] = {}
-    for (origin, destination), shortest in walking_distances(layout, step_free=step_free).items():
-        if origin not in lengths or destination not in lengths:
+    for (origin, destination), check in checks.items():
+        if not check.plausible or origin not in lengths or destination not in lengths:
             continue
+        shortest = check.length_m
         upper = (
             lengths[origin]
             if origin == destination
