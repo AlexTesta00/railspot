@@ -4,6 +4,12 @@ import App from "@/App.vue";
 import { i18n } from "@/i18n";
 import { createAppRouter } from "@/router";
 
+// The identity's tokens and fonts (ADR-0022), served by RailSpot itself, before its styles.
+import "@railspot/design-tokens/tokens.css";
+import "@fontsource/atkinson-hyperlegible-next/400.css";
+import "@fontsource/atkinson-hyperlegible-next/700.css";
+import "@fontsource/atkinson-hyperlegible-mono/400.css";
+import "@fontsource/atkinson-hyperlegible-mono/700.css";
 import "@/styles/base.css";
 
 createApp(App).use(i18n).use(createAppRouter()).mount("#app");
