@@ -81,7 +81,9 @@ dependency against [`tools/license-policy.json`](../../tools/license-policy.json
 - **Fonts (Sprint 11):** `@fontsource/atkinson-hyperlegible-next` and
   `@fontsource/atkinson-hyperlegible-mono` 5.3.0 (OFL-1.1), Atkinson Hyperlegible by the Braille
   Institute, served by RailSpot itself; their licence is in `third-party-notices.txt`.
-- **Result on 2026-11-30:** 493 third-party packages (441 npm, 52 PyPI), 2 waived, 0 violations.
+- **Result on 2026-11-30:** 690 third-party packages (638 npm, 52 PyPI), 2 waived, 0 violations.
+  Until Sprint 11 the check listed only the root's JavaScript dependencies (493 packages): it now
+  lists every workspace package's, which added 197, all within the policy.
   `httpx2` (BSD-3-Clause), already checked as a test dependency, ships in the API image since
   Sprint 7 with `httpcore2` and `idna` (BSD-3-Clause) and `truststore` (MIT); `anyio` and `h11` were
   already there.

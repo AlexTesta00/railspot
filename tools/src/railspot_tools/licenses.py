@@ -1,6 +1,7 @@
 """Check that every third-party dependency uses a licence allowed by the RailSpot policy.
 
-JavaScript licences come from ``pnpm licenses list --json``; Python licences from the metadata of
+JavaScript licences come from ``pnpm licenses list --json --recursive`` (every workspace package,
+not only the root's); Python licences from the metadata of
 the distributions installed in the current environment: the PEP 639 ``License-Expression`` first,
 then a short ``License`` field, then the trove classifiers. SPDX expressions are evaluated with
 their usual semantics (``OR``: any alternative, ``AND``: every operand, ``WITH``: an allowed
@@ -213,14 +214,18 @@ def javascript_dependencies(report: Mapping[str, Iterable[Mapping[str, Any]]]) -
 
 
 def run_pnpm_licenses(root: Path) -> dict[str, list[dict[str, Any]]]:
-    """Run ``pnpm licenses list --json`` in the repository root."""
+    """Run ``pnpm licenses list --json --recursive`` in the repository root.
+
+    ``--recursive`` reaches the dependencies of every workspace package: without it pnpm lists the
+    root's only, and the web application's would go unchecked.
+    """
     executable = shutil.which("pnpm")
     if executable is None:
         message = "pnpm is not on PATH; install it or pass --pnpm-json"
         raise RuntimeError(message)
     # Fixed arguments and an executable found by shutil.which: no untrusted input reaches it.
     completed = subprocess.run(  # noqa: S603
-        [executable, "licenses", "list", "--json"],
+        [executable, "licenses", "list", "--json", "--recursive"],
         cwd=root,
         check=True,
         capture_output=True,
