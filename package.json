@@ -16,6 +16,8 @@
     "dev:web": "pnpm --filter @railspot/web dev",
     "api:generate": "uv run python -m railspot_api.openapi apps/api/openapi.json && pnpm --filter @railspot/api-client run generate",
     "data:validate": "uv run python -m railspot_tools.data_validation",
+    "tokens:generate": "uv run python -m railspot_tools.design_tokens --write",
+    "tokens:check": "uv run python -m railspot_tools.design_tokens",
     "licenses:check": "uv run python -m railspot_tools.licenses",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run licenses:check && pnpm run test:coverage && pnpm run build",
     "format": "prettier --write . && uv run ruff format",

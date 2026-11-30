@@ -6,3 +6,5 @@ uv.lock
 apps/api/openapi.json
 # Generated TypeScript client, verified by its drift test (packages/api-client).
 packages/api-client/src/generated/
+# Generated CSS custom properties of the design tokens, verified by tools/tests/test_design_tokens.py.
+packages/design-tokens/tokens.css

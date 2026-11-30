@@ -38,23 +38,24 @@ timetable and OpenStreetMap.
 
 ## 2. Repository map
 
-| Path                   | Content                                                               |
-| ---------------------- | --------------------------------------------------------------------- |
-| `apps/api/`            | FastAPI application (`railspot_api`), its tests and `openapi.json`    |
-| `apps/web/`            | Vue 3 + TypeScript web application                                    |
-| `packages/api-client/` | TypeScript client generated from `apps/api/openapi.json`              |
-| `tests/e2e/`           | Playwright end-to-end tests against the real API                      |
-| `tools/`               | Repository tooling (`railspot_tools`): data validation, licence check |
-| `data/`                | JSON Schemas, reference data with provenance, simulated fixtures      |
-| `infra/docker/`        | Container images and the NGINX configuration                          |
-| `.github/workflows/`   | CI (`ci.yml`), security (`security.yml`), release (`release.yml`)     |
-| `docs/architecture/`   | Overview, compatibility matrix, ADRs (`adr/`)                         |
-| `docs/product/`        | Vision, roadmap, acceptance scenarios, sprint plans and reports       |
-| `docs/research/`       | Data-source feasibility study and licence register                    |
-| `docs/business/`       | Customer-discovery plan and risk register                             |
-| `docs/ai/`             | Handoff, decision log, review protocol for multi-agent collaboration  |
-| `docs/design/`         | Brief and handoff for Claude Design                                   |
-| `docs/security/`       | Threat model                                                          |
+| Path                      | Content                                                               |
+| ------------------------- | --------------------------------------------------------------------- |
+| `apps/api/`               | FastAPI application (`railspot_api`), its tests and `openapi.json`    |
+| `apps/web/`               | Vue 3 + TypeScript web application                                    |
+| `packages/api-client/`    | TypeScript client generated from `apps/api/openapi.json`              |
+| `packages/design-tokens/` | Design tokens of the visual identity and their generated CSS          |
+| `tests/e2e/`              | Playwright end-to-end tests against the real API                      |
+| `tools/`                  | Repository tooling (`railspot_tools`): data validation, licence check |
+| `data/`                   | JSON Schemas, reference data with provenance, simulated fixtures      |
+| `infra/docker/`           | Container images and the NGINX configuration                          |
+| `.github/workflows/`      | CI (`ci.yml`), security (`security.yml`), release (`release.yml`)     |
+| `docs/architecture/`      | Overview, compatibility matrix, ADRs (`adr/`)                         |
+| `docs/product/`           | Vision, roadmap, acceptance scenarios, sprint plans and reports       |
+| `docs/research/`          | Data-source feasibility study and licence register                    |
+| `docs/business/`          | Customer-discovery plan and risk register                             |
+| `docs/ai/`                | Handoff, decision log, review protocol for multi-agent collaboration  |
+| `docs/design/`            | Brief and handoff for Claude Design                                   |
+| `docs/security/`          | Threat model                                                          |
 
 Directories are created only when they hold real content; do not add empty placeholders.
 
@@ -70,6 +71,7 @@ Directories are created only when they hold real content; do not add empty place
 | `pnpm test:e2e`                        | Build the web app and run Playwright against the real API                  |
 | `pnpm api:generate`                    | Regenerate `apps/api/openapi.json` and the TypeScript client               |
 | `pnpm data:validate`                   | Validate `data/` against its schemas and cross-file references             |
+| `pnpm tokens:generate`                 | Regenerate the CSS of the design tokens after changing `tokens.json`       |
 | `docker compose up --detach --wait db` | PostgreSQL/PostGIS for development and the database tests                  |
 | `uv run railspot-api --help`           | Migrations and data imports (`migrate`, `import-reference`, `import-gtfs`) |
 | `pnpm licenses:check`                  | Check dependency licences against `tools/license-policy.json`              |
@@ -100,8 +102,9 @@ Details and troubleshooting: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - The railway domain must stay testable without a database, a frontend or network access: domain
   code never imports FastAPI, SQLAlchemy or provider clients (see
   [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md)).
-- Generated files (`apps/api/openapi.json`, `packages/api-client/src/generated/`) are never edited
-  by hand: change the source, run `pnpm api:generate`, commit both.
+- Generated files (`apps/api/openapi.json`, `packages/api-client/src/generated/`,
+  `packages/design-tokens/tokens.css`) are never edited by hand: change the source, run
+  `pnpm api:generate` or `pnpm tokens:generate`, commit both.
 
 ## 5. Data integrity (non-negotiable)
 

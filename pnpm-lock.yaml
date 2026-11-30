@@ -304,6 +304,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.10)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.10)(jiti@2.7.0))
 
+  packages/design-tokens: {}
+
   tests/e2e:
     devDependencies:
       '@axe-core/playwright':

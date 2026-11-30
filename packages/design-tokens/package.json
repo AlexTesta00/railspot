@@ -1,0 +1,12 @@
+{
+  "name": "@railspot/design-tokens",
+  "version": "0.0.0-development",
+  "private": true,
+  "description": "RailSpot design tokens in the W3C Design Tokens Community Group format, with the CSS custom properties generated from them.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./tokens.json": "./tokens.json"
+  }
+}
