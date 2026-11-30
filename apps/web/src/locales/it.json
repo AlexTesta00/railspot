@@ -136,7 +136,9 @@
       },
       "lift": "Prendi l'ascensore",
       "arrival": "Sei al binario {track}.",
-      "start": "Il percorso parte dal punto del marciapiede del binario {track} più vicino al primo passo: cerca le indicazioni per scale, ascensori o sottopassaggio."
+      "start": "Il percorso parte dal punto del marciapiede del binario {track} più vicino al primo passo: cerca le indicazioni per scale, ascensori o sottopassaggio.",
+      "here": "Sei già al binario {track}: non c'è nessun passo da fare.",
+      "samePlatform": "Nessun passo: i binari {from} e {to} sono sullo stesso marciapiede."
     }
   },
   "trains": {

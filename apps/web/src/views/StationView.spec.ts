@@ -71,6 +71,24 @@ describe("StationView", () => {
     expect(steps).toEqual(["2 scale", "Nessuna scala mobile", "Un ascensore"]);
   });
 
+  it.each([
+    ["10", "Nessun passo: i binari 2 e 10 sono sullo stesso marciapiede."],
+    ["2", "Sei già al binario 2: non c'è nessun passo da fare."],
+  ])("says when the walk to track %s has no step", async (to, message) => {
+    const value = { length_m: 0, stairs: 0, escalators: 0, lifts: 0, steps: [], points: [] };
+    vi.mocked(walk).mockResolvedValue({
+      kind: "ok",
+      data: { ...WALK, to_track: to, path: { ...WALK.path, value } },
+    });
+    const { wrapper } = await mountAt("/stazioni/alfa");
+
+    await wrapper.get("form.walk-finder").trigger("submit");
+    await flushPromises();
+
+    expect(wrapper.find(".walk-route").exists()).toBe(false);
+    expect(wrapper.text()).toContain(message);
+  });
+
   it("says why a walk or the platforms are unknown", async () => {
     vi.mocked(platforms).mockResolvedValueOnce({
       kind: "ok",

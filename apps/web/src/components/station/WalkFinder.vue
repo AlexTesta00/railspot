@@ -83,6 +83,12 @@ async function find(): Promise<void> {
             :from="data.from_track"
             :to="data.to_track"
           />
+          <p v-else-if="data.from_track === data.to_track" class="hint">
+            {{ t("walk.route.here", { track: data.to_track }) }}
+          </p>
+          <p v-else class="hint">
+            {{ t("walk.route.samePlatform", { from: data.from_track, to: data.to_track }) }}
+          </p>
         </template>
       </div>
       <p class="hint">{{ t("walk.note") }}</p>
