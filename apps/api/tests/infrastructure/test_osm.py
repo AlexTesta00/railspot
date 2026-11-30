@@ -12,6 +12,7 @@ from railspot_api.domain.station_layout import (
     EdgeOrigin,
     StationLayout,
     walk_bounds,
+    walk_checks,
     walking_distances,
 )
 from railspot_api.domain.walk_steps import StepKind
@@ -358,7 +359,14 @@ def test_walks_between_every_pair_of_tracks(tmp_path: Path) -> None:
 
 
 def test_walk_bounds_add_the_platform_lengths(tmp_path: Path) -> None:
-    bounds = walk_bounds(_layout(tmp_path))
+    layout = _layout(tmp_path)
+    checks = walk_checks(layout)
+
+    bounds = walk_bounds(layout, checks)
+
+    # The island's outline comes nearest the platform of track 3 at x = 150: 12 m against 40 m.
+    assert checks["1", "3"].distance_m == pytest.approx(28.0, abs=1e-6)
+    assert all(check.plausible for check in checks.values())
 
     assert bounds["1", "1"].start_m == 0.0
     assert bounds["1", "1"].end_m == pytest.approx(ISLAND_AXIS_M)

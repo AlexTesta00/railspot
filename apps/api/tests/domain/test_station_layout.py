@@ -1,5 +1,6 @@
 import math
 from datetime import UTC, datetime
+lazy from collections.abc import Mapping
 
 import pytest
 from hypothesis import given
@@ -8,6 +9,7 @@ from hypothesis import strategies as st
 from railspot_api.domain.errors import DomainError
 from railspot_api.domain.geo import GeoPoint, LocalPlane
 from railspot_api.domain.navigation import Arc, Movement, NavigationGraph
+from railspot_api.domain.plausibility import WalkCheck
 from railspot_api.domain.provenance import Provenance, Status, Unknown
 from railspot_api.domain.rolling_stock import Side
 from railspot_api.domain.station_layout import (
@@ -19,6 +21,8 @@ from railspot_api.domain.station_layout import (
     middle_of,
     oriented,
     side_of,
+    walk_bounds,
+    walk_checks,
 )
 
 ORIGIN = GeoPoint(45.0, 10.0)
@@ -179,3 +183,106 @@ def test_a_layout_places_every_node() -> None:
             platform_nodes={},
             provenance=OSM,
         )
+
+
+def _platforms_layout(
+    points: Mapping[int, tuple[float, float]],
+    platforms: dict[str, frozenset[int]],
+    arcs: tuple[Arc, ...] = (),
+) -> StationLayout:
+    return StationLayout(
+        station="synthetic",
+        edges=tuple(_edge(track=track) for track in platforms),
+        graph=NavigationGraph(arcs),
+        positions={node: _at(x, y) for node, (x, y) in points.items()},
+        platform_nodes=platforms,
+        provenance=OSM,
+    )
+
+
+def _both_ways(source: int, target: int, length: float) -> tuple[Arc, Arc]:
+    return Arc(source, target, length, Movement.WALK, None), Arc(
+        target, source, length, Movement.WALK, None
+    )
+
+
+def test_platforms_are_as_far_apart_as_their_nearest_nodes() -> None:
+    layout = _platforms_layout(
+        {1: (0, 0), 2: (100, 0), 3: (30, 40), 4: (200, 40)},
+        {"1": frozenset({1, 2}), "2": frozenset({3, 4}), "3": frozenset({2})},
+    )
+
+    assert layout.platform_distance_m("1", "2") == pytest.approx(50.0, abs=1e-6)
+    assert layout.platform_distance_m("2", "1") == layout.platform_distance_m("1", "2")
+    assert layout.platform_distance_m("1", "3") == 0.0
+    distances = layout.platform_distances()
+    assert set(distances) == {(a, b) for a in ("1", "2", "3") for b in ("1", "2", "3")}
+    assert distances["2", "1"] == layout.platform_distance_m("1", "2")
+    assert distances["2", "3"] == pytest.approx(math.hypot(70, 40), abs=1e-6)
+    with pytest.raises(DomainError, match="track '7' has no platform"):
+        layout.platform_distance_m("1", "7")
+    assert _platforms_layout({}, {}).platform_distances() == {}
+
+
+def test_a_platform_needs_a_node() -> None:
+    with pytest.raises(
+        DomainError, match=r"platforms without a node in the layout of 'synthetic': \['2'\]"
+    ):
+        _platforms_layout({1: (0, 0)}, {"1": frozenset({1}), "2": frozenset()})
+
+
+def test_a_walk_the_map_makes_implausible_is_left_out_of_the_bounds() -> None:
+    # Platforms A and B are 10 m apart, but the map joins them only through a node 600 m away:
+    # 1200 m against a limit of 3 x 10 + 400 = 430 m. B and C are joined directly.
+    layout = _platforms_layout(
+        {1: (0, 0), 2: (10, 0), 3: (5, 600), 4: (20, 0)},
+        {"A": frozenset({1}), "B": frozenset({2}), "C": frozenset({4})},
+        (*_both_ways(1, 3, 600.0), *_both_ways(3, 2, 600.0), *_both_ways(2, 4, 10.0)),
+    )
+
+    checks = walk_checks(layout)
+    bounds = walk_bounds(layout, checks)
+
+    assert not checks["A", "B"].plausible
+    assert checks["A", "B"].length_m == 1200.0
+    assert checks["A", "B"].distance_m == pytest.approx(10.0, abs=1e-6)
+    assert checks["B", "C"].plausible
+    assert checks["A", "A"] == WalkCheck(0.0, 0.0)
+    assert ("A", "B") not in bounds
+    assert ("A", "C") not in bounds
+    assert bounds["B", "C"].start_m == 10.0
+    assert walk_checks(layout, step_free=True) == checks
+
+
+POINTS = st.lists(
+    st.tuples(st.integers(-300, 300), st.integers(-300, 300)), min_size=2, max_size=9, unique=True
+)
+
+
+@given(POINTS, st.data())
+def test_no_walk_is_shorter_than_the_distance_between_its_platforms(
+    points: list[tuple[int, int]], data: st.DataObject
+) -> None:
+    nodes = range(1, len(points) + 1)
+    positions = dict(zip(nodes, points, strict=True))
+    joined = data.draw(
+        st.lists(st.tuples(st.sampled_from(nodes), st.sampled_from(nodes)), max_size=16)
+    )
+    # Arcs measured in the plane of the layout's distances, tangent at its lowest node.
+    plane = LocalPlane(_at(*positions[1]))
+    arcs = tuple(
+        arc
+        for a, b in joined
+        if a != b
+        for arc in _both_ways(a, b, plane.distance_m(_at(*positions[a]), _at(*positions[b])))
+    )
+    platforms = {
+        track: frozenset(data.draw(st.sets(st.sampled_from(nodes), min_size=1, max_size=3)))
+        for track in ("A", "B")
+    }
+    layout = _platforms_layout(positions, platforms, arcs)
+
+    path = layout.path("A", "B")
+
+    if path is not None:
+        assert path.length_m >= layout.platform_distance_m("A", "B") - 1e-6

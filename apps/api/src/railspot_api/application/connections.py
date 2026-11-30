@@ -4,8 +4,10 @@ For each run of a number that calls at the station, the departures from the same
 window are listed with the scheduled window between arrival and departure. While the platforms
 and the positions along them are unknown, the walk is bounded over every pair of platforms of the
 station (its OpenStreetMap layout), from their nearest points to a conservative upper bound that
-adds both platform lengths (:func:`~railspot_api.domain.station_layout.walk_bounds`). Walking
-times and margins follow from the assumed walking speeds (:mod:`railspot_api.domain.transfer`).
+adds both platform lengths (:func:`~railspot_api.domain.station_layout.walk_bounds`). Pairs whose
+walk the map makes implausible (:mod:`~railspot_api.domain.plausibility`) are left out of the bound
+and counted apart, like the pairs the map does not connect. Walking times and margins follow from
+the assumed walking speeds (:mod:`railspot_api.domain.transfer`).
 
 Live times
     Where fresh live data give the expected arrival or departure, the window is measured between
@@ -35,7 +37,7 @@ from railspot_api.domain.intervals import Interval
 from railspot_api.domain.live import CallLiveState, Freshness
 from railspot_api.domain.provenance import Known, Provenance, Status, Unknown, Validation
 from railspot_api.domain.service_time import ServiceTime, reference_instant
-from railspot_api.domain.station_layout import walk_bounds
+from railspot_api.domain.station_layout import walk_bounds, walk_checks
 from railspot_api.domain.stations import search_key
 from railspot_api.domain.timetable import run_on
 from railspot_api.domain.transfer import ConnectionState, TimeRange, margin, state, walking_time
@@ -57,13 +59,13 @@ STOP_MATCH_M = 1_000.0
 close to the station's position."""
 
 _ON_SCHEDULE = (
-    "Computed by RailSpot on schedule from the timetable, the walks between every pair of "
+    "Computed by RailSpot on schedule from the timetable, the plausible walks between the "
     "platforms in OpenStreetMap and the assumed walking speeds; delays, stairs, escalators and "
     "lifts are not included, and nothing is guaranteed."
 )
 _ON_LIVE_TIMES = (
     "Computed by RailSpot from the expected times of fresh live data and the schedule elsewhere, "
-    "the walks between every pair of platforms in OpenStreetMap and the assumed walking speeds; "
+    "the plausible walks between the platforms in OpenStreetMap and the assumed walking speeds; "
     "estimates change, stairs, escalators and lifts are not included, and nothing is guaranteed."
 )
 
@@ -89,13 +91,15 @@ class WalkAssessment:
     """How a connection's walk compares with its window."""
 
     distance_m: Interval
-    """The shortest and the longest walk between any two platforms of the station."""
+    """The shortest and the longest plausible walk between any two platforms of the station."""
     walking_time: TimeRange
     margin: TimeRange
     state: ConnectionState
     platform_pairs: int
     unconnected_pairs: int
     """Pairs of platforms the map connects with no walkway."""
+    implausible_pairs: int
+    """Pairs of platforms whose walk in the map is implausible, left out of the distance."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -333,36 +337,54 @@ class ConnectionQueries:
             assessment=assessment,
         )
 
-    async def _span(self, station_id: str, displayable: bool) -> Sourced[tuple[Interval, int, int]]:  # noqa: FBT001 # Internal helper.
-        """The shortest and longest walk between platforms, the pairs, and the unconnected ones."""
+    async def _span(self, station_id: str, displayable: bool) -> Sourced[_Span]:  # noqa: FBT001 # Internal helper.
+        """The plausible walks between the platforms, the pairs, and those left out."""
         layout = await self._layouts.layout(station_id)
         if layout is None:
             return Unknown("No OpenStreetMap extract of this station has been imported.")
         if not displayable:
             return Unknown(f"Withheld: RailSpot may not show data of source {LAYOUT_SOURCE!r}.")
-        bounds = walk_bounds(layout)
-        tracks = len(layout.platform_nodes)
-        if not bounds:
+        checks = walk_checks(layout)
+        bounds = walk_bounds(layout, checks)
+        if not checks:
             return Unknown("The map shows no platform reachable on foot at this station.")
-        span = Interval(
-            min(bound.start_m for bound in bounds.values()),
-            max(bound.end_m for bound in bounds.values()),
+        if not bounds:
+            return Unknown(
+                "The map gives no plausible walk between platforms of known length at this station."
+            )
+        pairs = len(layout.platform_nodes) ** 2
+        span = _Span(
+            distance_m=Interval(
+                min(bound.start_m for bound in bounds.values()),
+                max(bound.end_m for bound in bounds.values()),
+            ),
+            pairs=pairs,
+            unconnected=pairs - len(checks),
+            implausible=sum(not check.plausible for check in checks.values()),
         )
-        return Known((span, tracks * tracks, tracks * tracks - len(bounds)), layout.provenance)
+        return Known(span, layout.provenance)
 
     def _assess(
-        self, window_s: float, span: Sourced[tuple[Interval, int, int]], *, live_times: bool
+        self, window_s: float, span: Sourced[_Span], *, live_times: bool
     ) -> Sourced[WalkAssessment]:
         if not isinstance(span, Known):
             return Unknown(f"The walk cannot be assessed. {span.reason}")
-        distance, pairs, unconnected = span.value
-        walk = walking_time(distance, self._speeds.value)
+        walks = span.value
+        walk = walking_time(walks.distance_m, self._speeds.value)
         left = margin(window_s, walk)
         verdict = state(left)
-        if verdict is ConnectionState.FITS and unconnected:
+        if verdict is ConnectionState.FITS and (walks.unconnected or walks.implausible):
             verdict = ConnectionState.DEPENDS
         return Known(
-            WalkAssessment(distance, walk, left, verdict, pairs, unconnected),
+            WalkAssessment(
+                walks.distance_m,
+                walk,
+                left,
+                verdict,
+                walks.pairs,
+                walks.unconnected,
+                walks.implausible,
+            ),
             Provenance(
                 source=ENGINE_SOURCE,
                 retrieved_at=self._clock(),
@@ -371,6 +393,19 @@ class ConnectionQueries:
                 note=_ON_LIVE_TIMES if live_times else _ON_SCHEDULE,
             ),
         )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _Span:
+    """The walks between the platforms of a station that its connections are assessed with."""
+
+    distance_m: Interval
+    """The shortest and the longest plausible walk between any two platforms."""
+    pairs: int
+    unconnected: int
+    """Pairs of platforms the map connects with no walkway."""
+    implausible: int
+    """Pairs whose walk in the map is implausible, left out of the distance."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -388,7 +423,7 @@ class _Context:
 
     service_date: date
     window: timedelta
-    span: Sourced[tuple[Interval, int, int]]
+    span: Sourced[_Span]
     policy: DisplayPolicy
 
 

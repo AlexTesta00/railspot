@@ -3,14 +3,16 @@
 Layouts come from the OpenStreetMap layer (D-0041): imported by hand, one extract per station,
 and shown with the ODbL attribution. A path is the shortest walk along the mapped walkways between
 the platforms of two tracks; it is as reliable as the map, has not been checked on site and says
-nothing about walking time (risk R-05).
+nothing about walking time (risk R-05). A walk the map makes implausible, against the distance
+between the two platforms (:mod:`~railspot_api.domain.plausibility`), is withheld and said so.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Protocol
 
 from railspot_api.application.errors import InvalidQueryError, NotFoundError
 from railspot_api.domain.errors import DomainError
+from railspot_api.domain.plausibility import ALLOWANCE_M, FACTOR, WalkCheck
 from railspot_api.domain.provenance import Known, Provenance, Status, Unknown, Validation
 from railspot_api.domain.sources import Need
 from railspot_api.domain.walk_steps import StepKind
@@ -29,6 +31,11 @@ NO_LAYOUT = Unknown(
 )
 LAYOUT_NEEDS = frozenset({Need.PLATFORM_GEOMETRY, Need.STATION_NAVIGATION})
 PATH_NOTE = "Shortest walk computed by RailSpot along the mapped walkways; not checked on site."
+CHECK_NOTE = (
+    f"Shortest walk computed by RailSpot along the mapped walkways, against the straight distance "
+    f"between the platforms: plausible up to {FACTOR:g} times that distance plus "
+    f"{ALLOWANCE_M:g} m (D-0084); not checked on site."
+)
 
 
 class LayoutImportRefusedError(RuntimeError):
@@ -103,6 +110,9 @@ class PathAnswer:
     destination: str
     step_free: bool
     path: Sourced[WalkingPath]
+    """The walk, or why there is none: an implausible walk is withheld."""
+    check: Sourced[WalkCheck]
+    """The walk the map gives against the distance between the platforms, or why there is none."""
     attributions: tuple[Attribution, ...]
 
 
@@ -155,7 +165,7 @@ class StationLayouts:
         """
         sourced = await self._layout(station_id)
         if not isinstance(sourced, Known):
-            return PathAnswer(station_id, origin, destination, step_free, sourced, ())
+            return PathAnswer(station_id, origin, destination, step_free, sourced, sourced, ())
         layout = sourced.value
         try:
             path = layout.path(origin, destination, step_free=step_free)
@@ -168,12 +178,9 @@ class StationLayouts:
                 f"The map connects no {kind} between the platforms of tracks "
                 f"{origin!r} and {destination!r}."
             )
-            return PathAnswer(station_id, origin, destination, step_free, reason, attributions)
-        walk = WalkingPath(
-            path=path,
-            points=tuple(layout.positions[node] for node in path.nodes),
-            steps=layout.steps(path),
-        )
+            return PathAnswer(
+                station_id, origin, destination, step_free, reason, reason, attributions
+            )
         provenance = Provenance(
             source=LAYOUT_SOURCE,
             retrieved_at=layout.provenance.retrieved_at,
@@ -182,6 +189,34 @@ class StationLayouts:
             validation=Validation.UNVERIFIED,
             note=PATH_NOTE,
         )
-        return PathAnswer(
-            station_id, origin, destination, step_free, Known(walk, provenance), attributions
+        check = WalkCheck(path.length_m, layout.platform_distance_m(origin, destination))
+        checked = Known(check, replace(provenance, note=CHECK_NOTE))
+        if not check.plausible:
+            withheld = Unknown(implausible_reason(check))
+            return PathAnswer(
+                station_id, origin, destination, step_free, withheld, checked, attributions
+            )
+        walk = WalkingPath(
+            path=path,
+            points=tuple(layout.positions[node] for node in path.nodes),
+            steps=layout.steps(path),
         )
+        return PathAnswer(
+            station_id,
+            origin,
+            destination,
+            step_free,
+            Known(walk, provenance),
+            checked,
+            attributions,
+        )
+
+
+def implausible_reason(check: WalkCheck) -> str:
+    """Why an implausible walk is withheld, with its figures rounded to the metre."""
+    return (
+        f"The map gives a walk of {check.length_m:.0f} m between platforms "
+        f"{check.distance_m:.0f} m apart, longer than the {check.limit_m:.0f} m a plausible "
+        f"walk may measure ({FACTOR:g} times the distance plus {ALLOWANCE_M:g} m): a connection "
+        "is probably missing from the map."
+    )
