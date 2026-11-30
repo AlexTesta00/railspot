@@ -129,3 +129,64 @@ button {
   font: inherit;
   padding: var(--rs-space-1) var(--rs-space-3);
 }
+
+/* Forms, lists and labels of the passenger flows (Sprint 8). */
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rs-space-3);
+  margin: var(--rs-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+form {
+  display: grid;
+  gap: var(--rs-space-2);
+  margin-block: var(--rs-space-3);
+}
+
+input,
+select {
+  font: inherit;
+  padding: var(--rs-space-1) var(--rs-space-2);
+  border: 1px solid var(--rs-color-border);
+  max-width: 100%;
+}
+
+.field {
+  display: grid;
+  gap: var(--rs-space-1);
+}
+
+.field--inline {
+  display: flex;
+  align-items: center;
+  gap: var(--rs-space-2);
+}
+
+.hint {
+  margin: 0;
+  color: var(--rs-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.field-error {
+  margin: 0;
+  font-weight: 700;
+}
+
+.badge {
+  margin-left: var(--rs-space-2);
+  padding: 0 var(--rs-space-1);
+  border: 1px solid var(--rs-color-border);
+  font-size: 0.875rem;
+}
+
+.coverage-list dt {
+  font-weight: 700;
+}
+
+.coverage-list dd {
+  margin: 0 0 var(--rs-space-2);
+}

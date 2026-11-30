@@ -21,6 +21,18 @@ declare module "vue-router" {
 export const routes: readonly RouteRecordRaw[] = [
   { path: "/", name: "home", component: HomeView, meta: { title: "home" } },
   {
+    path: "/stazioni",
+    name: "stations",
+    component: () => import("@/views/StationSearchView.vue"),
+    meta: { title: "stations" },
+  },
+  {
+    path: "/stazioni/:id",
+    name: "station",
+    component: () => import("@/views/StationView.vue"),
+    meta: { title: "station" },
+  },
+  {
     path: "/:pathMatch(.*)*",
     name: "not-found",
     component: () => import("@/views/NotFoundView.vue"),

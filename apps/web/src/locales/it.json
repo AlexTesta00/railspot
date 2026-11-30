@@ -7,7 +7,9 @@
   },
   "pageTitle": {
     "home": "RailSpot",
-    "notFound": "Pagina non trovata · RailSpot"
+    "notFound": "Pagina non trovata · RailSpot",
+    "stations": "Stazioni · RailSpot",
+    "station": "Stazione · RailSpot"
   },
   "home": {
     "heading": "RailSpot",
@@ -43,5 +45,63 @@
     },
     "obtained": "ottenuto il {when}",
     "observed": "rilevato il {when}"
+  },
+  "nav": {
+    "label": "Navigazione principale",
+    "stations": "Stazioni"
+  },
+  "stations": {
+    "pilot": "stazione pilota",
+    "search": {
+      "heading": "Cerca una stazione",
+      "label": "Nome della stazione",
+      "hint": "Scrivi almeno due lettere del nome, per esempio «Rimini».",
+      "tooShort": "Scrivi almeno {count} lettere o cifre del nome.",
+      "submit": "Cerca",
+      "found": "Nessuna stazione trovata con questo nome. | Una stazione trovata. | {n} stazioni trovate."
+    }
+  },
+  "station": {
+    "heading": "Stazione",
+    "notFound": "Questa stazione non è nel catalogo di RailSpot."
+  },
+  "coverage": {
+    "heading": "Cosa sa RailSpot di questa stazione",
+    "asOf": "Situazione aggiornata a {date}.",
+    "dimension": {
+      "timetable": "Orari programmati",
+      "realtime": "Dati in tempo reale",
+      "platform-assignment": "Binario assegnato a ogni treno",
+      "formation": "Composizione dei treni",
+      "platform-geometry": "Forma e lunghezza dei marciapiedi",
+      "station-navigation": "Percorsi a piedi in stazione"
+    },
+    "status": {
+      "none": "Nessuna fonte disponibile.",
+      "candidate": "Fonte individuata, non ancora autorizzata.",
+      "authorized": "Fonte autorizzata, non ancora integrata.",
+      "integrated": "Integrato in RailSpot, non verificato sul posto.",
+      "validated": "Integrato e verificato."
+    }
+  },
+  "platforms": {
+    "heading": "Binari",
+    "unknown": "I binari di questa stazione non sono disponibili.",
+    "edge": "Binario {track}: marciapiede lungo {length} m",
+    "note": "Binari e lunghezze secondo la mappa OpenStreetMap, non verificati sul posto. La lunghezza è quella del marciapiede, non il tratto in cui si fermano i treni."
+  },
+  "walk": {
+    "heading": "Percorso a piedi tra due binari",
+    "from": "Dal binario",
+    "to": "Al binario",
+    "track": "Binario {track}",
+    "stepFree": "Solo percorsi senza gradini",
+    "submit": "Calcola il percorso",
+    "unknown": "Nessun percorso a piedi noto tra questi due binari.",
+    "length": "Lunghezza del percorso: {length} m",
+    "stairs": "Nessuna scala | Una scala | {n} scale",
+    "escalators": "Nessuna scala mobile | Una scala mobile | {n} scale mobili",
+    "lifts": "Nessun ascensore | Un ascensore | {n} ascensori",
+    "note": "Percorso lungo le vie pedonali della mappa OpenStreetMap, non verificato sul posto; non attraversa mai i binari. Il tempo a piedi dipende dal tuo passo e non è incluso."
   }
 }
