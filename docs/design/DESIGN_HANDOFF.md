@@ -1,9 +1,12 @@
 # Design handoff brief for Claude Design
 
 This brief gives Claude Design what it needs to propose RailSpot's visual identity, design system,
-wireframes and user flows. **No visual decision has been taken yet**: the current web application
-uses deliberately neutral, provisional styles (`apps/web/src/styles/base.css`) for technical
-validation only. The final design is implemented only after the Project Owner approves it (roadmap
+wireframes and user flows. **The identity is approved**: the Project Owner chose the direction
+"Segnaletica" on 2026-11-30 from the design canvas
+(<https://claude.ai/artifact/God9ci73g6T65iFF9CcBjG>, private to the Project Owner; D-0073,
+[ADR-0022](../architecture/adr/0022-visual-identity-and-design-tokens.md)); its values are the
+design tokens in [`packages/design-tokens/`](../../packages/design-tokens/), and the web application
+uses them. The final design is implemented only after the Project Owner approves it (roadmap
 Sprint 11, D-0071).
 
 ## 1. Product vision
