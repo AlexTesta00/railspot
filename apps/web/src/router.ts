@@ -27,6 +27,12 @@ export const routes: readonly RouteRecordRaw[] = [
     meta: { title: "stations" },
   },
   {
+    path: "/treni",
+    name: "trains",
+    component: () => import("@/views/TrainSearchView.vue"),
+    meta: { title: "trains" },
+  },
+  {
     path: "/stazioni/:id",
     name: "station",
     component: () => import("@/views/StationView.vue"),

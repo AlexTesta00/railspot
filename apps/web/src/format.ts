@@ -94,3 +94,16 @@ export function metresRange(startMetres: number, endMetres: number): WholeRange 
 export function delayMinutes(delaySeconds: number): number {
   return unsigned(Math.round(delaySeconds / SECONDS_PER_MINUTE));
 }
+
+/** Whole minutes of an age in seconds, rounded down: "2 minutes ago" until the third begins. */
+export function ageMinutes(ageSeconds: number): number {
+  return Math.floor(Math.max(ageSeconds, 0) / SECONDS_PER_MINUTE);
+}
+
+/** A whole number with its sign, for example `+5` or `-3`. */
+export function signed(value: number): string {
+  return new Intl.NumberFormat(locale(), {
+    maximumFractionDigits: 0,
+    signDisplay: "exceptZero",
+  }).format(value);
+}
