@@ -9,6 +9,27 @@ design tokens in [`packages/design-tokens/`](../../packages/design-tokens/), and
 uses them. The final design is implemented only after the Project Owner approves it (roadmap
 Sprint 11, D-0071).
 
+### Screens to come (approved on 2026-11-30, D-0077)
+
+The page "Schermate future" of the same canvas
+(<https://claude.ai/artifact/God9ci73g6T65iFF9CcBjG#page-schermate>) holds the reference for the
+flows RailSpot cannot answer yet; what depends on data that do not exist is drawn on the synthetic
+train 90001 at Alfa Centrale and labelled as illustrative:
+
+- **Where to wait**: the passenger picks the coach; the answer names the sectors, the platform
+  diagram shows where the coach may stop (hatched), where it certainly is (solid) and its doors, and
+  an alternative hypothesis appears without a probability. **Today** the same screen says, for a
+  real train, that the positions are unknown, lists what is missing and invites a report.
+- **Step-by-step walk**: numbered steps with their lengths, lifts and stairs, the step-free choice,
+  the walking time as a range without lifts, and the OpenStreetMap credit.
+- **Trip monitoring**: an alert of a change (platform, delay) at the top, then the arrival, the
+  connection with its updated state and margin bar, and the departure, each with the age of its
+  live data; never a promise, never an invitation to run.
+- **Without a network**: a status banner with the time the result was kept and a retry, above the
+  kept result (D-0078).
+- **Installed application**: the launch screen in blu notte with the mark, the home-screen icon and
+  its adaptive version with the rail and the spot inside the safe zone.
+
 ## 1. Product vision
 
 RailSpot tells passengers where to wait on the platform for their coach, which door to use, and how
