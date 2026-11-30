@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from railspot_api.application.errors import UnavailableError
+from live_testing import Clock, Reader, Registry, never
 from railspot_api.application.live import (
     Circuit,
     FailureKind,
@@ -29,51 +29,6 @@ CONFIG = LiveFeedConfig(
 )
 
 
-class Clock:
-    """A clock the tests move by hand."""
-
-    def __init__(self) -> None:
-        """Start at :data:`START`."""
-        self.now = START
-
-    def __call__(self) -> datetime:
-        """The current instant."""
-        return self.now
-
-
-class Registry:
-    """A source registry that enables the live source, or not, or cannot be read."""
-
-    def __init__(self, *, enabled: bool = True, readable: bool = True) -> None:
-        """Answer every check with ``enabled``, unless it is not ``readable``."""
-        self.is_enabled = enabled
-        self.readable = readable
-
-    async def enabled(self, source_id: str) -> bool:
-        """Whether the live source is enabled."""
-        if not self.readable:
-            message = "the database is unavailable"
-            raise UnavailableError(message)
-        return self.is_enabled and source_id == CONFIG.source
-
-
-class Reader:
-    """An adapter that returns or raises the outcomes it is given, in order."""
-
-    def __init__(self, *outcomes: LiveFeed | LiveSourceError) -> None:
-        """Give ``outcomes`` one read at a time."""
-        self.outcomes = list(outcomes)
-        self.reads = 0
-
-    async def read(self) -> LiveFeed:
-        """The next outcome."""
-        self.reads += 1
-        outcome = self.outcomes.pop(0)
-        if isinstance(outcome, LiveSourceError):
-            raise outcome
-        return outcome
-
-
 def _feed(created_at: datetime = START) -> LiveFeed:
     return LiveFeed(created_at=created_at, updates=())
 
@@ -85,14 +40,11 @@ def _poller(
     clock: Clock | None = None,
     random: float = 0.0,
 ) -> LiveFeedPoller:
-    async def never(_: float) -> None:
-        raise AssertionError
-
     return LiveFeedPoller(
         CONFIG,
         reader,
-        registry or Registry(),
-        clock=clock or Clock(),
+        registry or Registry(CONFIG.source),
+        clock=clock or Clock(START),
         sleep=never,
         random=lambda: random,
     )
@@ -119,7 +71,7 @@ async def test_a_feed_is_read_and_kept_at_its_interval() -> None:
 
 async def test_a_source_the_registry_does_not_enable_is_never_read() -> None:
     reader = Reader()
-    registry = Registry(enabled=False)
+    registry = Registry(CONFIG.source, enabled=False)
     poller = _poller(reader, registry)
 
     assert await poller.poll() == timedelta(seconds=30)
@@ -129,7 +81,7 @@ async def test_a_source_the_registry_does_not_enable_is_never_read() -> None:
 
 
 async def test_disabling_a_source_drops_its_data_at_once() -> None:
-    registry = Registry()
+    registry = Registry(CONFIG.source)
     poller = _poller(Reader(_feed()), registry)
     await poller.poll()
 
@@ -144,7 +96,7 @@ async def test_disabling_a_source_drops_its_data_at_once() -> None:
 
 async def test_without_the_registry_nothing_is_read() -> None:
     reader = Reader()
-    poller = _poller(reader, Registry(readable=False))
+    poller = _poller(reader, Registry(CONFIG.source, readable=False))
 
     await poller.poll()
 
@@ -188,7 +140,7 @@ async def test_jitter_lengthens_delays_and_never_shortens_them() -> None:
 
 
 async def test_a_failure_keeps_the_last_feed_until_it_is_too_old() -> None:
-    clock = Clock()
+    clock = Clock(START)
     feed = _feed()
     poller = _poller(Reader(feed, _unavailable()), clock=clock)
     await poller.poll()
@@ -222,8 +174,8 @@ async def test_the_poller_runs_until_cancelled() -> None:
     poller = LiveFeedPoller(
         CONFIG,
         Reader(_feed(), _feed()),
-        Registry(),
-        clock=Clock(),
+        Registry(CONFIG.source),
+        clock=Clock(START),
         sleep=sleep,
         random=lambda: 0.0,
         policy=PollingPolicy(),

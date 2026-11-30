@@ -10,7 +10,9 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from railspot_api.application.live import Circuit, FailureKind, FeedState
 from railspot_api.domain.coverage import CoverageStatus, Dimension
+from railspot_api.domain.live import CallLiveState, Freshness
 from railspot_api.domain.navigation import Movement
 from railspot_api.domain.placement import Direction
 from railspot_api.domain.platform import Reach
@@ -30,11 +32,13 @@ from railspot_api.domain.transfer import ConnectionState
 lazy from railspot_api.application.catalogue import Attribution, StationMatch
 lazy from railspot_api.application.coach_positions import CoachPositionsAnswer
 lazy from railspot_api.application.connections import Connection, ConnectionsAnswer
+lazy from railspot_api.application.live import FeedStatus, LiveRunView
 lazy from railspot_api.application.station_layout import PathAnswer, PlatformsAnswer, WalkingPath
 lazy from railspot_api.application.timetable import Timetable, TrainRunAnswer
 lazy from railspot_api.domain.coverage import CoverageRegister
 lazy from railspot_api.domain.geo import GeoPoint
 lazy from railspot_api.domain.intervals import Interval
+lazy from railspot_api.domain.live import LiveCall, LiveEvent
 lazy from railspot_api.domain.placement import Placement
 lazy from railspot_api.domain.provenance import Provenance, Sourced
 lazy from railspot_api.domain.rolling_stock import UnitGeometry, UnitType
@@ -326,14 +330,92 @@ class TrainRunSummaryModel(_Model):
         )
 
 
-class TrainRunModel(TrainRunSummaryModel):
-    """A scheduled train run."""
+class LiveEventModel(_Model):
+    """An expected arrival or departure from live data."""
 
-    calls: list[CallModel]
+    expected: datetime = Field(description="Expected instant (UTC).")
+    delay_s: int = Field(description="Expected minus scheduled, in seconds; positive when late.")
+    stated: bool = Field(
+        description="Stated by the source for this event; otherwise propagated from an earlier one."
+    )
 
     @classmethod
-    def of(cls, run: TrainRun) -> Self:
-        """Render a run."""
+    def of(cls, event: LiveEvent | None) -> Self | None:
+        """Render an event, if any."""
+        if event is None:
+            return None
+        return cls(expected=event.expected, delay_s=event.delay_s, stated=event.stated)
+
+
+class LiveCallModel(_Model):
+    """The live state of a call, matched to the scheduled call by its sequence."""
+
+    sequence: int
+    state: CallLiveState = Field(
+        description="expected: live times are known; skipped: the train will not stop; "
+        "no-data: the live data give no time for this call."
+    )
+    arrival: LiveEventModel | None
+    departure: LiveEventModel | None
+
+    @classmethod
+    def of(cls, call: LiveCall) -> Self:
+        """Render a live call."""
+        return cls(
+            sequence=call.sequence,
+            state=call.state,
+            arrival=LiveEventModel.of(call.arrival),
+            departure=LiveEventModel.of(call.departure),
+        )
+
+
+class LiveRunModel(_Model):
+    """What a live update says about a run."""
+
+    freshness: Freshness = Field(
+        description="fresh: usable as live; stale: shown with its age, never to be used as live."
+    )
+    age_s: int = Field(description="Seconds since the source measured the run's progress.")
+    cancelled: bool
+    calls: list[LiveCallModel] = Field(description="Empty when the run is cancelled.")
+
+
+class SourcedLiveRun(_Model):
+    """The live state of a run with its provenance, or null with the reason there is none."""
+
+    value: LiveRunModel | None
+    provenance: ProvenanceModel | None = None
+    unknown_reason: str | None = None
+
+    @classmethod
+    def of(cls, sourced: Sourced[LiveRunView]) -> Self:
+        """Render the live state of a run."""
+        match sourced:
+            case Known(value=view, provenance=provenance):
+                return cls(
+                    value=LiveRunModel(
+                        freshness=view.freshness,
+                        age_s=int(view.age.total_seconds()),
+                        cancelled=view.run.cancelled,
+                        calls=[LiveCallModel.of(call) for call in view.run.calls],
+                    ),
+                    provenance=ProvenanceModel.of(provenance),
+                )
+            case Unknown(reason=reason):
+                return cls(value=None, unknown_reason=reason)
+
+
+class TrainRunModel(TrainRunSummaryModel):
+    """A scheduled train run, with what live data say about it."""
+
+    calls: list[CallModel]
+    live: SourcedLiveRun = Field(
+        description="Live state of the run, or why there is none; the calls keep the schedule."
+    )
+
+    @classmethod
+    def of_run(cls, run: TrainRun, live: Sourced[LiveRunView]) -> Self:
+        """Render a run with its live state."""
         return cls(
             operator=run.operator,
             numbers=list(run.numbers),
@@ -343,6 +425,7 @@ class TrainRunModel(TrainRunSummaryModel):
             headsign=run.headsign,
             provenance=ProvenanceModel.of(run.provenance),
             calls=[CallModel.of(call) for call in run.calls],
+            live=SourcedLiveRun.of(live),
         )
 
 
@@ -386,7 +469,10 @@ class TrainRunList(_Model):
         return cls(
             number=answer.number,
             service_date=answer.service_date,
-            runs=[TrainRunModel.of(run) for run in answer.runs],
+            runs=[
+                TrainRunModel.of_run(run, live)
+                for run, live in zip(answer.runs, answer.live, strict=True)
+            ],
             timetables=[TimetableModel.of(t, answer.service_date) for t in answer.timetables],
             attributions=[AttributionModel.of(a) for a in answer.attributions],
         )
@@ -1028,3 +1114,52 @@ class ConnectionList(_Model):
             timetables=[TimetableModel.of(t, answer.service_date) for t in answer.timetables],
             attributions=[AttributionModel.of(a) for a in answer.attributions],
         )
+
+
+class LiveFeedModel(_Model):
+    """A configured live feed and what it gives now."""
+
+    source: str = Field(description="Id of the live source in the source registry.")
+    timetable: str = Field(description="Id of the timetable whose runs the feed updates.")
+    state: FeedState = Field(
+        description="waiting, not-enabled (the registry does not enable the source, so it is "
+        "never read), registry-unavailable, available or unavailable."
+    )
+    created_at: datetime | None = Field(description="When the source created the kept feed.")
+    retrieved_at: datetime | None = Field(description="When RailSpot received the kept feed.")
+    freshness: Freshness | None
+    age_s: int | None = Field(description="Seconds since the kept feed was created.")
+    updates: int | None = Field(description="Run updates in the kept feed.")
+    unused: int | None = Field(description="Updates of forms RailSpot does not apply.")
+    rejected: int | None = Field(description="Updates refused for implausible values.")
+    last_attempt_at: datetime | None
+    last_failure: FailureKind | None
+    consecutive_failures: int
+    circuit: Circuit = Field(description="open: the source is only probed after a cool-down.")
+
+    @classmethod
+    def of(cls, status: FeedStatus) -> Self:
+        """Render the status of a feed."""
+        report, feed = status.report, status.report.feed
+        return cls(
+            source=report.config.source,
+            timetable=report.config.timetable,
+            state=report.state,
+            created_at=None if feed is None else feed.created_at,
+            retrieved_at=report.retrieved_at,
+            freshness=status.freshness,
+            age_s=None if status.age is None else int(status.age.total_seconds()),
+            updates=None if feed is None else len(feed.updates),
+            unused=None if feed is None else feed.unused,
+            rejected=None if feed is None else feed.rejected,
+            last_attempt_at=report.last_attempt_at,
+            last_failure=report.last_failure,
+            consecutive_failures=report.consecutive_failures,
+            circuit=report.circuit,
+        )
+
+
+class LiveFeedList(_Model):
+    """The configured live feeds; empty while none is configured."""
+
+    feeds: list[LiveFeedModel]

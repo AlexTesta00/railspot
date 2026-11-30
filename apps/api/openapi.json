@@ -848,6 +848,28 @@
           }
         }
       }
+    },
+    "/api/v1/live-feeds": {
+      "get": {
+        "tags": [
+          "live"
+        ],
+        "summary": "State of the configured live feeds",
+        "description": "Each configured feed: whether it is enabled, read and current, and its last failure.",
+        "operationId": "list_live_feeds",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveFeedList"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -912,6 +934,16 @@
         ],
         "title": "AttributionModel",
         "description": "Credit required by the licence of a source whose data the response contains."
+      },
+      "CallLiveState": {
+        "type": "string",
+        "enum": [
+          "expected",
+          "skipped",
+          "no-data"
+        ],
+        "title": "CallLiveState",
+        "description": "What the live data say about a call of a run."
       },
       "CallModel": {
         "properties": {
@@ -1056,6 +1088,15 @@
         ],
         "title": "CarPlacementModel",
         "description": "A car along the platform."
+      },
+      "Circuit": {
+        "type": "string",
+        "enum": [
+          "closed",
+          "open"
+        ],
+        "title": "Circuit",
+        "description": "Whether a poller reads at its interval, or only probes after a cool-down."
       },
       "CoachPositionList": {
         "properties": {
@@ -1457,6 +1498,40 @@
         "title": "EdgeOrigin",
         "description": "How the axis of a platform edge was obtained from the map."
       },
+      "FailureKind": {
+        "type": "string",
+        "enum": [
+          "unavailable",
+          "rate-limited",
+          "unauthorized",
+          "invalid-payload",
+          "out-of-contract"
+        ],
+        "title": "FailureKind",
+        "description": "Why a live source could not be read (provider contract §6)."
+      },
+      "FeedState": {
+        "type": "string",
+        "enum": [
+          "waiting",
+          "not-enabled",
+          "registry-unavailable",
+          "available",
+          "unavailable"
+        ],
+        "title": "FeedState",
+        "description": "What a configured feed can give the use cases now."
+      },
+      "Freshness": {
+        "type": "string",
+        "enum": [
+          "fresh",
+          "stale",
+          "expired"
+        ],
+        "title": "Freshness",
+        "description": "How current live data are, from their age."
+      },
       "GeometryModel": {
         "properties": {
           "cars": {
@@ -1554,6 +1629,277 @@
         ],
         "title": "IntervalModel",
         "description": "A closed interval of positions along the platform, in metres from its start."
+      },
+      "LiveCallModel": {
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CallLiveState",
+            "description": "expected: live times are known; skipped: the train will not stop; no-data: the live data give no time for this call."
+          },
+          "arrival": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveEventModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "departure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveEventModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "sequence",
+          "state",
+          "arrival",
+          "departure"
+        ],
+        "title": "LiveCallModel",
+        "description": "The live state of a call, matched to the scheduled call by its sequence."
+      },
+      "LiveEventModel": {
+        "properties": {
+          "expected": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expected",
+            "description": "Expected instant (UTC)."
+          },
+          "delay_s": {
+            "type": "integer",
+            "title": "Delay S",
+            "description": "Expected minus scheduled, in seconds; positive when late."
+          },
+          "stated": {
+            "type": "boolean",
+            "title": "Stated",
+            "description": "Stated by the source for this event; otherwise propagated from an earlier one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected",
+          "delay_s",
+          "stated"
+        ],
+        "title": "LiveEventModel",
+        "description": "An expected arrival or departure from live data."
+      },
+      "LiveFeedList": {
+        "properties": {
+          "feeds": {
+            "items": {
+              "$ref": "#/components/schemas/LiveFeedModel"
+            },
+            "type": "array",
+            "title": "Feeds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feeds"
+        ],
+        "title": "LiveFeedList",
+        "description": "The configured live feeds; empty while none is configured."
+      },
+      "LiveFeedModel": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Id of the live source in the source registry."
+          },
+          "timetable": {
+            "type": "string",
+            "title": "Timetable",
+            "description": "Id of the timetable whose runs the feed updates."
+          },
+          "state": {
+            "$ref": "#/components/schemas/FeedState",
+            "description": "waiting, not-enabled (the registry does not enable the source, so it is never read), registry-unavailable, available or unavailable."
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "When the source created the kept feed."
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At",
+            "description": "When RailSpot received the kept feed."
+          },
+          "freshness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Freshness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "age_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age S",
+            "description": "Seconds since the kept feed was created."
+          },
+          "updates": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updates",
+            "description": "Run updates in the kept feed."
+          },
+          "unused": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unused",
+            "description": "Updates of forms RailSpot does not apply."
+          },
+          "rejected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejected",
+            "description": "Updates refused for implausible values."
+          },
+          "last_attempt_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Attempt At"
+          },
+          "last_failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FailureKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "consecutive_failures": {
+            "type": "integer",
+            "title": "Consecutive Failures"
+          },
+          "circuit": {
+            "$ref": "#/components/schemas/Circuit",
+            "description": "open: the source is only probed after a cool-down."
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "timetable",
+          "state",
+          "created_at",
+          "retrieved_at",
+          "freshness",
+          "age_s",
+          "updates",
+          "unused",
+          "rejected",
+          "last_attempt_at",
+          "last_failure",
+          "consecutive_failures",
+          "circuit"
+        ],
+        "title": "LiveFeedModel",
+        "description": "A configured live feed and what it gives now."
+      },
+      "LiveRunModel": {
+        "properties": {
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness",
+            "description": "fresh: usable as live; stale: shown with its age, never to be used as live."
+          },
+          "age_s": {
+            "type": "integer",
+            "title": "Age S",
+            "description": "Seconds since the source measured the run's progress."
+          },
+          "cancelled": {
+            "type": "boolean",
+            "title": "Cancelled"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/LiveCallModel"
+            },
+            "type": "array",
+            "title": "Calls",
+            "description": "Empty when the run is cancelled."
+          }
+        },
+        "type": "object",
+        "required": [
+          "freshness",
+          "age_s",
+          "cancelled",
+          "calls"
+        ],
+        "title": "LiveRunModel",
+        "description": "What a live update says about a run."
       },
       "Mode": {
         "type": "string",
@@ -2003,6 +2349,47 @@
         ],
         "title": "SourcedGeometry",
         "description": "Car-by-car geometry with its provenance, or null with the reason it is unknown."
+      },
+      "SourcedLiveRun": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveRunModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedLiveRun",
+        "description": "The live state of a run with its provenance, or null with the reason there is none."
       },
       "SourcedNumber": {
         "properties": {
@@ -2785,6 +3172,10 @@
             },
             "type": "array",
             "title": "Calls"
+          },
+          "live": {
+            "$ref": "#/components/schemas/SourcedLiveRun",
+            "description": "Live state of the run, or why there is none; the calls keep the schedule."
           }
         },
         "type": "object",
@@ -2796,10 +3187,11 @@
           "route",
           "headsign",
           "provenance",
-          "calls"
+          "calls",
+          "live"
         ],
         "title": "TrainRunModel",
-        "description": "A scheduled train run."
+        "description": "A scheduled train run, with what live data say about it."
       },
       "TrainRunSummaryModel": {
         "properties": {

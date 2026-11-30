@@ -7,10 +7,13 @@ lazy from collections.abc import Collection
 lazy from datetime import date, datetime
 lazy from zoneinfo import ZoneInfo
 
-from railspot_api.domain.provenance import Provenance, Status
+from railspot_api.domain.errors import DomainError
+from railspot_api.domain.provenance import Known, Provenance, Status
 from railspot_api.domain.service_time import reference_instant
 from railspot_api.domain.timetable import normalise_train_number, run_on
 lazy from railspot_api.application.catalogue import Attribution, SourceRepository
+lazy from railspot_api.application.live import LiveData, LiveRunView
+lazy from railspot_api.domain.provenance import Sourced
 lazy from railspot_api.domain.service_time import ServiceTime
 lazy from railspot_api.domain.timetable import ScheduledTrip, TrainRun
 
@@ -79,22 +82,35 @@ class TimetableRepository(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class TrainRunAnswer:
-    """The runs of a number on a date, the timetables consulted and the attributions due."""
+    """The runs of a number on a date, the timetables consulted and the attributions due.
+
+    ``live`` holds, for each run in the same order, what the live data say about it.
+    """
 
     number: str
     service_date: date
     runs: tuple[TrainRun, ...]
+    live: tuple[Sourced[LiveRunView], ...]
     timetables: tuple[Timetable, ...]
     attributions: tuple[Attribution, ...]
+
+    def __post_init__(self) -> None:
+        """One live answer per run."""
+        if len(self.live) != len(self.runs):
+            message = f"{len(self.runs)} runs need as many live answers, got {len(self.live)}"
+            raise DomainError(message)
 
 
 class TimetableQueries:
     """Looks up train runs by public number and service date."""
 
-    def __init__(self, timetables: TimetableRepository, sources: SourceRepository) -> None:
-        """Read through the given repositories."""
+    def __init__(
+        self, timetables: TimetableRepository, sources: SourceRepository, *, live: LiveData
+    ) -> None:
+        """Read through the given repositories, with the live data of ``live``."""
         self._timetables = timetables
         self._sources = sources
+        self._live = live
 
     async def train_runs(self, number: str, service_date: date) -> TrainRunAnswer:
         """Every run of ``number`` on ``service_date``, possibly none.
@@ -116,11 +132,15 @@ class TimetableQueries:
             run_on(item.trip, service_date, item.timetable.timezone, item.timetable.provenance())
             for item in scheduled
         )
-        sources = {item.timetable.source for item in scheduled}
+        live = tuple(self._live.of_run(run, policy) for run in runs)
+        sources = {item.timetable.source for item in scheduled} | {
+            answer.provenance.source for answer in live if isinstance(answer, Known)
+        }
         return TrainRunAnswer(
             number=canonical,
             service_date=service_date,
             runs=runs,
+            live=live,
             timetables=tuple(
                 timetable
                 for timetable in await self._timetables.timetables()

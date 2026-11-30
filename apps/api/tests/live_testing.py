@@ -1,6 +1,7 @@
-"""Synthetic runs for the tests of live updates.
+"""Synthetic runs, a fake registry and a fake adapter for the tests of live data.
 
-Every trip built here is synthetic: it exists only in the tests and resembles no published train.
+Every trip and feed built here is synthetic: it exists only in the tests and resembles no
+published train.
 """
 
 from datetime import UTC, date, datetime
@@ -8,10 +9,12 @@ from zoneinfo import ZoneInfo
 
 from hypothesis import strategies as st
 
+from railspot_api.application.errors import UnavailableError
 from railspot_api.domain.geo import GeoPoint
 from railspot_api.domain.provenance import Provenance, Status
 from railspot_api.domain.service_time import ServiceTime
 from railspot_api.domain.timetable import Mode, ScheduledStop, ScheduledTrip, TrainRun, run_on
+lazy from railspot_api.domain.live import LiveFeed
 
 ROME = ZoneInfo("Europe/Rome")
 SERVICE_DATE = date(2026, 12, 1)
@@ -87,3 +90,54 @@ def runs() -> st.SearchStrategy[TrainRun]:
     """Runs of 2 to 12 stops, with legs of 1 to 30 minutes and dwells of 0 to 5 minutes."""
     legs = st.lists(st.tuples(st.integers(60, 1_800), st.integers(0, 300)), min_size=1, max_size=11)
     return legs.map(scheduled_run)
+
+
+class Clock:
+    """A clock the tests move by hand."""
+
+    def __init__(self, now: datetime) -> None:
+        """Start at ``now``."""
+        self.now = now
+
+    def __call__(self) -> datetime:
+        """The current instant."""
+        return self.now
+
+
+class Registry:
+    """A source registry that enables one live source, or not, or cannot be read."""
+
+    def __init__(self, source: str, *, enabled: bool = True, readable: bool = True) -> None:
+        """Enable ``source`` when ``enabled``; fail every check unless ``readable``."""
+        self.source = source
+        self.is_enabled = enabled
+        self.readable = readable
+
+    async def enabled(self, source_id: str) -> bool:
+        """Whether ``source_id`` is the enabled live source."""
+        if not self.readable:
+            message = "the database is unavailable"
+            raise UnavailableError(message)
+        return self.is_enabled and source_id == self.source
+
+
+class Reader:
+    """An adapter that returns or raises the outcomes it is given, in order."""
+
+    def __init__(self, *outcomes: LiveFeed | Exception) -> None:
+        """Give ``outcomes`` one read at a time."""
+        self.outcomes = list(outcomes)
+        self.reads = 0
+
+    async def read(self) -> LiveFeed:
+        """The next outcome."""
+        self.reads += 1
+        outcome = self.outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+
+async def never(_: float) -> None:
+    """A sleep that must not happen: the tests poll by hand."""
+    raise AssertionError
