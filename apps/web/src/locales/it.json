@@ -191,5 +191,33 @@
     "margin": "Margine: da {from} a {to} min",
     "unconnected": "Per una coppia di binari la mappa non mostra un percorso a piedi. | Per {n} coppie di binari la mappa non mostra un percorso a piedi.",
     "speeds": "Passo ipotizzato: da {from} a {to} km/h, in piano, secondo un manuale statunitense di progettazione stradale; non è stato misurato nelle stazioni italiane."
+  },
+  "report": {
+    "heading": "Segnala cosa vedi",
+    "intro": "Se sei in questa stazione, puoi dire su quale binario è arrivato o partito un treno, o dove si è fermato: aiuta RailSpot a capire binari e punti di fermata, che nessuna fonte pubblica.",
+    "number": "Numero del treno",
+    "seen": "Cosa hai visto",
+    "seenPlatform": "Il binario del treno",
+    "seenFront": "Dove si è fermata la testa del treno",
+    "seenCoach": "Dove si è fermata una carrozza numerata",
+    "track": "Binario, come scritto sui cartelli",
+    "sector": "Settore del marciapiede",
+    "sectorHint": "La lettera sui cartelli del marciapiede, per esempio C.",
+    "coach": "Numero della carrozza",
+    "notice": "Segnalazione anonima. RailSpot conserva solo la stazione, il treno, ciò che hai visto e il minuto dell'invio: nessun account, nessun indirizzo IP e nessuna posizione. Ogni segnalazione viene cancellata dopo 12 mesi; serve a studiare binari e punti di fermata, non viene mostrata ad altri passeggeri e non entra nelle indicazioni finché non sarà verificata.",
+    "confirm": "Ho letto e invio la segnalazione in forma anonima",
+    "submit": "Invia la segnalazione",
+    "invalidTrack": "Scrivi il binario come sui cartelli, per esempio 16 o 1 Est.",
+    "invalidSector": "Scrivi la lettera del settore, per esempio C.",
+    "invalidCoach": "Scrivi il numero della carrozza, da 1 a 99.",
+    "unconfirmed": "Per inviare la segnalazione conferma di aver letto l'informativa.",
+    "kept": "Grazie: segnalazione registrata in forma anonima. Sarà cancellata il {date}.",
+    "refused": {
+      "no-run-due": "Nessun treno {number} è atteso ora in questa stazione secondo gli orari importati: controlla il numero.",
+      "ambiguous-run": "Più treni con il numero {number} sono attesi ora in questa stazione: non possiamo capire quale.",
+      "outdated-notice": "L'informativa è cambiata: ricarica la pagina e rileggila prima di inviare.",
+      "too-many-reports": "Hai inviato molte segnalazioni in poco tempo: riprova tra qualche minuto.",
+      "invalid": "La segnalazione non è valida: controlla i dati inseriti."
+    }
   }
 }
