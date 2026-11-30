@@ -11,7 +11,6 @@ dependencies = ["railspot-api", "railspot-tools"]
 [dependency-groups]
 dev = [
   "coverage==7.17.5",
-  "httpx2==2.16.2",
   "hypothesis==6.170.17",
   "import-linter==2.17",
   "mypy==2.4.1",
