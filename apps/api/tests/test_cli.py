@@ -31,7 +31,7 @@ def test_migrate_and_import_the_reference_data(
     assert main(["migrate"]) == 0
     assert main(["import-reference", "--data-root", str(REPOSITORY_DATA)]) == 0
     assert (
-        "imported 27 sources, 8 stations, 48 coverage entries and 7 rolling-stock types"
+        "imported 28 sources, 8 stations, 48 coverage entries and 7 rolling-stock types"
         in capsys.readouterr().out
     )
 
@@ -140,3 +140,24 @@ def test_import_the_openstreetmap_layout_of_a_station(
     assert "station 'atlantis' is not in the catalogue" in capsys.readouterr().err
     assert main([*arguments, str(tmp_path / "missing.json")]) == 1
     assert "cannot read" in capsys.readouterr().err
+
+
+def test_purge_the_expired_observations(
+    clean_database: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("RAILSPOT_DATABASE_URL", clean_database)
+
+    assert main(["migrate"]) == 0
+    assert main(["purge-observations"]) == 0
+    assert "deleted 0 expired passenger observations" in capsys.readouterr().out
+
+
+def test_a_purge_without_database_fails_cleanly(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv(
+        "RAILSPOT_DATABASE_URL", "postgresql+asyncpg://railspot@127.0.0.1:1/railspot"
+    )
+
+    assert main(["purge-observations"]) == 1
+    assert "the database is unavailable" in capsys.readouterr().err

@@ -1,19 +1,32 @@
 """The PostgreSQL database: engine lifecycle and readiness (ADR-0011)."""
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Self
+lazy from collections.abc import Iterator
 
 from alembic.script import ScriptDirectory
 from sqlalchemy import text
-from sqlalchemy.exc import DBAPIError, OperationalError, ProgrammingError
+from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError, ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 lazy from alembic.config import Config
 
+from railspot_api.application.errors import UnavailableError
 from railspot_api.application.status import DependencyState
 from railspot_api.infrastructure.migrations import alembic_config
 
 APPLICATION_NAME = "railspot-api"
 CONNECT_TIMEOUT_SECONDS = 5.0
+
+
+@contextmanager
+def database_errors() -> Iterator[None]:
+    """Report connection failures and timeouts as an unavailable dependency."""
+    try:
+        yield
+    except (OperationalError, InterfaceError, OSError, TimeoutError) as error:
+        message = "the database is unavailable"
+        raise UnavailableError(message) from error
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,15 +1,13 @@
 """SQL implementations of the read ports of the application layer."""
 
 from collections import defaultdict
-from contextlib import contextmanager
 from typing import Any
 from zoneinfo import ZoneInfo
-lazy from collections.abc import Callable, Collection, Iterable, Iterator
-lazy from datetime import date
+lazy from collections.abc import Callable, Collection, Iterable
+lazy from datetime import date, datetime
 
 from sqlalchemy import bindparam, func, select, tuple_
 from sqlalchemy.dialects.postgresql import aggregate_order_by
-from sqlalchemy.exc import InterfaceError, OperationalError
 lazy from sqlalchemy.engine import Row, RowMapping
 lazy from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -23,6 +21,7 @@ from railspot_api.domain.rolling_stock import UnitType
 from railspot_api.domain.service_time import ServiceTime
 from railspot_api.domain.stations import Station, StationIdentifiers
 from railspot_api.domain.timetable import Mode, ScheduledStop, ScheduledTrip
+from railspot_api.infrastructure.database import database_errors
 from railspot_api.infrastructure.json_codec import geometry_from_json, provenance_from_json
 from railspot_api.infrastructure.layout_codec import layout_from_json
 from railspot_api.infrastructure.schema import (
@@ -43,17 +42,8 @@ from railspot_api.infrastructure.schema import (
     timetable_trips,
 )
 lazy from railspot_api.application.catalogue import StationQuery
+lazy from railspot_api.domain.observations import Observation
 lazy from railspot_api.domain.station_layout import StationLayout
-
-
-@contextmanager
-def _database_errors() -> Iterator[None]:
-    """Report connection failures and timeouts as an unavailable dependency."""
-    try:
-        yield
-    except (OperationalError, InterfaceError, OSError, TimeoutError) as error:
-        message = "the database is unavailable"
-        raise UnavailableError(message) from error
 
 
 def _like_pattern(key: str) -> str:
@@ -118,7 +108,7 @@ class SqlStationRepository:
                 .order_by(distance)
             )
         statement = statement.order_by(stations.c.search_key, stations.c.id).limit(query.limit)
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 rows = (await connection.execute(statement)).mappings().all()
         return [
@@ -128,7 +118,7 @@ class SqlStationRepository:
 
     async def get(self, station_id: str) -> Station | None:
         """The station with ``station_id``."""
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 row = (
                     (await connection.execute(select(stations).where(stations.c.id == station_id)))
@@ -147,7 +137,7 @@ class SqlRollingStockRepository:
 
     async def list_types(self) -> list[UnitType]:
         """Every type, by id."""
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 rows = (
                     (
@@ -163,7 +153,7 @@ class SqlRollingStockRepository:
     async def get_type(self, type_id: str) -> UnitType | None:
         """The type with ``type_id``."""
         statement = select(rolling_stock_types).where(rolling_stock_types.c.id == type_id)
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 row = (await connection.execute(statement)).mappings().one_or_none()
         return None if row is None else _unit_type(row)
@@ -181,7 +171,7 @@ class SqlStationLayoutRepository:
         statement = select(osm_station_layouts.c.layout).where(
             osm_station_layouts.c.station_id == station_id
         )
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 document = (await connection.execute(statement)).scalar_one_or_none()
         return None if document is None else layout_from_json(document, f"/{station_id}")
@@ -215,7 +205,7 @@ class SqlCoverageRepository:
         )
         if station_id is not None:
             statement = statement.where(coverage_entries.c.station_id == station_id)
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 rows = (await connection.execute(statement)).mappings().all()
                 as_of = (
@@ -260,7 +250,7 @@ class SqlSourceRepository:
             .where(data_sources.c.id.in_(ids), data_sources.c.attribution.is_not(None))
             .order_by(data_sources.c.id)
         )
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 rows = (await connection.execute(statement)).all()
         return [
@@ -274,7 +264,7 @@ class SqlSourceRepository:
                 [authorization.value for authorization in DISPLAYABLE_AUTHORIZATIONS]
             )
         )
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 ids = (await connection.execute(statement)).scalars().all()
         return DisplayPolicy(frozenset(ids))
@@ -282,7 +272,7 @@ class SqlSourceRepository:
     async def enabled(self, source_id: str) -> bool:
         """Whether the registry enables ``source_id``; an unknown source is not enabled."""
         statement = select(data_sources.c.enabled).where(data_sources.c.id == source_id)
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 enabled = (await connection.execute(statement)).scalar_one_or_none()
         return enabled is True
@@ -323,7 +313,7 @@ class SqlTimetableRepository:
 
     async def timetables(self) -> list[Timetable]:
         """Every imported timetable, by source id."""
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 rows = (
                     await connection.execute(
@@ -398,7 +388,7 @@ class SqlTimetableRepository:
 
     async def _runs(self, trips: Any) -> list[ScheduledRun]:  # noqa: ANN401 # A SQLAlchemy select.
         """The trips selected by ``trips``, with their numbers, stops and timetables."""
-        with _database_errors():
+        with database_errors():
             async with self._engine.connect() as connection:
                 found = (await connection.execute(trips)).all()
                 if not found:
@@ -524,6 +514,16 @@ class UnconfiguredDatabase:
     async def enabled(self, source_id: str) -> bool:
         """Report the missing database."""
         del source_id
+        raise self._unavailable()
+
+    async def add(self, observation: Observation) -> None:
+        """Report the missing database."""
+        del observation
+        raise self._unavailable()
+
+    async def purge(self, now: datetime) -> int:
+        """Report the missing database."""
+        del now
         raise self._unavailable()
 
     async def list_types(self) -> list[UnitType]:

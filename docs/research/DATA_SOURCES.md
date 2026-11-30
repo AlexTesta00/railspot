@@ -765,6 +765,21 @@ train are along a platform ([ADR-0014](../architecture/adr/0014-placement-along-
 - **Reliability:** inferred; as exact as its inputs, with no probability attached
   ([validation note](../architecture/GEOMETRIC_ENGINE.md)).
 
+### railspot-passenger-observations
+
+The source named by the provenance of passengers' reports
+([Sprint 9](../product/sprints/SPRINT_09.md)): the track a train used at a station, and the platform
+sector where its front or a numbered coach stopped.
+
+- **URLs:** none. **Owner:** RailSpot.
+- **Access:** internal: reports sent through the web application after the passenger confirms the
+  notice; anonymous, with nothing about the person (D-0058).
+- **Retention:** twelve calendar months from the minute a report arrives, then deleted by RailSpot
+  itself (D-0059).
+- **Licence and commercial reuse:** not applicable; the legal opinion of D-0025 is asked to confirm
+  that anonymous reports are not personal data and which notice they need.
+- **Reliability:** reported, not verified; used in no answer until a later sprint validates them.
+
 ### fhwa-mutcd
 
 The U.S. Manual on Uniform Traffic Control Devices, 2009 edition, read on 2026-11-29 at

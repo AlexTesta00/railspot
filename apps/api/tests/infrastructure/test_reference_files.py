@@ -28,7 +28,7 @@ def _edit(data_root: Path, name: str, change: object) -> None:
 def test_the_repository_reference_data_is_read() -> None:
     data = read_reference_data(REPOSITORY_DATA)
 
-    assert len(data.registry.sources) == 27
+    assert len(data.registry.sources) == 28
     assert len(data.stations) == 8
     assert len(data.coverage.entries) == 48
     assert len(data.rolling_stock) == 7
