@@ -138,6 +138,7 @@ def test_runs_come_from_scheduled_data() -> None:
 
     with pytest.raises(DomainError, match="status 'scheduled'"):
         TrainRun(
+            trip_id=run.trip_id,
             operator=run.operator,
             numbers=run.numbers,
             service_date=run.service_date,

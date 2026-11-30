@@ -139,8 +139,13 @@ class Call:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class TrainRun:
-    """A trip on one service date: what a passenger rides."""
+    """A trip on one service date: what a passenger rides.
 
+    ``trip_id`` is the trip's identifier in its timetable, which live updates of the same source
+    family refer to; it is not a public identifier.
+    """
+
+    trip_id: str
     operator: str
     numbers: tuple[str, ...]
     service_date: date
@@ -182,6 +187,7 @@ def run_on(
         for stop in trip.stops
     )
     return TrainRun(
+        trip_id=trip.trip_id,
         operator=trip.operator,
         numbers=trip.numbers,
         service_date=service_date,
