@@ -5,10 +5,7 @@ import { report } from "@/api/observations";
 import ReportForm from "@/components/station/ReportForm.vue";
 import { i18n } from "@/i18n";
 
-vi.mock("@/api/observations", async (original) => ({
-  ...(await original<typeof import("@/api/observations")>()),
-  report: vi.fn(),
-}));
+vi.mock("@/api/observations", () => ({ report: vi.fn() }));
 
 const KEPT = {
   kind: "kept" as const,

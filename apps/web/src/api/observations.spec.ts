@@ -1,7 +1,8 @@
 import { reportObservation } from "@railspot/api-client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NOTICE_VERSION, report } from "@/api/observations";
+import { NOTICE_VERSION } from "@/api/notice";
+import { report } from "@/api/observations";
 
 vi.mock("@railspot/api-client", () => ({ reportObservation: vi.fn() }));
 
