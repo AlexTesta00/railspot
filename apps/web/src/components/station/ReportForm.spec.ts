@@ -1,9 +1,11 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createMemoryHistory } from "vue-router";
 
 import { report } from "@/api/observations";
 import ReportForm from "@/components/station/ReportForm.vue";
 import { i18n } from "@/i18n";
+import { createAppRouter } from "@/router";
 
 vi.mock("@/api/observations", () => ({ report: vi.fn() }));
 
@@ -24,7 +26,7 @@ const KEPT = {
 function mountForm() {
   return mount(ReportForm, {
     props: { stationId: "alfa", tracks: ["1 Est", "3"] },
-    global: { plugins: [i18n] },
+    global: { plugins: [i18n, createAppRouter(createMemoryHistory())] },
   });
 }
 
@@ -141,5 +143,11 @@ describe("ReportForm", () => {
     await fill(wrapper, {});
 
     expect(wrapper.get("[role=alert]").text()).toContain(message);
+  });
+
+  it("leads from the notice to the privacy page", () => {
+    const link = mountForm().get("a[href='/privacy']");
+
+    expect(link.text()).toBe("Come RailSpot tratta i dati");
   });
 });

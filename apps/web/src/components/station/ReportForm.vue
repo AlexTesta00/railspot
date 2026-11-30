@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { RouterLink } from "vue-router";
 
 import { report, type ReportInput, type ReportResult } from "@/api/observations";
 import { serviceDay } from "@/format";
@@ -156,6 +157,9 @@ const message = computed(() => {
       />
     </div>
     <p id="report-notice" class="notice">{{ t("report.notice") }}</p>
+    <p>
+      <RouterLink :to="{ name: 'privacy' }">{{ t("report.privacyLink") }}</RouterLink>
+    </p>
     <div class="field field--inline">
       <input
         id="report-confirmed"

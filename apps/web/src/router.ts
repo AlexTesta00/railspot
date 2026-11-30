@@ -39,6 +39,12 @@ export const routes: readonly RouteRecordRaw[] = [
     meta: { title: "connections" },
   },
   {
+    path: "/privacy",
+    name: "privacy",
+    component: () => import("@/views/PrivacyView.vue"),
+    meta: { title: "privacy" },
+  },
+  {
     path: "/stazioni/:id",
     name: "station",
     component: () => import("@/views/StationView.vue"),

@@ -30,5 +30,8 @@ const { t } = useI18n();
   </main>
   <footer class="app-footer">
     <p>{{ t("app.developmentNotice") }}</p>
+    <p>
+      <RouterLink :to="{ name: 'privacy' }">{{ t("app.privacyLink") }}</RouterLink>
+    </p>
   </footer>
 </template>
