@@ -98,9 +98,9 @@ export const getStationPlatforms = <ThrowOnError extends boolean = false>(option
 export const findStationPath = <ThrowOnError extends boolean = false>(options: Options<FindStationPathData, ThrowOnError>): RequestResult<FindStationPathResponses, FindStationPathErrors, ThrowOnError> => (options.client ?? client).get<FindStationPathResponses, FindStationPathErrors, ThrowOnError>({ url: '/api/v1/stations/{station_id}/paths', ...options });
 
 /**
- * Departures that follow a run's arrival at a station, on schedule
+ * Departures that follow a run's arrival at a station
  *
- * Each departure in the window with its scheduled window, walk, margin and state.
+ * Each departure in the window: its windows, the times they use, walk, margin and state.
  */
 export const findConnections = <ThrowOnError extends boolean = false>(options: Options<FindConnectionsData, ThrowOnError>): RequestResult<FindConnectionsResponses, FindConnectionsErrors, ThrowOnError> => (options.client ?? client).get<FindConnectionsResponses, FindConnectionsErrors, ThrowOnError>({ url: '/api/v1/connections', ...options });
 

@@ -1,4 +1,4 @@
-"""Connections at a station between scheduled runs (Sprint 6)."""
+"""Connections at a station between runs, on fresh live times where known (ADR-0016)."""
 
 from typing import Annotated
 lazy from datetime import date
@@ -23,7 +23,7 @@ def build_connection_router(queries: ConnectionQueries) -> APIRouter:
 
     @router.get(
         "/connections",
-        summary="Departures that follow a run's arrival at a station, on schedule",
+        summary="Departures that follow a run's arrival at a station",
         responses=INVALID | NOT_FOUND | UNAVAILABLE,
     )
     async def find_connections(
@@ -36,7 +36,7 @@ def build_connection_router(queries: ConnectionQueries) -> APIRouter:
             int, Query(ge=1, le=MAX_WINDOW_MINUTES, description="How long after the arrival.")
         ] = DEFAULT_WINDOW_MINUTES,
     ) -> ConnectionList:
-        """Each departure in the window with its scheduled window, walk, margin and state."""
+        """Each departure in the window: its windows, the times they use, walk, margin and state."""
         try:
             canonical = normalise_train_number(number)
         except DomainError as error:

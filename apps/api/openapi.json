@@ -749,8 +749,8 @@
         "tags": [
           "transfer"
         ],
-        "summary": "Departures that follow a run's arrival at a station, on schedule",
-        "description": "Each departure in the window with its scheduled window, walk, margin and state.",
+        "summary": "Departures that follow a run's arrival at a station",
+        "description": "Each departure in the window: its windows, the times they use, walk, margin and state.",
         "operationId": "find_connections",
         "parameters": [
           {
@@ -882,6 +882,14 @@
           "call": {
             "$ref": "#/components/schemas/CallModel"
           },
+          "live": {
+            "$ref": "#/components/schemas/SourcedLiveCall",
+            "description": "Live state of the arrival, or why there is none."
+          },
+          "arrival": {
+            "$ref": "#/components/schemas/TimeUsedModel",
+            "description": "The arrival the windows are measured from; when it does not take place, there is no connection."
+          },
           "connections": {
             "items": {
               "$ref": "#/components/schemas/ConnectionModel"
@@ -894,6 +902,8 @@
         "required": [
           "run",
           "call",
+          "live",
+          "arrival",
           "connections"
         ],
         "title": "ArrivalConnectionsModel",
@@ -1276,7 +1286,7 @@
           "attributions"
         ],
         "title": "ConnectionList",
-        "description": "The connections of the runs of a number at a station, on schedule."
+        "description": "The connections of the runs of a number at a station."
       },
       "ConnectionModel": {
         "properties": {
@@ -1291,6 +1301,26 @@
             "title": "Scheduled Window S",
             "description": "Scheduled departure minus scheduled arrival."
           },
+          "live": {
+            "$ref": "#/components/schemas/SourcedLiveCall",
+            "description": "Live state of the departure, or why there is none."
+          },
+          "departure": {
+            "$ref": "#/components/schemas/TimeUsedModel",
+            "description": "The departure the window is measured to."
+          },
+          "window_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window S",
+            "description": "Departure minus arrival on the times used; null when the departure does not take place."
+          },
           "assessment": {
             "$ref": "#/components/schemas/SourcedWalkAssessment"
           }
@@ -1300,6 +1330,9 @@
           "run",
           "call",
           "scheduled_window_s",
+          "live",
+          "departure",
+          "window_s",
           "assessment"
         ],
         "title": "ConnectionModel",
@@ -1670,6 +1703,44 @@
         ],
         "title": "LiveCallModel",
         "description": "The live state of a call, matched to the scheduled call by its sequence."
+      },
+      "LiveCallStateModel": {
+        "properties": {
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness",
+            "description": "fresh: usable as live; stale: shown with its age, never to be used as live."
+          },
+          "age_s": {
+            "type": "integer",
+            "title": "Age S",
+            "description": "Seconds since the source measured the run's progress."
+          },
+          "cancelled": {
+            "type": "boolean",
+            "title": "Cancelled",
+            "description": "The live data cancel the whole run."
+          },
+          "call": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveCallModel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the run is cancelled."
+          }
+        },
+        "type": "object",
+        "required": [
+          "freshness",
+          "age_s",
+          "cancelled",
+          "call"
+        ],
+        "title": "LiveCallStateModel",
+        "description": "What a live update says about one call of a run."
       },
       "LiveEventModel": {
         "properties": {
@@ -2350,6 +2421,47 @@
         "title": "SourcedGeometry",
         "description": "Car-by-car geometry with its provenance, or null with the reason it is unknown."
       },
+      "SourcedLiveCall": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveCallStateModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SourcedLiveCall",
+        "description": "The live state of a call with its provenance, or null with the reason there is none."
+      },
       "SourcedLiveRun": {
         "properties": {
           "value": {
@@ -3018,6 +3130,15 @@
         "title": "StoppingPositionModel",
         "description": "Where the front of the train may come to rest, and which way the train travels."
       },
+      "TimeBasis": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "live"
+        ],
+        "title": "TimeBasis",
+        "description": "Which time of an arrival or a departure a window is measured from."
+      },
       "TimeRangeModel": {
         "properties": {
           "lower_s": {
@@ -3036,6 +3157,34 @@
         ],
         "title": "TimeRangeModel",
         "description": "A range of durations, in seconds."
+      },
+      "TimeUsedModel": {
+        "properties": {
+          "instant": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instant",
+            "description": "Null when the live data say the train does not call (cancelled or skipped)."
+          },
+          "basis": {
+            "$ref": "#/components/schemas/TimeBasis",
+            "description": "scheduled, or live: the expected time of fresh live data."
+          }
+        },
+        "type": "object",
+        "required": [
+          "instant",
+          "basis"
+        ],
+        "title": "TimeUsedModel",
+        "description": "The time of an arrival or a departure a window is measured from."
       },
       "TimetableModel": {
         "properties": {
@@ -3425,11 +3574,11 @@
           },
           "margin": {
             "$ref": "#/components/schemas/TimeRangeModel",
-            "description": "What remains of the scheduled window after the walk; below zero, it does not fit."
+            "description": "What remains of the window after the walk; below zero, it does not fit."
           },
           "state": {
             "$ref": "#/components/schemas/ConnectionState",
-            "description": "fits: on schedule whatever the platforms; depends: on the platforms or the pace; too-short: not even between the nearest platforms. Never a guarantee."
+            "description": "fits: on the times used whatever the platforms; depends: on the platforms or the pace; too-short: not even between the nearest platforms. Never a guarantee."
           },
           "platform_pairs": {
             "type": "integer",
@@ -3451,7 +3600,7 @@
           "unconnected_pairs"
         ],
         "title": "WalkAssessmentModel",
-        "description": "How the walk of a connection compares with its scheduled window."
+        "description": "How the walk of a connection compares with its window."
       },
       "WalkingPathModel": {
         "properties": {
