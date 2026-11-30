@@ -12,7 +12,8 @@
 - Out of scope: new features (coach positions stay unknown until a source exists), maps, the
   installable application, accounts.
 - Branch: `feat/s11-design`, merged into `main` through one pull request.
-- Status: **completed on 2026-11-30, awaiting the Project Owner's approval.**
+- Status: **completed and approved by the Project Owner on 2026-11-30**; merged into `main`
+  through pull request [AlexTesta00/railspot#11](https://github.com/AlexTesta00/railspot/pull/11).
 
 ## Rules for this sprint
 
@@ -79,19 +80,18 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives the commits new identifiers on
-`main`, which the first task of the next sprint records.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                         | Outcome                                                                                                                                                                              | Commits              |
 | ------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
-| S11-C01 | Close the Sprint 10 handoff  | Approval, option A, merge and commit references on `main` recorded                                                                                                                   | `96884af`            |
-| S11-C02 | Plan the sprint              | This plan and decision D-0072, a design system made for RailSpot                                                                                                                     | `bb2ba25`            |
+| S11-C01 | Close the Sprint 10 handoff  | Approval, option A, merge and commit references on `main` recorded                                                                                                                   | `4b35b78`            |
+| S11-C02 | Plan the sprint              | This plan and decision D-0072, a design system made for RailSpot                                                                                                                     | `a5b06e6`            |
 | S11-C03 | Identity directions          | Three directions on the design canvas with palettes, contrasts, type, wordmarks and the train and connection screens on real scheduled data; the Project Owner chose "Segnaletica"   | the canvas, D-0073   |
-| S11-C04 | Design system                | Design tokens in the W3C format with the CSS generated from them and a check of 19 contrast pairs; Atkinson Hyperlegible served by RailSpot under OFL-1.1 (D-0074, D-0075, ADR-0022) | `17bae8a`, `5dcc92f` |
+| S11-C04 | Design system                | Design tokens in the W3C format with the CSS generated from them and a check of 19 contrast pairs; Atkinson Hyperlegible served by RailSpot under OFL-1.1 (D-0074, D-0075, ADR-0022) | `a870dea`, `206c9f7` |
 | S11-C05 | Screens                      | Designed in the application itself on the approved identity, for the Project Owner to review in the local stack                                                                      | with S11-C06         |
-| S11-C06 | Implementation               | The neutral style replaced: the brand band, the mark and favicon, cards, 44 px controls, badges with label and icon for connection states, a margin bar that shows zero              | `ede9140`            |
-| S11-C07 | Accessibility and end-to-end | Every page reflows at 320 px; the WCAG 2.2 A and AA checks pass on the new styles                                                                                                    | `f0fbe19`            |
-| —       | Licence check                | The check now covers the dependencies of every workspace package: 690 instead of 493, all within the policy                                                                          | `7f1640a`            |
+| S11-C06 | Implementation               | The neutral style replaced: the brand band, the mark and favicon, cards, 44 px controls, badges with label and icon for connection states, a margin bar that shows zero              | `c728592`            |
+| S11-C07 | Accessibility and end-to-end | Every page reflows at 320 px; the WCAG 2.2 A and AA checks pass on the new styles                                                                                                    | `e4d2bc7`            |
+| —       | Licence check                | The check now covers the dependencies of every workspace package: 690 instead of 493, all within the policy                                                                          | `1d7961a`            |
 | S11-C08 | Report and handoff           | This report, the handoff, the registers and the pull request                                                                                                                         | the closing commits  |
 
 ### Deviations from the plan
@@ -131,9 +131,11 @@ Commit references are those of the branch; the rebase merge gives the commits ne
 The quality-gate results, the repository state, the open problems and the review requests at
 hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
 
-### Proposed Sprint 12 (not started)
+### Proposed Sprint 12
 
 | Option                          | Content                                                                                                                                                                                                                                      |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A. Design the screens to come   | On the canvas, the flows that do not exist yet: where to wait for a coach on the platform diagram with its ranges, the step-by-step walk, trip monitoring with change alerts, the last result kept offline; then the installable application |
 | B. Accounts (roadmap Sprint 12) | Authentication through an established provider (a provider and cost decision), profile and preferences such as step-free walks and walking pace, consent records                                                                             |
+
+The Project Owner approved Sprint 11 and chose option A on 2026-11-30.
