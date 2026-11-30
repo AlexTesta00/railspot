@@ -97,3 +97,35 @@ a {
   font-size: 0.875rem;
   border-top: 1px solid var(--rs-color-border);
 }
+
+/* Shared result states (Sprint 8), on the same neutral tokens. */
+.result-state--problem {
+  padding: var(--rs-space-2) var(--rs-space-3);
+  border-left: 4px solid var(--rs-color-border);
+  background: var(--rs-color-surface);
+}
+
+.unknown-value p {
+  margin-block: var(--rs-space-1);
+}
+
+.unknown-value details,
+.provenance-note,
+.attributions {
+  color: var(--rs-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.attributions {
+  margin-top: var(--rs-space-4);
+  border-top: 1px solid var(--rs-color-border);
+}
+
+.attributions__heading {
+  font-size: 1rem;
+}
+
+button {
+  font: inherit;
+  padding: var(--rs-space-1) var(--rs-space-3);
+}

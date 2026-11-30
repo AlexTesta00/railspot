@@ -23,5 +23,25 @@
     "heading": "Pagina non trovata",
     "description": "L'indirizzo richiesto non esiste.",
     "backHome": "Torna alla pagina iniziale"
+  },
+  "common": {
+    "loading": "Caricamento in corso…",
+    "unavailable": "Il servizio non è disponibile in questo momento. Riprova più tardi.",
+    "invalid": "La richiesta non è valida: controlla i dati inseriti.",
+    "notFound": "Nessun risultato per questa richiesta.",
+    "retry": "Riprova",
+    "technicalDetail": "Dettaglio tecnico (in inglese)",
+    "attributions": "Fonti e licenze"
+  },
+  "provenance": {
+    "source": "Fonte: {source}",
+    "status": {
+      "scheduled": "programmato",
+      "observed": "pubblicato dalla fonte",
+      "inferred": "calcolato da RailSpot",
+      "reported": "segnalato, non verificato"
+    },
+    "obtained": "ottenuto il {when}",
+    "observed": "rilevato il {when}"
   }
 }
