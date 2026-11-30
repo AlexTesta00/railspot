@@ -9,10 +9,12 @@
   RailSpot processes.
 - Why: the passenger observations of Sprint 9 wait for RailSpot to be reachable, and a service
   reachable by anyone needs protection from abuse and a plain statement of what it processes.
-- Out of scope: accounts, which move to Sprint 11 with the later themes of the roadmap; a public
-  launch; monitoring beyond the health checks; any live railway source.
+- Out of scope: accounts, which move to a later sprint with the other themes of the roadmap; a
+  public launch; monitoring beyond the health checks; any live railway source.
 - Branch: `feat/s10-private-beta`, merged into `main` through one pull request.
-- Status: **in progress.**
+- Status: **completed on 2026-11-30, awaiting the Project Owner's approval**; the staging
+  deployment was dropped when the Project Owner decided to deploy only once the application is
+  complete, after its design (D-0071).
 
 ## Rules for this sprint
 
@@ -82,3 +84,69 @@
 - Objective: the ADRs, the threat model, the registers, this report, the handoff and the pull
   request.
 - Commit: `docs(ai): add the sprint 10 report and handoff`.
+
+## Plan and outcome
+
+Commit references are those of the branch; the rebase merge gives the commits new identifiers on
+`main`, which the first task of the next sprint records.
+
+| ID      | Task                       | Outcome                                                                                                                                                                           | Commits              |
+| ------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| S10-C01 | Close the Sprint 9 handoff | Approval, option A, merge and commit references on `main` recorded; the roadmap gave Sprint 10 to the private beta                                                                | `e0f8d92`            |
+| S10-C02 | Plan the sprint            | This plan and decision D-0066                                                                                                                                                     | `6e95393`            |
+| S10-C03 | Hosting options            | Official prices of ten providers with what each leaves to RailSpot, where data stay and which log client addresses; ADR-0021 proposed; the decision deferred by the Project Owner | `30b010a`, `bc9fd68` |
+| S10-C04 | General rate limit         | Bursts of 60 requests then 2 per second per client by the generic cell rate algorithm; IPv6 per `/64`; tables bounded without scans; `429` explained in Italian; ADR-0019         | `c9a00d2`            |
+| S10-C05 | Container image scanning   | Grype on pull requests, `main` and weekly, failing on high or critical vulnerabilities with a fix (ADR-0020); the web image rebuilt on NGINX 1.30.8 with no access log (D-0068)   | `9fd6381`, `9296ea8` |
+| S10-C06 | Privacy page               | `/privacy`, linked from every page and from the report form: what RailSpot processes today and what is undecided, with no claim of compliance                                     | `c213bc3`            |
+| S10-C07 | Staging deployment         | Dropped: deployment waits until the application is complete (D-0071)                                                                                                              | —                    |
+| —       | Design brief               | The Sprint 10 screens and states for Claude Design                                                                                                                                | `f80f963`            |
+| S10-C08 | Report and handoff         | Decisions D-0067 to D-0071, the threat model, the registers, this report, the handoff and the pull request                                                                        | the closing commits  |
+
+### Deviations from the plan
+
+- **No staging.** The Project Owner decided on 2026-11-30 to deploy only once the application is
+  complete, and to design it first (D-0071); the hosting study stays as a proposal.
+- **An unplanned privacy fix.** The NGINX of the web image wrote the address and user agent of every
+  request to its output; it now keeps no access log and logs request errors only when critical, and
+  the container smoke test checks it (D-0068).
+- **A new base for the web image.** The first image scan found critical vulnerabilities in
+  NGINX 1.30.6; the image now starts from the official NGINX 1.30.8 image, run as its unprivileged
+  user, with zlib upgraded (D-0068).
+
+## What the work showed
+
+- **The web server logged every passenger.** The privacy rules held in the API, but the NGINX in
+  front of it kept the access log of its base image since Sprint 0. Nothing was ever deployed, so
+  only local and CI runs were affected; every component that sees requests needs the same check.
+- **Lockfile scans miss the base images.** OSV-Scanner reads the lockfiles; the critical
+  vulnerabilities were in NGINX and system libraries of the base image, which only an image scan
+  sees.
+- **Images move.** The unprivileged NGINX image moved to a new registry namespace; the pinned digest
+  kept the build reproducible but stale. Renovate, not installed, would have proposed the update.
+- **No platform hosts in Italy.** Italian locations come only with virtual servers and the large
+  clouds; some platforms keep client connection data in their own logs, which matters for D-0061.
+
+## Problems found and solved during the sprint
+
+| Problem                                                                                 | Resolution                                                                                     |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| The unprivileged NGINX 1.30.8 image was republished on the day, younger than three days | The official NGINX 1.30.8 image, a week old, run as its unprivileged user with our own config  |
+| Alpine shipped zlib 1.4 for a critical advisory that the base image did not include yet | `zlib>=1.4` upgraded in the image until the base includes it; the scan fails while it lacks it |
+| OSV-Scanner has no filter for vulnerabilities with a fix when it scans images           | Grype for the images; OSV-Scanner stays for the lockfiles                                      |
+| A synchronous FastAPI dependency would run the limiter in a thread pool                 | The dependency is asynchronous: the limiters stay on the event loop, without locks             |
+| Rounding of floating-point instants could make a request that is on time wait           | A tolerance of one nanosecond in both limiters, checked by property tests                      |
+| A full table of clients was scanned on each new client                                  | Clients kept in order of admission; idle ones leave from the front, one at a time              |
+
+## Report
+
+The quality-gate results, the repository state, the open problems and the review requests at
+hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
+
+### Proposed Sprint 11 (not started)
+
+The Project Owner asked to design the application before deploying it (D-0071). Two ways to do it:
+
+| Option                              | Content                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Identity and design system first | With Claude Design, from the brief in `docs/design/`: identity proposals for the Project Owner's approval, design tokens, mock-ups with every state of the existing screens (stations, trains, connections, reports, privacy) and of the platform diagram; then the approved tokens and components replace the neutral style |
+| B. Information architecture first   | Wireframes and flows of the whole product, including the screens that do not exist yet (where to wait for a coach, step-by-step walks, trip monitoring), agreed before any visual identity; the identity follows in the next sprint                                                                                          |
