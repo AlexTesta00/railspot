@@ -521,6 +521,13 @@ export type HypothesisPlacementModel = {
 };
 
 /**
+ * Incline
+ *
+ * Whether an arc goes up or down, travelled in its own direction.
+ */
+export type Incline = 'up' | 'down';
+
+/**
  * IntervalModel
  *
  * A closed interval of positions along the platform, in metres from its start.
@@ -793,6 +800,13 @@ export type ObservationReportModel = {
      */
     confirmed: true;
 };
+
+/**
+ * Passage
+ *
+ * A walkway that runs under or over something, such as the tracks.
+ */
+export type Passage = 'underpass' | 'overpass';
 
 /**
  * PlacementModel
@@ -1419,6 +1433,13 @@ export type StationPlatforms = {
 export type Status = 'scheduled' | 'observed' | 'inferred' | 'reported';
 
 /**
+ * StepKind
+ *
+ * What a passenger does in a step.
+ */
+export type StepKind = 'walk' | 'stairs' | 'escalator' | 'lift';
+
+/**
  * StopModel
  *
  * A stop as published by the timetable.
@@ -1752,6 +1773,38 @@ export type WalkAssessmentModel = {
 };
 
 /**
+ * WalkStepModel
+ *
+ * One step of a walk, as far as the map says (ADR-0024); no walking time is implied.
+ */
+export type WalkStepModel = {
+    /**
+     * What the passenger does: walk, stairs, escalator or lift.
+     */
+    kind: StepKind;
+    /**
+     * Length M
+     *
+     * Length along the ground, in metres; none for a lift.
+     */
+    length_m: number;
+    /**
+     * Stairs and escalators: up or down, or null when the map does not say.
+     */
+    incline: Incline | null;
+    /**
+     * A walk through an underpass or over an overpass, or null when neither.
+     */
+    passage: Passage | null;
+    /**
+     * Tracks
+     *
+     * A walk along a platform: the tracks it serves; empty elsewhere.
+     */
+    tracks: Array<string>;
+};
+
+/**
  * WalkingPathModel
  *
  * A walk between two platforms along the mapped walkways; no walking time is implied.
@@ -1778,9 +1831,15 @@ export type WalkingPathModel = {
     /**
      * Lifts
      *
-     * Lifts passed, as mapped.
+     * Lifts taken, as mapped.
      */
     lifts: number;
+    /**
+     * Steps
+     *
+     * The walk step by step, from the point of the origin platform nearest to it.
+     */
+    steps: Array<WalkStepModel>;
     /**
      * Points
      *

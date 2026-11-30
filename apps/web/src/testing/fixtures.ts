@@ -96,7 +96,20 @@ export const WALK: StationPath = {
   to_track: "10",
   step_free: false,
   path: {
-    value: { length_m: 182.6, stairs: 2, escalators: 0, lifts: 1, points: [] },
+    value: {
+      length_m: 182.6,
+      stairs: 2,
+      escalators: 0,
+      lifts: 1,
+      steps: [
+        { kind: "walk", length_m: 22.6, incline: null, passage: null, tracks: ["2"] },
+        { kind: "stairs", length_m: 8, incline: "down", passage: null, tracks: [] },
+        { kind: "walk", length_m: 120, incline: null, passage: "underpass", tracks: [] },
+        { kind: "lift", length_m: 0, incline: null, passage: null, tracks: [] },
+        { kind: "walk", length_m: 32, incline: null, passage: null, tracks: ["10"] },
+      ],
+      points: [],
+    },
     provenance: OSM,
   },
   attributions: [OSM_CREDIT],

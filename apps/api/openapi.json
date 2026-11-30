@@ -1826,6 +1826,15 @@
         "title": "HypothesisPlacementModel",
         "description": "Every car of one hypothesis (a formation with a stopping position)."
       },
+      "Incline": {
+        "type": "string",
+        "enum": [
+          "up",
+          "down"
+        ],
+        "title": "Incline",
+        "description": "Whether an arc goes up or down, travelled in its own direction."
+      },
       "IntervalModel": {
         "properties": {
           "start_m": {
@@ -2268,6 +2277,15 @@
         ],
         "title": "ObservationReportModel",
         "description": "An anonymous report of a passenger at a station (D-0058, D-0060)."
+      },
+      "Passage": {
+        "type": "string",
+        "enum": [
+          "underpass",
+          "overpass"
+        ],
+        "title": "Passage",
+        "description": "A walkway that runs under or over something, such as the tracks."
       },
       "PlacementModel": {
         "properties": {
@@ -3424,6 +3442,17 @@
         "title": "Status",
         "description": "How the source came to state the value."
       },
+      "StepKind": {
+        "type": "string",
+        "enum": [
+          "walk",
+          "stairs",
+          "escalator",
+          "lift"
+        ],
+        "title": "StepKind",
+        "description": "What a passenger does in a step."
+      },
       "StopModel": {
         "properties": {
           "id": {
@@ -3945,6 +3974,59 @@
         "title": "WalkAssessmentModel",
         "description": "How the walk of a connection compares with its window."
       },
+      "WalkStepModel": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/StepKind",
+            "description": "What the passenger does: walk, stairs, escalator or lift."
+          },
+          "length_m": {
+            "type": "number",
+            "title": "Length M",
+            "description": "Length along the ground, in metres; none for a lift."
+          },
+          "incline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Incline"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stairs and escalators: up or down, or null when the map does not say."
+          },
+          "passage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Passage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A walk through an underpass or over an overpass, or null when neither."
+          },
+          "tracks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tracks",
+            "description": "A walk along a platform: the tracks it serves; empty elsewhere."
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "length_m",
+          "incline",
+          "passage",
+          "tracks"
+        ],
+        "title": "WalkStepModel",
+        "description": "One step of a walk, as far as the map says (ADR-0024); no walking time is implied."
+      },
       "WalkingPathModel": {
         "properties": {
           "length_m": {
@@ -3965,7 +4047,15 @@
           "lifts": {
             "type": "integer",
             "title": "Lifts",
-            "description": "Lifts passed, as mapped."
+            "description": "Lifts taken, as mapped."
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/WalkStepModel"
+            },
+            "type": "array",
+            "title": "Steps",
+            "description": "The walk step by step, from the point of the origin platform nearest to it."
           },
           "points": {
             "items": {
@@ -3982,6 +4072,7 @@
           "stairs",
           "escalators",
           "lifts",
+          "steps",
           "points"
         ],
         "title": "WalkingPathModel",
