@@ -33,6 +33,12 @@ export const routes: readonly RouteRecordRaw[] = [
     meta: { title: "trains" },
   },
   {
+    path: "/coincidenze",
+    name: "connections",
+    component: () => import("@/views/ConnectionsView.vue"),
+    meta: { title: "connections" },
+  },
+  {
     path: "/stazioni/:id",
     name: "station",
     component: () => import("@/views/StationView.vue"),

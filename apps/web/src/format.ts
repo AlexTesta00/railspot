@@ -107,3 +107,23 @@ export function signed(value: number): string {
     signDisplay: "exceptZero",
   }).format(value);
 }
+
+const KMH_PER_M_S = 3.6;
+
+/** A range of speeds in metres per second as kilometres per hour, to a tenth, rounded outwards. */
+export function kilometresPerHourRange(
+  slowMetresPerSecond: number,
+  fastMetresPerSecond: number,
+): {
+  readonly from: string;
+  readonly to: string;
+} {
+  const tenth = new Intl.NumberFormat(locale(), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  return {
+    from: tenth.format(Math.floor(slowMetresPerSecond * KMH_PER_M_S * 10) / 10),
+    to: tenth.format(Math.ceil(fastMetresPerSecond * KMH_PER_M_S * 10) / 10),
+  };
+}

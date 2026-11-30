@@ -37,6 +37,16 @@ describe("App", () => {
     expect(wrapper.get("footer").text()).toContain("Prototipo tecnico in sviluppo");
   });
 
+  it("leads to the three passenger flows from the navigation and the home page", async () => {
+    const wrapper = await mountAt("/");
+
+    const targets = (selector: string) =>
+      wrapper.findAll(`${selector} a`).map((link) => link.attributes("href"));
+    expect(targets("nav")).toEqual(["/stazioni", "/treni", "/coincidenze"]);
+    expect(targets(".flows")).toEqual(["/stazioni", "/treni", "/coincidenze"]);
+    expect(wrapper.get("nav").attributes("aria-label")).toBe("Navigazione principale");
+  });
+
   it("renders a not-found page with a way back home for unknown paths", async () => {
     const wrapper = await mountAt("/binario/99");
 
