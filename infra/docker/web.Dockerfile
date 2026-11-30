@@ -14,10 +14,12 @@ WORKDIR /src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
 COPY packages/api-client/package.json packages/api-client/package.json
+COPY packages/design-tokens/package.json packages/design-tokens/package.json
 COPY tests/e2e/package.json tests/e2e/package.json
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --ignore-scripts --filter "@railspot/web..."
 COPY packages/api-client packages/api-client
+COPY packages/design-tokens packages/design-tokens
 COPY apps/web apps/web
 RUN pnpm --filter @railspot/web run build
 
