@@ -1,10 +1,3 @@
-import type {
-  ArrivalConnectionsModel,
-  CallModel,
-  ConnectionList,
-  ConnectionModel,
-  ProvenanceModel,
-} from "@railspot/api-client";
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory } from "vue-router";
@@ -13,7 +6,14 @@ import { connections, station, stationsNamed } from "@/api/railspot";
 import { todayInItaly } from "@/format";
 import { i18n } from "@/i18n";
 import { createAppRouter } from "@/router";
-import { FRESH_LIVE, STATION, syntheticRun, TIMETABLE_CREDIT } from "@/testing/fixtures";
+import {
+  arrival,
+  connectionAnswer,
+  departure,
+  FRESH_LIVE,
+  LIVE_ARRIVAL,
+  STATION,
+} from "@/testing/fixtures";
 import ConnectionsView from "@/views/ConnectionsView.vue";
 
 vi.mock("@/api/railspot", () => ({
@@ -21,142 +21,6 @@ vi.mock("@/api/railspot", () => ({
   station: vi.fn(),
   stationsNamed: vi.fn(),
 }));
-
-/* Synthetic answers: trains, times and walks are made up for the tests. */
-const ENGINE: ProvenanceModel = {
-  source: "railspot-geometric-engine",
-  retrieved_at: "2026-12-01T07:01:00Z",
-  status: "inferred",
-};
-const RUN = syntheticRun();
-const SUMMARY = {
-  operator: RUN.operator,
-  numbers: RUN.numbers,
-  service_date: RUN.service_date,
-  mode: RUN.mode,
-  route: RUN.route,
-  headsign: RUN.headsign,
-  provenance: RUN.provenance,
-};
-const NO_LIVE = { value: null, unknown_reason: "No live source is configured." };
-
-function stopCall(changes: Partial<CallModel>): CallModel {
-  return {
-    sequence: 1,
-    stop: { id: "S2", name: "Alfa Centrale", location: null },
-    arrival: null,
-    departure: null,
-    platform: { value: null, unknown_reason: "Platform assignment is not covered." },
-    ...changes,
-  };
-}
-
-function departure(
-  number: string,
-  time: string,
-  changes: Partial<ConnectionModel> = {},
-): ConnectionModel {
-  return {
-    run: { ...SUMMARY, numbers: [number], headsign: "Beta" },
-    call: stopCall({ departure: time }),
-    scheduled_window_s: 240,
-    live: NO_LIVE,
-    departure: { instant: time, basis: "scheduled" },
-    window_s: 240,
-    assessment: {
-      value: {
-        distance: { start_m: 0, end_m: 600.4 },
-        walking_time: { lower_s: 0, upper_s: 656.6 },
-        margin: { lower_s: -416.6, upper_s: 240 },
-        state: "depends",
-        platform_pairs: 4,
-        unconnected_pairs: 0,
-      },
-      provenance: ENGINE,
-    },
-    ...changes,
-  };
-}
-
-function arrival(changes: Partial<ArrivalConnectionsModel> = {}): ArrivalConnectionsModel {
-  return {
-    run: SUMMARY,
-    call: stopCall({ sequence: 2, arrival: "2026-12-01T07:20:00Z" }),
-    live: NO_LIVE,
-    arrival: { instant: "2026-12-01T07:20:00Z", basis: "scheduled" },
-    connections: [],
-    ...changes,
-  };
-}
-
-function answer(arrivals: ArrivalConnectionsModel[]): ConnectionList {
-  return {
-    number: "90001",
-    service_date: "2026-12-01",
-    station_id: "alfa",
-    window_minutes: 60,
-    notice: "On schedule only: synthetic notice.",
-    walking_speeds: {
-      value: { slow_m_s: 0.9144, fast_m_s: 1.2192 },
-      provenance: {
-        source: "fhwa-mutcd",
-        retrieved_at: "2026-11-29T20:35:00Z",
-        status: "observed",
-      },
-    },
-    arrivals,
-    timetables: [],
-    attributions: [TIMETABLE_CREDIT],
-  };
-}
-
-const LIVE_ARRIVAL = arrival({
-  live: { ...FRESH_LIVE, value: { freshness: "fresh", age_s: 60, cancelled: false, call: null } },
-  arrival: { instant: "2026-12-01T07:45:00Z", basis: "live" },
-  connections: [
-    departure("90003", "2026-12-01T07:24:00Z", {
-      departure: { instant: "2026-12-01T07:31:00Z", basis: "live" },
-      window_s: -840,
-      assessment: {
-        value: {
-          distance: { start_m: 0, end_m: 600.4 },
-          walking_time: { lower_s: 0, upper_s: 656.6 },
-          margin: { lower_s: -1496.6, upper_s: -840 },
-          state: "too-short",
-          platform_pairs: 4,
-          unconnected_pairs: 0,
-        },
-        provenance: ENGINE,
-      },
-    }),
-    departure("90009", "2026-12-01T07:20:30Z", {
-      live: {
-        ...FRESH_LIVE,
-        value: { freshness: "fresh", age_s: 60, cancelled: true, call: null },
-      },
-      departure: { instant: null, basis: "live" },
-      scheduled_window_s: 30,
-      window_s: null,
-      assessment: { value: null, unknown_reason: "No connection: the live data cancel this run." },
-    }),
-    departure("90005", "2026-12-01T07:50:00Z", { scheduled_window_s: 1800, window_s: 300 }),
-    departure("90007", "2026-12-01T08:40:00Z", {
-      scheduled_window_s: 4800,
-      window_s: 3300,
-      assessment: {
-        value: {
-          distance: { start_m: 0, end_m: 600.4 },
-          walking_time: { lower_s: 0, upper_s: 656.6 },
-          margin: { lower_s: 2643.4, upper_s: 3300 },
-          state: "fits",
-          platform_pairs: 4,
-          unconnected_pairs: 2,
-        },
-        provenance: ENGINE,
-      },
-    }),
-  ],
-});
 
 const ASKED = "/coincidenze?numero=90001&data=2026-12-01&stazione=alfa&finestra=60";
 
@@ -174,7 +38,10 @@ function texts(wrapper: Awaited<ReturnType<typeof mountAt>>["wrapper"], selector
 
 describe("ConnectionsView", () => {
   beforeEach(() => {
-    vi.mocked(connections).mockResolvedValue({ kind: "ok", data: answer([LIVE_ARRIVAL]) });
+    vi.mocked(connections).mockResolvedValue({
+      kind: "ok",
+      data: connectionAnswer([LIVE_ARRIVAL]),
+    });
     vi.mocked(station).mockResolvedValue({ kind: "ok", data: STATION });
     vi.mocked(stationsNamed).mockResolvedValue({
       kind: "ok",
@@ -268,7 +135,7 @@ describe("ConnectionsView", () => {
   it("says when an arrival is ruled out, has no departure, or keeps its schedule", async () => {
     vi.mocked(connections).mockResolvedValueOnce({
       kind: "ok",
-      data: answer([
+      data: connectionAnswer([
         arrival({
           live: {
             ...FRESH_LIVE,
@@ -316,11 +183,14 @@ describe("ConnectionsView", () => {
   });
 
   it("explains an answer on schedule only, and a train that does not stop at the station", async () => {
-    vi.mocked(connections).mockResolvedValueOnce({ kind: "ok", data: answer([arrival()]) });
+    vi.mocked(connections).mockResolvedValueOnce({
+      kind: "ok",
+      data: connectionAnswer([arrival()]),
+    });
     const onSchedule = await mountAt(ASKED);
     expect(onSchedule.wrapper.get(".notice").text()).toContain("Solo sugli orari programmati");
 
-    vi.mocked(connections).mockResolvedValueOnce({ kind: "ok", data: answer([]) });
+    vi.mocked(connections).mockResolvedValueOnce({ kind: "ok", data: connectionAnswer([]) });
     const { wrapper } = await mountAt(ASKED);
     expect(wrapper.get("[role=status]").text()).toBe(
       "Il treno 90001 non ferma a Alfa Centrale martedì 1 dicembre 2026 secondo gli orari importati.",
