@@ -13,7 +13,8 @@
   2026-11-29 from the FHWA site. They are a documented assumption for walking on the level, not a
   model validated for Italian stations.
 - Branch: `feat/s06-transfer-engine`, merged into `main` through one pull request.
-- Status: **completed on 2026-11-29, awaiting the Project Owner's approval.**
+- Status: **completed on 2026-11-29 and approved by the Project Owner on 2026-11-30**; merged into
+  `main` through pull request [AlexTesta00/railspot#6](https://github.com/AlexTesta00/railspot/pull/6).
 
 ## Rules for this sprint
 
@@ -80,18 +81,17 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives the commits new identifiers on
-`main`, which the first task of the next sprint records.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                            | Outcome                                                                                               | Commits              |
 | ------- | ------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------- |
-| S06-C01 | Close the Sprint 5 handoff      | Approval, merge and commit references on `main` recorded                                              | `9399daf`            |
-| S06-C02 | Plan the sprint                 | This plan, with the walking-speed source read beforehand                                              | `22b3694`            |
-| S06-C03 | Walking-speed assumption        | MUTCD 2009 design speeds, registry entry `fhwa-mutcd`, study and licence row                          | `7bf3883`            |
-| S06-C04 | Transfer model                  | Walking times, margins and states as intervals; property tests; walks between every pair of platforms | `77e9974`            |
-| S06-C05 | Connections from the timetables | Departures by stop, date and time; stops matched to catalogue stations                                | `8a71cda`            |
-| S06-C06 | Acceptance scenario AS-001      | Worked through with the real Milano Centrale layout; fixture updated (Brescia in the catalogue)       | `9ce31bf`            |
-| S06-C07 | Connection resource             | `GET /api/v1/connections`; contract and client regenerated; smoke test                                | `8a71cda`, `6fda3d5` |
+| S06-C01 | Close the Sprint 5 handoff      | Approval, merge and commit references on `main` recorded                                              | `5fb79c5`            |
+| S06-C02 | Plan the sprint                 | This plan, with the walking-speed source read beforehand                                              | `6536022`            |
+| S06-C03 | Walking-speed assumption        | MUTCD 2009 design speeds, registry entry `fhwa-mutcd`, study and licence row                          | `afa34ab`            |
+| S06-C04 | Transfer model                  | Walking times, margins and states as intervals; property tests; walks between every pair of platforms | `9bdadc4`            |
+| S06-C05 | Connections from the timetables | Departures by stop, date and time; stops matched to catalogue stations                                | `3ed36c0`            |
+| S06-C06 | Acceptance scenario AS-001      | Worked through with the real Milano Centrale layout; fixture updated (Brescia in the catalogue)       | `a050e11`            |
+| S06-C07 | Connection resource             | `GET /api/v1/connections`; contract and client regenerated; smoke test                                | `3ed36c0`, `4582121` |
 | S06-C08 | Report and handoff              | ADR-0016, decisions D-0046 to D-0048, risk R-21, this report, the handoff and the pull request        | the closing commits  |
 
 ### Deviations from the plan
@@ -128,7 +128,7 @@ Commit references are those of the branch; the rebase merge gives the commits ne
 The quality-gate results, the repository state, the open problems and the review requests at
 hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
 
-### Proposed Sprint 7 — live data (not started)
+### Proposed Sprint 7 — live data
 
 The roadmap's Sprint 7 needs authorized live sources, and none exists (D-0025). Two options for the
 Project Owner:
@@ -137,3 +137,5 @@ Project Owner:
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A. Live-data foundations                   | Provider contract for live updates, freshness and staleness states, fallback to schedule, cache, all on synthetic feeds, ready for a source when one is authorized |
 | B. Web experience first (roadmap Sprint 8) | The approved Claude Design integration: station, platform, walk and connection views in Italian, accessible, mobile-first, with the provenance and the notices     |
+
+The Project Owner approved Sprint 6 and chose option A on 2026-11-30.
