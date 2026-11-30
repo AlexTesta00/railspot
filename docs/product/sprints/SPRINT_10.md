@@ -70,12 +70,12 @@
   in memory only to limit requests, no address in the logs; and what is still undecided.
 - Commit: `feat(web): add a privacy page`.
 
-### S10-C07 — Staging deployment
+### S10-C07 — Staging deployment (dropped)
 
 - Objective: after the Project Owner's decision, the deployment definition and the workflow for
-  the chosen provider, started by hand behind a protected environment, with the procedure the
-  Project Owner follows to create the account and the secrets; verified on staging once they exist.
-- Commit: decided with the provider.
+  the chosen provider, started by hand behind a protected environment.
+- Dropped on 2026-11-30: the Project Owner decided to deploy only once the application is complete,
+  after its design (D-0071).
 
 ### S10-C08 — Report and handoff
 
