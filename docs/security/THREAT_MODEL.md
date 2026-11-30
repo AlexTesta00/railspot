@@ -1,10 +1,11 @@
 # Threat model
 
 Threat model of the repository, CI/CD, containers, API and web application, revised in Sprint 2
-for the database, the data importers and the first `/api/v1` resources, and in Sprint 7 for the
-live-data pollers. It is updated whenever a sprint adds a new asset, data flow or trust boundary —
-the next major revisions are due with geolocation and observations (Sprints 8–9), accounts
-(Sprint 10) and billing (Sprint 11).
+for the database, the data importers and the first `/api/v1` resources, in Sprint 7 for the
+live-data pollers, and in Sprint 9 for the anonymous reports of passengers, the first data RailSpot
+receives from the public. It is updated whenever a sprint adds a new asset, data flow or trust
+boundary — the next major revisions are due with geolocation, accounts (Sprint 10) and billing
+(Sprint 11).
 
 ## Assets
 
@@ -16,6 +17,7 @@ the next major revisions are due with geolocation and observations (Sprints 8–
 | Railway reference data, timetables and future models | Core value; licence obligations towards data providers       |
 | Database credentials                                 | Read and write access to every stored datum                  |
 | Live-feed configuration                              | Decides which hosts the API contacts and what it shows live  |
+| Passenger reports                                    | Future statistics; must stay anonymous and expire on time    |
 | Future personal data                                 | Accounts, trips, locations, tickets: GDPR obligations        |
 
 ## Trust boundaries
@@ -28,6 +30,7 @@ the next major revisions are due with geolocation and observations (Sprints 8–
 6. API and migrate containers → PostgreSQL/PostGIS database.
 7. Third-party data files (GTFS, reference files) → importers run by an operator.
 8. API container → live data sources over HTTPS (outbound; no feed is configured).
+9. Browser → `POST /api/v1/observations`: the first write from the public (ADR-0018).
 
 ## Threats and mitigations
 
@@ -52,6 +55,10 @@ the next major revisions are due with geolocation and observations (Sprints 8–
 | Malicious or corrupt live feed (T, D)                    | Bodies limited to 16 MiB while read, compressed bodies refused; a bounded decoder that reads only known fields; a malformed feed is rejected whole with a typed failure; implausible updates refused alone; only the last valid feed kept, in memory; property tests on random and damaged bytes                                   | A well-formed but wrong feed is shown as the source states it, with its provenance (R-22)                                         |
 | Live data shown beyond their validity (safety)           | Freshness from the source's own times; creation and measurement times in the future rejected; stale data shown with their age and never used in assessments; expired data dropped; a run without an update is never shown as on time                                                                                               | Clock drift at the source; cross-checks with observations (Sprint 9)                                                              |
 | Abuse of a live source or breach of its terms (legal, D) | A feed is read only while the registry enables its source (written authorization); interval of at least 10 s set from the source's terms; backoff with jitter, `Retry-After` and a circuit breaker; generic user agent                                                                                                             | Several API processes poll independently; coordinate polling before scaling out                                                   |
+| Fake or mistaken reports poison future statistics (T)    | A report must name the one run of its number due at the station within two hours; every value validated; six reports per client in ten minutes; reports used in no answer until validated (ADR-0018)                                                                                                                               | Coordinated reports from many addresses; robust statistics and agreement rules before any use (R-23)                              |
+| Re-identification of reporters (I)                       | No account, device identifier, IP address, user agent or position stored; time kept to the minute; no access log; the client address only in memory, as an HMAC under a per-process secret, never logged                                                                                                                           | Rare trains and stations can still narrow who was there; the legal opinion of D-0025 is asked to assess anonymity                 |
+| Reports kept beyond their retention (I, legal)           | Expiry stored with each report; the API deletes expired reports at start and every six hours; a command does it on demand; tested with the database                                                                                                                                                                                | A stopped API stops the purge: operations must keep it running or schedule the command                                            |
+| Flooding the intake (D)                                  | Request bodies validated before any work; per-client limit; bounded limit table; 5 s statement timeout                                                                                                                                                                                                                             | Several processes multiply the limit; general rate limiting and quotas with the hosting decision                                  |
 
 ## Development-only exceptions
 

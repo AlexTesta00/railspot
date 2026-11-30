@@ -5,7 +5,7 @@ RailSpot starts as an **API-first modular monolith** in a monorepo
 into its own service, but no distributed-system complexity is paid for until a measured need
 exists.
 
-## Components today (Sprint 8)
+## Components today (Sprint 9)
 
 ```text
                        ┌──────────────────────────────────────────────┐
@@ -19,7 +19,8 @@ exists.
                        │  /health, /ready, /api/v1 (stations,         │
                        │  coverage, train runs, rolling stock,        │
                        │  coach positions, station platforms and      │
-                       │  walks, connections, live feeds)             │
+                       │  walks, connections, live feeds; POST of     │
+                       │  anonymous passenger observations)           │
                        │  live-feed pollers ──HTTPS──► live sources   │
                        │  (none configured: no source is authorized)  │
                        └───────────────┬──────────────────────────────┘
@@ -60,7 +61,8 @@ unknown that names the source ([ADR-0012](adr/0012-api-conventions-for-railway-d
 Not present yet, by design: a shared cache, authentication, billing. Each arrives in the sprint
 that needs it ([roadmap](../product/ROADMAP.md)); live sources wait for an authorization
 ([ADR-0010](adr/0010-data-source-strategy-for-the-pilot.md)), and their only background jobs are
-the live-feed pollers, which keep the last valid feed in memory.
+the live-feed pollers, which keep the last valid feed in memory, and the deletion of passenger
+reports whose twelve months have passed ([ADR-0018](adr/0018-passenger-observations.md)).
 
 ## Module boundaries
 
