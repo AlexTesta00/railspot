@@ -15,7 +15,8 @@
 - Out of scope: maps with third-party tiles (a tile provider has terms and costs to decide),
   geolocation, the installable application (PWA), coach positions, accounts.
 - Branch: `feat/s08-web-flows`, merged into `main` through one pull request.
-- Status: **completed on 2026-11-30, awaiting the Project Owner's approval.**
+- Status: **completed and approved by the Project Owner on 2026-11-30**; merged into `main`
+  through pull request [AlexTesta00/railspot#8](https://github.com/AlexTesta00/railspot/pull/8).
 
 ## Rules for this sprint
 
@@ -84,19 +85,18 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives the commits new identifiers on
-`main`, which the first task of the next sprint records.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                         | Outcome                                                                                                                                       | Commits             |
 | ------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| S08-C01 | Close the Sprint 7 handoff   | Approval, option A, merge and commit references on `main` recorded                                                                            | `00ca2e3`           |
-| S08-C02 | Plan the sprint              | This plan and decision D-0054                                                                                                                 | `fcf0234`           |
-| S08-C03 | API layer and shared states  | Time-limited calls mapped to outcomes; Italian formats; components for states, unknowns, provenance and credits                               | `73d34ff`           |
-| S08-C04 | Stations                     | Search by name; station page with coverage, platforms and walks; requests that never let a slow earlier answer win                            | `75609c4`           |
-| S08-C05 | Train runs                   | Search by number and date; stops, scheduled times and live state; "not covered" kept apart from "no such train"                               | `9eda3db`           |
-| S08-C06 | Connections                  | Station chosen by name; windows and the times they use; walk, walking time and margin as ranges; states explained; home and navigation        | `18c0aae`           |
-| S08-C07 | End-to-end and accessibility | Flows on synthetic answers in desktop and mobile Chromium, axe on every page, keyboard choice of a station, unavailable state on the real API | `c55cb04`           |
-| —       | Real-data check              | Terminal stops shown as timetables show them; the line of departing trains named                                                              | `1b0fa32`           |
+| S08-C01 | Close the Sprint 7 handoff   | Approval, option A, merge and commit references on `main` recorded                                                                            | `f3140ba`           |
+| S08-C02 | Plan the sprint              | This plan and decision D-0054                                                                                                                 | `fd702ee`           |
+| S08-C03 | API layer and shared states  | Time-limited calls mapped to outcomes; Italian formats; components for states, unknowns, provenance and credits                               | `5da8c08`           |
+| S08-C04 | Stations                     | Search by name; station page with coverage, platforms and walks; requests that never let a slow earlier answer win                            | `7019b13`           |
+| S08-C05 | Train runs                   | Search by number and date; stops, scheduled times and live state; "not covered" kept apart from "no such train"                               | `573d2d8`           |
+| S08-C06 | Connections                  | Station chosen by name; windows and the times they use; walk, walking time and margin as ranges; states explained; home and navigation        | `275b049`           |
+| S08-C07 | End-to-end and accessibility | Flows on synthetic answers in desktop and mobile Chromium, axe on every page, keyboard choice of a station, unavailable state on the real API | `0467a61`           |
+| —       | Real-data check              | Terminal stops shown as timetables show them; the line of departing trains named                                                              | `33d130c`           |
 | S08-C08 | Report and handoff           | Decisions D-0055 to D-0057, design brief and registers updated, this report, the handoff, the pull request                                    | the closing commits |
 
 ### Deviations from the plan
@@ -144,7 +144,7 @@ Commit references are those of the branch; the rebase merge gives the commits ne
 The quality-gate results, the repository state, the open problems and the review requests at
 hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
 
-### Proposed Sprint 9 (not started)
+### Proposed Sprint 9
 
 The roadmap's Sprint 9 builds a statistical baseline from observations, which need passengers'
 contributions with consent and therefore personal-data decisions. Two options for the Project
@@ -154,3 +154,5 @@ Owner:
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A. Observation foundations | The model of passenger observations (where a coach stopped, which platform, the delay), consent and privacy by design, a reviewed storage and retention, validated on synthetic observations; it needs decisions on personal data |
 | B. Hardening first         | Machine-readable reasons so that every explanation is Italian, the last result kept visible offline with its age, rate limiting, OpenAPI breaking-change detection and OpenTelemetry metrics                                      |
+
+The Project Owner approved Sprint 8 and chose option A on 2026-11-30.
