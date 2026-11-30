@@ -1260,6 +1260,20 @@ export type SourcedWalkAssessment = {
 };
 
 /**
+ * SourcedWalkCheck
+ *
+ * The check of a walk with its provenance, or null with the reason there is none.
+ */
+export type SourcedWalkCheck = {
+    value: WalkCheckModel | null;
+    provenance?: ProvenanceModel | null;
+    /**
+     * Unknown Reason
+     */
+    unknown_reason?: string | null;
+};
+
+/**
  * SourcedWalkingPath
  *
  * A walk with its provenance, or null with the reason there is none.
@@ -1401,7 +1415,14 @@ export type StationPath = {
      * Whether the walk avoids stairs and escalators.
      */
     step_free: boolean;
+    /**
+     * The walk, or null with the reason: a walk the check finds implausible is withheld.
+     */
     path: SourcedWalkingPath;
+    /**
+     * The walk the map gives against the distance between the two platforms; null when the map gives none.
+     */
+    check: SourcedWalkCheck;
     /**
      * Attributions
      */
@@ -1745,7 +1766,7 @@ export type ValidationError = {
  */
 export type WalkAssessmentModel = {
     /**
-     * Shortest and longest walk between any two platforms of the station, in m.
+     * Shortest and longest plausible walk between any two platforms of the station, in m.
      */
     distance: IntervalModel;
     /**
@@ -1770,6 +1791,44 @@ export type WalkAssessmentModel = {
      * Pairs of platforms the map connects with no walk.
      */
     unconnected_pairs: number;
+    /**
+     * Implausible Pairs
+     *
+     * Pairs of platforms whose walk in the map is implausible (D-0084), left out of the distance.
+     */
+    implausible_pairs: number;
+};
+
+/**
+ * WalkCheckModel
+ *
+ * The walk the map gives between two platforms, against the distance between them.
+ */
+export type WalkCheckModel = {
+    /**
+     * Length M
+     *
+     * Length of the shortest walk the map gives, in metres.
+     */
+    length_m: number;
+    /**
+     * Distance M
+     *
+     * Straight distance between the nearest mapped points of the two platforms, in metres.
+     */
+    distance_m: number;
+    /**
+     * Limit M
+     *
+     * Longest plausible walk: 3 times the distance plus 400 m (D-0084).
+     */
+    limit_m: number;
+    /**
+     * Plausible
+     *
+     * Whether the walk is within the limit; an implausible walk is withheld.
+     */
+    plausible: boolean;
 };
 
 /**
