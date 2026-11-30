@@ -1,27 +1,14 @@
 /*
- * Provisional, neutral styles for technical validation (Sprint 0).
- * The visual identity, palette, typography and design tokens will come from the approved
- * Claude Design handoff (docs/design/DESIGN_HANDOFF.md) and will replace these values.
- * Colour pairs below meet WCAG 2.2 AA contrast (>= 4.5:1 for text).
+ * RailSpot on the identity "Segnaletica" (ADR-0022). Every value comes from the design tokens
+ * (@railspot/design-tokens/tokens.css, imported before this file); the pairs of colours used here
+ * for text and controls are those whose WCAG contrast the token check verifies. Mobile first: the
+ * layout is one column, at most the width of comfortable reading.
  */
 :root {
-  --rs-color-text: #1b1b1b;
-  --rs-color-text-muted: #4a4a4a;
-  --rs-color-background: #ffffff;
-  --rs-color-surface: #f3f3f3;
-  --rs-color-border: #767676;
-  --rs-color-accent: #0b57d0;
-  --rs-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --rs-space-1: 0.25rem;
-  --rs-space-2: 0.5rem;
-  --rs-space-3: 1rem;
-  --rs-space-4: 1.5rem;
-  --rs-content-width: 40rem;
-
   color-scheme: light;
-  font-family: var(--rs-font-family);
-  line-height: 1.5;
-  color: var(--rs-color-text);
+  font-family: var(--rs-font-family-sans);
+  line-height: var(--rs-font-line-height-normal);
+  color: var(--rs-color-ink);
   background: var(--rs-color-background);
 }
 
@@ -41,117 +28,238 @@ body {
   min-height: 100vh;
 }
 
+h1,
+h2,
+h3 {
+  color: var(--rs-color-night);
+  line-height: var(--rs-font-line-height-tight);
+}
+
+h1 {
+  margin: var(--rs-space-2) 0 var(--rs-space-4);
+  font-size: var(--rs-font-size-2xl);
+}
+
+h2 {
+  margin: var(--rs-space-6) 0 var(--rs-space-3);
+  font-size: var(--rs-font-size-xl);
+}
+
+h3 {
+  margin: var(--rs-space-4) 0 var(--rs-space-2);
+  font-size: var(--rs-font-size-lg);
+}
+
 a {
-  color: var(--rs-color-accent);
+  color: var(--rs-color-action);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--rs-color-night);
 }
 
 :focus-visible {
-  outline: 3px solid var(--rs-color-accent);
+  outline: var(--rs-size-focus) solid var(--rs-color-action);
   outline-offset: 2px;
+}
+
+/* Read by assistive technology, not shown: punctuation between a badge and its sentence. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip-link {
   position: absolute;
   left: var(--rs-space-2);
   top: -10rem;
+  z-index: 1;
   padding: var(--rs-space-2) var(--rs-space-3);
-  background: var(--rs-color-background);
+  border-radius: var(--rs-radius-sm);
+  background: var(--rs-color-surface);
+  font-weight: var(--rs-font-weight-bold);
 }
 
 .skip-link:focus {
   top: var(--rs-space-2);
 }
 
-.app-header,
-.app-main,
-.app-footer {
-  width: 100%;
-  max-width: var(--rs-content-width);
-  margin-inline: auto;
-  padding: var(--rs-space-3);
+/* The brand band: blu notte with the mark, the name and the navigation. */
+.app-header {
+  background: var(--rs-color-night);
+  color: var(--rs-color-on-night);
 }
 
-.app-header {
-  border-bottom: 1px solid var(--rs-color-border);
+.app-header__inner,
+.app-main,
+.app-footer__inner {
+  width: 100%;
+  max-width: var(--rs-size-content);
+  margin-inline: auto;
+  padding-inline: var(--rs-space-4);
+}
+
+.app-header__inner {
+  padding-top: var(--rs-space-3);
+}
+
+.app-header :focus-visible {
+  outline-color: var(--rs-color-signal);
 }
 
 .app-name {
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rs-space-2);
+  min-height: var(--rs-size-target);
+  color: var(--rs-color-on-night);
+  font-size: var(--rs-font-size-xl);
+  font-weight: var(--rs-font-weight-bold);
   text-decoration: none;
+}
+
+.app-name:hover {
+  color: var(--rs-color-on-night);
+}
+
+.app-mark__tile {
+  fill: var(--rs-color-signal);
+}
+
+.app-mark__rail {
+  fill: var(--rs-color-night);
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rs-space-1);
+  margin: var(--rs-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--rs-size-target);
+  padding: 0 var(--rs-space-3);
+  border-bottom: 4px solid transparent;
+  color: var(--rs-color-on-night-muted);
+  font-weight: var(--rs-font-weight-bold);
+  text-decoration: none;
+}
+
+.app-nav a:hover,
+.app-nav a[aria-current="page"] {
+  color: var(--rs-color-on-night);
+}
+
+.app-nav a[aria-current="page"] {
+  border-bottom-color: var(--rs-color-signal);
 }
 
 .app-main {
   flex: 1;
+  padding-block: var(--rs-space-5) var(--rs-space-6);
 }
 
 .app-main:focus {
   outline: none;
 }
 
-.lead {
-  font-size: 1.125rem;
-}
-
 .app-footer {
-  color: var(--rs-color-text-muted);
-  font-size: 0.875rem;
   border-top: 1px solid var(--rs-color-border);
-}
-
-/* Shared result states (Sprint 8), on the same neutral tokens. */
-.result-state--problem {
-  padding: var(--rs-space-2) var(--rs-space-3);
-  border-left: 4px solid var(--rs-color-border);
   background: var(--rs-color-surface);
+  color: var(--rs-color-ink-muted);
+  font-size: var(--rs-font-size-sm);
 }
 
-.unknown-value p {
-  margin-block: var(--rs-space-1);
+.app-footer__inner {
+  padding-block: var(--rs-space-3);
 }
 
-.unknown-value details,
-.provenance-note,
-.attributions {
-  color: var(--rs-color-text-muted);
-  font-size: 0.875rem;
+.lead {
+  font-size: var(--rs-font-size-lg);
 }
 
-.attributions {
-  margin-top: var(--rs-space-4);
-  border-top: 1px solid var(--rs-color-border);
-}
-
-.attributions__heading {
-  font-size: 1rem;
-}
-
+/* Controls: at least 44 px high, labelled, with borders a control can be told by. */
 button {
+  min-height: var(--rs-size-target);
+  padding: 0 var(--rs-space-4);
+  border: 2px solid var(--rs-color-action);
+  border-radius: var(--rs-radius-md);
+  background: var(--rs-color-action);
+  color: var(--rs-color-surface);
   font: inherit;
-  padding: var(--rs-space-1) var(--rs-space-3);
+  font-weight: var(--rs-font-weight-bold);
+  cursor: pointer;
 }
 
-/* Forms, lists and labels of the passenger flows (Sprint 8). */
-.app-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rs-space-3);
-  margin: var(--rs-space-2) 0 0;
-  padding: 0;
-  list-style: none;
+button:hover {
+  border-color: var(--rs-color-night);
+  background: var(--rs-color-night);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 form {
   display: grid;
-  gap: var(--rs-space-2);
-  margin-block: var(--rs-space-3);
+  gap: var(--rs-space-3);
+  margin-block: var(--rs-space-4);
+}
+
+form > button,
+.station-picker > button {
+  justify-self: start;
+}
+
+label,
+legend {
+  font-weight: var(--rs-font-weight-bold);
 }
 
 input,
 select {
-  font: inherit;
-  padding: var(--rs-space-1) var(--rs-space-2);
-  border: 1px solid var(--rs-color-border);
+  min-height: var(--rs-size-target);
   max-width: 100%;
+  padding: 0 var(--rs-space-3);
+  border: 2px solid var(--rs-color-border-strong);
+  border-radius: var(--rs-radius-sm);
+  background: var(--rs-color-surface);
+  color: var(--rs-color-ink);
+  font: inherit;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.375rem;
+  min-height: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--rs-color-action);
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--rs-color-state-too-short-fg);
+}
+
+fieldset {
+  display: grid;
+  gap: var(--rs-space-2);
+  margin: 0;
+  padding: var(--rs-space-3) var(--rs-space-4) var(--rs-space-4);
+  border: 1px solid var(--rs-color-border);
+  border-radius: var(--rs-radius-md);
+  background: var(--rs-color-surface);
 }
 
 .field {
@@ -163,98 +271,332 @@ select {
   display: flex;
   align-items: center;
   gap: var(--rs-space-2);
+  min-height: var(--rs-size-target);
+}
+
+.field--inline label {
+  font-weight: var(--rs-font-weight-regular);
 }
 
 .hint {
   margin: 0;
-  color: var(--rs-color-text-muted);
-  font-size: 0.875rem;
+  color: var(--rs-color-ink-muted);
+  font-size: var(--rs-font-size-sm);
 }
 
 .field-error {
   margin: 0;
-  font-weight: 700;
+  color: var(--rs-color-state-too-short-fg);
+  font-weight: var(--rs-font-weight-bold);
 }
 
-.badge {
-  margin-left: var(--rs-space-2);
-  padding: 0 var(--rs-space-1);
+/* Cards: answers, runs, connections and lists of places. */
+.train-run,
+.connection,
+.station-picker,
+.walk-finder,
+.report-form,
+.service-status {
   border: 1px solid var(--rs-color-border);
-  font-size: 0.875rem;
+  border-radius: var(--rs-radius-md);
+  background: var(--rs-color-surface);
 }
 
-.coverage-list dt {
-  font-weight: 700;
+.train-run,
+.connection,
+.service-status {
+  padding: var(--rs-space-3) var(--rs-space-4);
 }
 
-.coverage-list dd {
-  margin: 0 0 var(--rs-space-2);
+.walk-finder,
+.report-form {
+  padding: var(--rs-space-4);
 }
 
 .train-run {
   margin-block: var(--rs-space-4);
-  padding-top: var(--rs-space-2);
-  border-top: 1px solid var(--rs-color-border);
 }
 
+.train-run h2 {
+  margin-top: 0;
+}
+
+.train-run__route {
+  margin-top: 0;
+  color: var(--rs-color-ink-muted);
+}
+
+.flows,
+.station-list,
+.platform-list,
+.connection-list,
+.walk-steps,
+.station-picker__matches {
+  display: grid;
+  gap: var(--rs-space-2);
+  margin: var(--rs-space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flows a,
+.station-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rs-space-2);
+  min-height: var(--rs-size-target);
+  padding: var(--rs-space-2) var(--rs-space-4);
+  border: 1px solid var(--rs-color-border);
+  border-radius: var(--rs-radius-md);
+  background: var(--rs-color-surface);
+  font-weight: var(--rs-font-weight-bold);
+}
+
+.station-list a {
+  font-size: var(--rs-font-size-lg);
+}
+
+.platform-list li,
+.walk-steps li {
+  padding: var(--rs-space-2) var(--rs-space-3);
+  border-bottom: 1px solid var(--rs-color-border);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--rs-space-2);
+  border-radius: var(--rs-radius-sm);
+  background: var(--rs-color-signal);
+  color: var(--rs-color-night);
+  font-size: var(--rs-font-size-sm);
+  font-weight: var(--rs-font-weight-bold);
+}
+
+.coverage-list {
+  display: grid;
+  gap: var(--rs-space-1) var(--rs-space-4);
+  margin: var(--rs-space-3) 0;
+}
+
+.coverage-list dt {
+  font-weight: var(--rs-font-weight-bold);
+}
+
+.coverage-list dd {
+  margin: 0 0 var(--rs-space-3);
+}
+
+/* Train runs: stops in order, times in the monospaced face. */
 .call-list {
-  padding-left: var(--rs-space-4);
+  margin: var(--rs-space-3) 0;
+  padding: 0;
+  list-style: none;
 }
 
 .call-list li {
-  margin-bottom: var(--rs-space-2);
+  display: grid;
+  gap: 0 var(--rs-space-3);
+  padding: var(--rs-space-2) 0;
+  border-bottom: 1px solid var(--rs-color-border);
 }
 
-.call-list li > span {
-  display: block;
+.call-list li:last-child {
+  border-bottom: 0;
 }
 
 .call-stop {
-  font-weight: 700;
+  font-weight: var(--rs-font-weight-bold);
+}
+
+.call-times,
+.call-live,
+.walk-length {
+  font-family: var(--rs-font-family-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.call-platform,
+.call-live {
+  font-size: var(--rs-font-size-sm);
 }
 
 .call-live--stale {
-  color: var(--rs-color-text-muted);
+  color: var(--rs-color-uncertain);
   font-style: italic;
 }
 
-.station-picker {
-  display: grid;
-  gap: var(--rs-space-2);
-  border: 1px solid var(--rs-color-border);
-}
-
-.station-picker__matches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rs-space-2);
-  padding: 0;
-  list-style: none;
-}
-
-.notice {
+.live-status {
+  margin-block: var(--rs-space-3);
   padding: var(--rs-space-2) var(--rs-space-3);
-  border: 1px solid var(--rs-color-border);
-  background: var(--rs-color-surface);
+  border-radius: var(--rs-radius-md);
+  background: var(--rs-color-state-unknown-bg);
+  color: var(--rs-color-state-unknown-fg);
 }
 
-.connection-list {
-  padding: 0;
-  list-style: none;
+.live-status--fresh {
+  background: var(--rs-color-state-fits-bg);
+  color: var(--rs-color-state-fits-fg);
 }
 
-.connection {
-  margin-bottom: var(--rs-space-3);
-  padding-left: var(--rs-space-3);
-  border-left: 4px solid var(--rs-color-border);
+.live-status--stale {
+  background: var(--rs-color-state-depends-bg);
+  color: var(--rs-color-state-depends-fg);
 }
 
+.live-status p {
+  margin-block: var(--rs-space-1);
+}
+
+/* Connections: a badge for the state, the walk and the margin, a bar that shows zero. */
 .connection p {
   margin-block: var(--rs-space-1);
 }
 
-.report-form fieldset {
-  display: grid;
+.connection__train {
+  font-size: var(--rs-font-size-lg);
+}
+
+.connection__walk {
+  margin: var(--rs-space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.connection__walk li {
+  margin-block: var(--rs-space-1);
+}
+
+.state-badge {
+  display: inline-flex;
+  align-items: center;
   gap: var(--rs-space-1);
-  border: 1px solid var(--rs-color-border);
+  margin-right: var(--rs-space-1);
+  padding: 0 var(--rs-space-2);
+  border-radius: var(--rs-radius-pill);
+  font-weight: var(--rs-font-weight-bold);
+  vertical-align: middle;
+}
+
+.state-badge__icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.state-badge--fits {
+  background: var(--rs-color-state-fits-bg);
+  color: var(--rs-color-state-fits-fg);
+}
+
+.state-badge--depends {
+  background: var(--rs-color-state-depends-bg);
+  color: var(--rs-color-state-depends-fg);
+}
+
+.state-badge--too-short {
+  background: var(--rs-color-state-too-short-bg);
+  color: var(--rs-color-state-too-short-fg);
+}
+
+.range {
+  position: relative;
+  display: block;
+  height: 0.625rem;
+  margin-top: var(--rs-space-1);
+  border-radius: var(--rs-radius-pill);
+  background: var(--rs-color-state-unknown-bg);
+}
+
+.range__span {
+  position: absolute;
+  inset-block: 0;
+  border-radius: var(--rs-radius-pill);
+  background: var(--rs-color-range-depends);
+}
+
+.connection--fits .range__span {
+  background: var(--rs-color-range-fits);
+}
+
+.range__zero {
+  position: absolute;
+  inset-block: -0.25rem;
+  width: 2px;
+  background: var(--rs-color-ink);
+}
+
+/* Notices, unknowns, sources and credits. */
+.notice {
+  padding: var(--rs-space-2) var(--rs-space-3);
+  border-radius: var(--rs-radius-md);
+  background: var(--rs-color-notice);
+}
+
+.unknown-value p {
+  margin-block: var(--rs-space-1);
+}
+
+.unknown-value details,
+.provenance-note,
+.attributions {
+  color: var(--rs-color-ink-muted);
+  font-size: var(--rs-font-size-sm);
+}
+
+.unknown-value summary {
+  min-height: var(--rs-size-target);
+  cursor: pointer;
+}
+
+.attributions {
+  margin-top: var(--rs-space-5);
+  padding-top: var(--rs-space-2);
+  border-top: 1px solid var(--rs-color-border);
+}
+
+.attributions__heading {
+  font-size: var(--rs-font-size-md);
+}
+
+.result-state--problem {
+  padding: var(--rs-space-3) var(--rs-space-4);
+  border-radius: var(--rs-radius-md);
+  background: var(--rs-color-state-unknown-bg);
+  color: var(--rs-color-state-unknown-fg);
+}
+
+.result-state--problem p {
+  margin-top: 0;
+}
+
+.station-picker {
+  padding: var(--rs-space-3) var(--rs-space-4) var(--rs-space-4);
+}
+
+.station-picker__matches button {
+  width: 100%;
+  text-align: left;
+}
+
+.report-form fieldset {
+  padding: var(--rs-space-2) var(--rs-space-3) var(--rs-space-3);
+}
+
+.privacy ul {
+  padding-left: var(--rs-space-5);
+}
+
+.privacy li {
+  margin-block: var(--rs-space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+    transition: none;
+  }
 }

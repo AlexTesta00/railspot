@@ -4,6 +4,8 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import ProvenanceNote from "@/components/ProvenanceNote.vue";
+import RangeBar from "@/components/RangeBar.vue";
+import StateBadge from "@/components/StateBadge.vue";
 import UnknownValue from "@/components/UnknownValue.vue";
 import { clockTime, metresRange, minutesRange } from "@/format";
 
@@ -77,7 +79,8 @@ const window = computed(() => {
       />
       <template v-else>
         <p class="connection__state">
-          <strong>{{ t(`connections.state.${connection.assessment.value.state}`) }}</strong>
+          <StateBadge :state="connection.assessment.value.state" />
+          {{ t(`connections.state.${connection.assessment.value.state}`) }}
         </p>
         <ul class="connection__walk">
           <li>
@@ -100,7 +103,7 @@ const window = computed(() => {
               })
             }}
           </li>
-          <li>
+          <li class="connection__margin">
             {{
               t("connections.margin", {
                 ...minutesRange(
@@ -109,6 +112,10 @@ const window = computed(() => {
                 ),
               })
             }}
+            <RangeBar
+              :lower="connection.assessment.value.margin.lower_s"
+              :upper="connection.assessment.value.margin.upper_s"
+            />
           </li>
         </ul>
         <p v-if="connection.assessment.value.unconnected_pairs > 0" class="hint">
