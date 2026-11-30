@@ -17,7 +17,8 @@
   GTFS timetables RailSpot imports. Field numbers and rules were read on 2026-11-30 from the
   published `gtfs-realtime.proto` and the gtfs.org reference.
 - Branch: `feat/s07-live-data-foundations`, merged into `main` through one pull request.
-- Status: **completed on 2026-11-30, awaiting the Project Owner's approval.**
+- Status: **completed and approved by the Project Owner on 2026-11-30**; merged into `main`
+  through pull request [AlexTesta00/railspot#7](https://github.com/AlexTesta00/railspot/pull/7).
 
 ## Rules for this sprint
 
@@ -97,18 +98,17 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives the commits new identifiers on
-`main`, which the first task of the next sprint records.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                             | Outcome                                                                                                                              | Commits              |
 | ------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
-| S07-C01 | Close the Sprint 6 handoff       | Approval, option A, merge and commit references on `main` recorded                                                                   | `194422b`            |
-| S07-C02 | Plan the sprint                  | This plan and decision D-0049                                                                                                        | `19711ec`            |
-| S07-C03 | Live-update model                | Propagation, skipped calls, calls without data, cancellations, consistency checks, freshness; property tests; runs keep a trip id    | `d8c2bf4`            |
-| S07-C04 | GTFS-Realtime trip updates       | Typed wire reader and decoder; encoding-guide vectors, round trips, random and damaged bytes                                         | `4be8871`            |
-| S07-C05 | Live-feed poller                 | Registry gate, HTTPS fetcher with the contract's limits, backoff, `Retry-After`, circuit breaker, `RAILSPOT_LIVE_FEEDS`              | `b5aa8f2`            |
-| S07-C06 | Train runs with their live state | Live state of every run, `GET /api/v1/live-feeds`, pollers started and stopped with the application; contract and client regenerated | `16582ed`            |
-| S07-C07 | Connections on live times        | Windows on fresh expected times per side, cancelled and skipped departures, notice; smoke test                                       | `2912c95`, `94bbb1b` |
+| S07-C01 | Close the Sprint 6 handoff       | Approval, option A, merge and commit references on `main` recorded                                                                   | `e686ffb`            |
+| S07-C02 | Plan the sprint                  | This plan and decision D-0049                                                                                                        | `747a0f7`            |
+| S07-C03 | Live-update model                | Propagation, skipped calls, calls without data, cancellations, consistency checks, freshness; property tests; runs keep a trip id    | `535464f`            |
+| S07-C04 | GTFS-Realtime trip updates       | Typed wire reader and decoder; encoding-guide vectors, round trips, random and damaged bytes                                         | `ca96ae2`            |
+| S07-C05 | Live-feed poller                 | Registry gate, HTTPS fetcher with the contract's limits, backoff, `Retry-After`, circuit breaker, `RAILSPOT_LIVE_FEEDS`              | `dba9074`            |
+| S07-C06 | Train runs with their live state | Live state of every run, `GET /api/v1/live-feeds`, pollers started and stopped with the application; contract and client regenerated | `0bbac3b`            |
+| S07-C07 | Connections on live times        | Windows on fresh expected times per side, cancelled and skipped departures, notice; smoke test                                       | `95f73d9`, `0f40814` |
 | S07-C08 | Report and handoff               | ADR-0017, decisions D-0050 to D-0053, risk R-22, provider-contract status, threat model, this report, the handoff, the pull request  | the closing commits  |
 
 ### Deviations from the plan
@@ -151,7 +151,7 @@ Commit references are those of the branch; the rebase merge gives the commits ne
 The quality-gate results, the repository state, the open problems and the review requests at
 hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
 
-### Proposed Sprint 8 — web experience (not started)
+### Proposed Sprint 8 — web experience
 
 The roadmap's Sprint 8 integrates the design approved from Claude Design, and none is approved
 yet. Two options for the Project Owner:
@@ -160,3 +160,5 @@ yet. Two options for the Project Owner:
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A. Flows on the neutral style | Italian, accessible, mobile-first views for station search, a train run with its live state, platforms and walks, and connections, on the provisional neutral style; the visual identity replaces it once approved                            |
 | B. Design first               | Claude Design delivers the identity and wireframes from the [design brief](../../design/DESIGN_HANDOFF.md) for approval; meanwhile a technical sprint on the scheduled debt (rate limiting, OpenAPI breaking-change detection, OpenTelemetry) |
+
+The Project Owner approved Sprint 7 and chose option A on 2026-11-30.
