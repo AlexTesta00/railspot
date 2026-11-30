@@ -21,7 +21,8 @@ train 90001 at Alfa Centrale and labelled as illustrative:
   an alternative hypothesis appears without a probability. **Today** the same screen says, for a
   real train, that the positions are unknown, lists what is missing and invites a report.
 - **Step-by-step walk**: numbered steps with their lengths, lifts and stairs, the step-free choice,
-  the walking time as a range without lifts, and the OpenStreetMap credit.
+  the walking time as a range without lifts, and the OpenStreetMap credit. **Built in Sprint 13**
+  (ADR-0024) without the walking time per step and without sectors, which the map lacks.
 - **Trip monitoring**: an alert of a change (platform, delay) at the top, then the arrival, the
   connection with its updated state and margin bar, and the departure, each with the age of its
   live data; never a promise, never an invitation to run.
