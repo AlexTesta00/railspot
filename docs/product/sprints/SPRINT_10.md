@@ -12,9 +12,10 @@
 - Out of scope: accounts, which move to a later sprint with the other themes of the roadmap; a
   public launch; monitoring beyond the health checks; any live railway source.
 - Branch: `feat/s10-private-beta`, merged into `main` through one pull request.
-- Status: **completed on 2026-11-30, awaiting the Project Owner's approval**; the staging
-  deployment was dropped when the Project Owner decided to deploy only once the application is
-  complete, after its design (D-0071).
+- Status: **completed and approved by the Project Owner on 2026-11-30**; merged into `main`
+  through pull request [AlexTesta00/railspot#10](https://github.com/AlexTesta00/railspot/pull/10).
+  The staging deployment was dropped when the Project Owner decided to deploy only once the
+  application is complete, after its design (D-0071).
 
 ## Rules for this sprint
 
@@ -87,19 +88,18 @@
 
 ## Plan and outcome
 
-Commit references are those of the branch; the rebase merge gives the commits new identifiers on
-`main`, which the first task of the next sprint records.
+Commit references are those on `main` after the rebase merge.
 
 | ID      | Task                       | Outcome                                                                                                                                                                           | Commits              |
 | ------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| S10-C01 | Close the Sprint 9 handoff | Approval, option A, merge and commit references on `main` recorded; the roadmap gave Sprint 10 to the private beta                                                                | `e0f8d92`            |
-| S10-C02 | Plan the sprint            | This plan and decision D-0066                                                                                                                                                     | `6e95393`            |
-| S10-C03 | Hosting options            | Official prices of ten providers with what each leaves to RailSpot, where data stay and which log client addresses; ADR-0021 proposed; the decision deferred by the Project Owner | `30b010a`, `bc9fd68` |
-| S10-C04 | General rate limit         | Bursts of 60 requests then 2 per second per client by the generic cell rate algorithm; IPv6 per `/64`; tables bounded without scans; `429` explained in Italian; ADR-0019         | `c9a00d2`            |
-| S10-C05 | Container image scanning   | Grype on pull requests, `main` and weekly, failing on high or critical vulnerabilities with a fix (ADR-0020); the web image rebuilt on NGINX 1.30.8 with no access log (D-0068)   | `9fd6381`, `9296ea8` |
-| S10-C06 | Privacy page               | `/privacy`, linked from every page and from the report form: what RailSpot processes today and what is undecided, with no claim of compliance                                     | `c213bc3`            |
+| S10-C01 | Close the Sprint 9 handoff | Approval, option A, merge and commit references on `main` recorded; the roadmap gave Sprint 10 to the private beta                                                                | `6ead9a9`            |
+| S10-C02 | Plan the sprint            | This plan and decision D-0066                                                                                                                                                     | `20c3993`            |
+| S10-C03 | Hosting options            | Official prices of ten providers with what each leaves to RailSpot, where data stay and which log client addresses; ADR-0021 proposed; the decision deferred by the Project Owner | `c6e1640`, `81296f2` |
+| S10-C04 | General rate limit         | Bursts of 60 requests then 2 per second per client by the generic cell rate algorithm; IPv6 per `/64`; tables bounded without scans; `429` explained in Italian; ADR-0019         | `dcc4170`            |
+| S10-C05 | Container image scanning   | Grype on pull requests, `main` and weekly, failing on high or critical vulnerabilities with a fix (ADR-0020); the web image rebuilt on NGINX 1.30.8 with no access log (D-0068)   | `daa91d1`, `7d12aae` |
+| S10-C06 | Privacy page               | `/privacy`, linked from every page and from the report form: what RailSpot processes today and what is undecided, with no claim of compliance                                     | `1e6e6cf`            |
 | S10-C07 | Staging deployment         | Dropped: deployment waits until the application is complete (D-0071)                                                                                                              | —                    |
-| —       | Design brief               | The Sprint 10 screens and states for Claude Design                                                                                                                                | `f80f963`            |
+| —       | Design brief               | The Sprint 10 screens and states for Claude Design                                                                                                                                | `d99a882`            |
 | S10-C08 | Report and handoff         | Decisions D-0067 to D-0071, the threat model, the registers, this report, the handoff and the pull request                                                                        | the closing commits  |
 
 ### Deviations from the plan
@@ -142,7 +142,7 @@ Commit references are those of the branch; the rebase merge gives the commits ne
 The quality-gate results, the repository state, the open problems and the review requests at
 hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
 
-### Proposed Sprint 11 (not started)
+### Proposed Sprint 11
 
 The Project Owner asked to design the application before deploying it (D-0071). Two ways to do it:
 
@@ -150,3 +150,5 @@ The Project Owner asked to design the application before deploying it (D-0071). 
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A. Identity and design system first | With Claude Design, from the brief in `docs/design/`: identity proposals for the Project Owner's approval, design tokens, mock-ups with every state of the existing screens (stations, trains, connections, reports, privacy) and of the platform diagram; then the approved tokens and components replace the neutral style |
 | B. Information architecture first   | Wireframes and flows of the whole product, including the screens that do not exist yet (where to wait for a coach, step-by-step walks, trip monitoring), agreed before any visual identity; the identity follows in the next sprint                                                                                          |
+
+The Project Owner approved Sprint 10 and chose option A on 2026-11-30.
