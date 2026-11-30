@@ -11,10 +11,16 @@ const props = defineProps<{ connection: ConnectionModel }>();
 
 const { t } = useI18n();
 
-const train = computed(() => {
-  const { numbers, headsign } = props.connection.run;
-  const name = t("trains.run", { numbers: numbers.join(" / ") });
-  return headsign === null ? name : `${name} ${t("trains.towards", { headsign })}`;
+const train = computed(() =>
+  t("trains.run", { numbers: props.connection.run.numbers.join(" / ") }),
+);
+
+/** The line and the destination, as far as the timetable gives them. */
+const line = computed(() => {
+  const { route, headsign } = props.connection.run;
+  return [route, headsign === null ? null : t("trains.towards", { headsign })]
+    .filter((part) => part !== null)
+    .join(" · ");
 });
 
 /** The departure: scheduled, and expected when fresh live data give it. */
@@ -56,6 +62,7 @@ const window = computed(() => {
   >
     <p class="connection__train">
       <strong>{{ train }}</strong>
+      <template v-if="line !== ''"> · {{ line }}</template>
     </p>
     <p>{{ departure }}</p>
     <p v-if="ruledOut !== null">
