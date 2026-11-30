@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 lazy from httpx2 import Response
 
 from live_testing import Clock, Reader, Registry, never
+from observation_testing import MemoryObservationStore
 from railspot_api.application.catalogue import Attribution, Catalogue, StationMatch, StationQuery
 from railspot_api.application.coach_positions import (
     NOT_VALID_TOGETHER,
@@ -33,6 +34,7 @@ from railspot_api.application.live import (
     LiveFeedPoller,
     LiveSourceError,
 )
+from railspot_api.application.observations import Observations
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
 from railspot_api.application.station_layout import NO_LAYOUT, StationLayouts
@@ -246,12 +248,14 @@ def _client(
     repository: InMemory,
     inputs: StopInputRepository | None = None,
     live: LiveData | None = None,
+    observations: MemoryObservationStore | None = None,
 ) -> TestClient:
-    """The API over ``repository``, with ``inputs`` for the coach positions and ``live`` data.
+    """The API over ``repository``, with coach-position inputs, live data and observations.
 
-    Neither inputs nor live feeds exist by default.
+    Neither inputs nor live feeds exist by default, and observations go to an empty store.
     """
     live = live or LiveData((), clock=lambda: NOW)
+    store = observations or MemoryObservationStore()
     timetable = TimetableQueries(repository, repository, live=live)
     services = Services(
         catalogue=Catalogue(repository, repository, repository),
@@ -272,6 +276,7 @@ def _client(
             clock=lambda: NOW,
         ),
         live=live,
+        observations=Observations(store=store, clock=lambda: NOW),
     )
     return TestClient(create_app(Settings(environment="test"), services=services))
 
@@ -1225,7 +1230,7 @@ def test_a_poller_that_stops_by_itself_is_logged(
     with _client(memory, live=LiveData([poller], clock=lambda: NOW)) as client:
         client.get("/health")
 
-    assert [record.getMessage() for record in caplog.records] == ["Live feed poller stopped"]
+    assert [record.getMessage() for record in caplog.records] == ["Background job stopped"]
 
 
 def test_a_train_run_answer_has_one_live_answer_per_run() -> None:
@@ -1383,3 +1388,23 @@ def test_departures_outside_both_windows_and_calls_without_live_times(memory: In
     no_time = arrival["connections"][3]
     assert no_time["live"]["value"]["call"]["state"] == "no-data"
     assert no_time["departure"] == {"instant": "2026-12-01T09:50:00Z", "basis": "scheduled"}
+
+
+def test_expired_observations_are_deleted_when_the_api_starts(memory: InMemory) -> None:
+    store = MemoryObservationStore()
+
+    with _client(memory, observations=store) as client:
+        client.get("/health")
+
+    assert store.purges == [NOW]
+
+
+def test_a_purge_without_database_is_logged_and_retried_later(
+    memory: InMemory, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.WARNING)
+
+    with _client(memory, observations=MemoryObservationStore(available=False)) as client:
+        client.get("/health")
+
+    assert "Expired observations not deleted: the database is unavailable" in caplog.messages

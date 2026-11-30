@@ -25,7 +25,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.types import UserDefinedType
 lazy from sqlalchemy.engine import Dialect
 lazy from sqlalchemy.sql.elements import BindParameter, ColumnElement
@@ -150,6 +150,27 @@ osm_station_layouts = Table(
     Column("layout", JSONB, nullable=False),
     Column("imported_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     ForeignKeyConstraint(["station_id"], ["stations.id"], ondelete="CASCADE"),
+)
+
+passenger_observations = Table(
+    "passenger_observations",
+    metadata,
+    Column("id", UUID(as_uuid=True), primary_key=True),
+    Column("kind", Text, nullable=False),
+    Column("station_id", Text, nullable=False),
+    Column("timetable", Text, nullable=False),
+    Column("trip_id", Text, nullable=False),
+    Column("service_date", Date, nullable=False),
+    Column("train_number", Text, nullable=False),
+    Column("track", Text, nullable=False),
+    Column("train_part", Text),
+    Column("coach_number", SmallInteger),
+    Column("sector", Text),
+    Column("received_at", DateTime(timezone=True), nullable=False),
+    Column("kept_until", DateTime(timezone=True), nullable=False),
+    Column("notice", Text, nullable=False),
+    Index("passenger_observations_kept_until_idx", "kept_until"),
+    Index("passenger_observations_station_idx", "station_id", "service_date"),
 )
 
 coverage_entries = Table(

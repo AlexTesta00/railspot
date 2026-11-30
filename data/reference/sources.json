@@ -772,6 +772,34 @@
       "open_questions": []
     },
     {
+      "id": "railspot-passenger-observations",
+      "name": "RailSpot passenger observations",
+      "owner": "RailSpot",
+      "urls": [],
+      "access": "internal",
+      "formats": [],
+      "update_frequency": "Whenever a passenger sends a report.",
+      "coverage": "Anonymous reports of passengers at the pilot stations: the track a train used and the platform sector where its front or a numbered coach stopped (D-0058 to D-0061).",
+      "authentication": "Not applicable.",
+      "rate_limits": "Not applicable.",
+      "licence": {
+        "name": "Internal",
+        "spdx": null,
+        "url": null
+      },
+      "attribution": null,
+      "commercial_reuse": "not-applicable",
+      "commercial_reuse_basis": "Reports sent to RailSpot by passengers who confirmed its notice; they hold nothing about the person.",
+      "retention": "Twelve calendar months from the minute a report arrives, then deleted (D-0059).",
+      "authorization": "not-applicable",
+      "enabled": false,
+      "needs": ["platform-assignment"],
+      "study": "docs/research/DATA_SOURCES.md#railspot-passenger-observations",
+      "open_questions": [
+        "Whether the legal opinion of D-0025 confirms that anonymous reports are not personal data, and which notice they need."
+      ]
+    },
+    {
       "id": "fhwa-mutcd",
       "name": "Manual on Uniform Traffic Control Devices (MUTCD), 2009 edition",
       "owner": "U.S. Federal Highway Administration",

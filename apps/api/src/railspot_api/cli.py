@@ -1,4 +1,4 @@
-"""Command-line operations of the RailSpot API: migrations and data imports.
+"""Command-line operations of the RailSpot API: migrations, data imports and retention.
 
 Run ``railspot-api --help``. The database comes from ``RAILSPOT_DATABASE_URL``. Exit codes: 0 on
 success, 1 when the data or the database refuse the operation, 2 on a usage or configuration
@@ -17,6 +17,8 @@ from alembic import command
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
+from railspot_api.application.errors import UnavailableError
+from railspot_api.application.observations import Observations
 from railspot_api.application.station_layout import (
     LAYOUT_SOURCE,
     LayoutImportRefusedError,
@@ -30,6 +32,7 @@ from railspot_api.domain.provenance import Known
 from railspot_api.infrastructure.database import Database
 from railspot_api.infrastructure.gtfs import GtfsError, read_gtfs
 from railspot_api.infrastructure.migrations import alembic_config
+from railspot_api.infrastructure.observation_store import SqlObservationStore
 from railspot_api.infrastructure.osm import OsmError, read_osm
 from railspot_api.infrastructure.osm_store import OsmLayerStore
 from railspot_api.infrastructure.reference_files import ReferenceDataError, read_reference_data
@@ -78,6 +81,10 @@ def _parser() -> argparse.ArgumentParser:
         help="when the extract was downloaded, as a UTC timestamp (2026-11-29T10:02:56Z)",
     )
     osm.add_argument("file", type=Path, help="Overpass JSON extract")
+    commands.add_parser(
+        "purge-observations",
+        help="delete the passenger observations whose twelve months have passed",
+    )
     return parser
 
 
@@ -150,6 +157,18 @@ async def _import_osm(url: str, station_id: str, retrieved_at: datetime, path: P
     )
 
 
+async def _purge_observations(url: str) -> str:
+    database = Database.connect(url, statement_timeout_ms=IMPORT_STATEMENT_TIMEOUT_MS)
+    try:
+        observations = Observations(
+            store=SqlObservationStore(database.engine), clock=lambda: datetime.now(UTC)
+        )
+        deleted = await observations.purge()
+    finally:
+        await database.dispose()
+    return f"deleted {deleted} expired passenger observations\n"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run one command and return the process exit code.
 
@@ -177,6 +196,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 report = asyncio.run(
                     _import_osm(url, arguments.station, arguments.retrieved_at, arguments.file)
                 )
+            case "purge-observations":
+                report = asyncio.run(_purge_observations(url))
             case _:
                 report = asyncio.run(
                     _import_gtfs(url, arguments.source, arguments.retrieved_at, arguments.file)
@@ -188,6 +209,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         TimetableImportRefusedError,
         OsmError,
         LayoutImportRefusedError,
+        UnavailableError,
     ) as error:
         sys.stderr.write(f"{error}\n")
         return EXIT_FAILURE

@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from random import SystemRandom
-lazy from collections.abc import AsyncIterator
+lazy from collections.abc import AsyncIterator, Coroutine
 
 from fastapi import FastAPI
 lazy from fastapi.routing import APIRoute
@@ -19,7 +19,9 @@ lazy from httpx2 import AsyncClient
 from railspot_api.application.catalogue import Catalogue
 from railspot_api.application.coach_positions import CoachPositionQueries, UncoveredStopInputs
 from railspot_api.application.connections import ConnectionQueries
+from railspot_api.application.errors import UnavailableError
 from railspot_api.application.live import LiveData, LiveFeedConfig, LiveFeedPoller
+from railspot_api.application.observations import PURGE_EVERY, Observations
 from railspot_api.application.rolling_stock import RollingStockCatalogue
 from railspot_api.application.services import Services
 from railspot_api.application.station_layout import StationLayouts
@@ -43,6 +45,7 @@ from railspot_api.infrastructure.live_feeds import (
     GtfsRealtimeReader,
     feed_client,
 )
+from railspot_api.infrastructure.observation_store import SqlObservationStore
 from railspot_api.infrastructure.repositories import (
     SqlCoverageRepository,
     SqlRollingStockRepository,
@@ -90,13 +93,17 @@ def create_app(settings: Settings, *, services: Services | None = None) -> FastA
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        pollers = [_start(poller) for poller in served.live.pollers]
+        tasks = [
+            _start(poller.run(), f"live-feed {poller.config.source}")
+            for poller in served.live.pollers
+        ]
+        tasks.append(_start(_purge_regularly(served.observations), "observation-purge"))
         try:
             yield
         finally:
-            for task in pollers:
+            for task in tasks:
                 task.cancel()
-            await asyncio.gather(*pollers, return_exceptions=True)
+            await asyncio.gather(*tasks, return_exceptions=True)
             if client is not None:
                 await client.aclose()
             if database is not None:
@@ -156,6 +163,7 @@ def _services(database: Database | None, settings: Settings) -> tuple[Services, 
                 clock=_now,
             ),
             live=live,
+            observations=Observations(store=missing, clock=_now),
         )
         return services, client
     engine = database.engine
@@ -181,6 +189,7 @@ def _services(database: Database | None, settings: Settings) -> tuple[Services, 
             clock=_now,
         ),
         live=live,
+        observations=Observations(store=SqlObservationStore(engine), clock=_now),
     )
     return services, client
 
@@ -216,17 +225,29 @@ def _live(settings: Settings, gate: SourceGate) -> tuple[LiveData, AsyncClient |
     return LiveData(pollers, clock=_now), client
 
 
-def _start(poller: LiveFeedPoller) -> asyncio.Task[None]:
-    """Run ``poller`` in the background until shutdown."""
-    task = asyncio.create_task(poller.run(), name=f"live-feed {poller.config.source}")
+def _start(job: Coroutine[None, None, None], name: str) -> asyncio.Task[None]:
+    """Run ``job`` in the background until shutdown."""
+    task = asyncio.create_task(job, name=name)
     task.add_done_callback(_stopped)
     return task
 
 
 def _stopped(task: asyncio.Task[None]) -> None:
-    """Log a poller that ended by itself: pollers run until cancelled, so it is a defect."""
+    """Log a background job that ended by itself: jobs run until cancelled, so it is a defect."""
     if not task.cancelled() and (error := task.exception()) is not None:
-        logger.error("Live feed poller stopped", exc_info=error, extra={"task": task.get_name()})
+        logger.error("Background job stopped", exc_info=error, extra={"task": task.get_name()})
+
+
+async def _purge_regularly(observations: Observations) -> None:
+    """Delete expired passenger observations now and every :data:`PURGE_EVERY` (D-0059)."""
+    while True:
+        try:
+            deleted = await observations.purge()
+        except UnavailableError:
+            logger.warning("Expired observations not deleted: the database is unavailable")
+        else:
+            logger.info("Expired observations deleted", extra={"deleted": deleted})
+        await asyncio.sleep(PURGE_EVERY.total_seconds())
 
 
 def _now() -> datetime:
