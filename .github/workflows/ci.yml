@@ -245,6 +245,8 @@ jobs:
           # The connection resource answers with its notice; the stack imports no timetable.
           connections="$(curl --fail --silent --show-error 'http://127.0.0.1:8080/api/v1/connections?number=1&service_date=2026-12-01&station_id=brescia')"
           grep --quiet '"notice":"On schedule only' <<< "$connections"
+          # No live feed is configured, so none is polled and every answer stays on schedule.
+          test "$(curl --fail --silent --show-error http://127.0.0.1:8080/api/v1/live-feeds)" = '{"feeds":[]}'
           notices="$(curl --fail --silent --show-error --dump-header - http://127.0.0.1:8080/third-party-notices.txt)"
           grep --quiet --ignore-case '^content-type: text/plain; charset=utf-8' <<< "$notices"
           grep --quiet '^vue-router ' <<< "$notices"
