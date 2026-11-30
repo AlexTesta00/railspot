@@ -15,7 +15,7 @@ from railspot_api.application.connections import TimeBasis
 from railspot_api.application.live import Circuit, FailureKind, FeedState
 from railspot_api.domain.coverage import CoverageStatus, Dimension
 from railspot_api.domain.live import CallLiveState, Freshness
-from railspot_api.domain.navigation import Movement
+from railspot_api.domain.navigation import Incline, Movement, Passage
 from railspot_api.domain.observations import ObservationKind
 from railspot_api.domain.placement import Direction
 from railspot_api.domain.platform import Reach
@@ -32,6 +32,7 @@ from railspot_api.domain.rolling_stock import Side
 from railspot_api.domain.station_layout import EdgeOrigin
 from railspot_api.domain.timetable import Mode
 from railspot_api.domain.transfer import ConnectionState
+from railspot_api.domain.walk_steps import StepKind
 lazy from railspot_api.application.catalogue import Attribution, StationMatch
 lazy from railspot_api.application.coach_positions import CoachPositionsAnswer
 lazy from railspot_api.application.connections import Connection, ConnectionsAnswer, TimeUsed
@@ -49,6 +50,7 @@ lazy from railspot_api.domain.rolling_stock import UnitGeometry, UnitType
 lazy from railspot_api.domain.station_layout import PlatformEdge
 lazy from railspot_api.domain.stations import Station
 lazy from railspot_api.domain.timetable import Call, TrainRun
+lazy from railspot_api.domain.walk_steps import WalkStep
 
 
 class _Model(BaseModel):
@@ -919,13 +921,43 @@ class StationPlatforms(_Model):
         )
 
 
+class WalkStepModel(_Model):
+    """One step of a walk, as far as the map says (ADR-0024); no walking time is implied."""
+
+    kind: StepKind = Field(description="What the passenger does: walk, stairs, escalator or lift.")
+    length_m: float = Field(description="Length along the ground, in metres; none for a lift.")
+    incline: Incline | None = Field(
+        description="Stairs and escalators: up or down, or null when the map does not say."
+    )
+    passage: Passage | None = Field(
+        description="A walk through an underpass or over an overpass, or null when neither."
+    )
+    tracks: list[str] = Field(
+        description="A walk along a platform: the tracks it serves; empty elsewhere."
+    )
+
+    @classmethod
+    def of(cls, step: WalkStep) -> Self:
+        """Render a step."""
+        return cls(
+            kind=step.kind,
+            length_m=step.length_m,
+            incline=step.incline,
+            passage=step.passage,
+            tracks=list(step.tracks),
+        )
+
+
 class WalkingPathModel(_Model):
     """A walk between two platforms along the mapped walkways; no walking time is implied."""
 
     length_m: float = Field(description="Length along the ground, in metres.")
     stairs: int = Field(description="Stretches of stairs walked, as mapped.")
     escalators: int = Field(description="Stretches of escalators ridden, as mapped.")
-    lifts: int = Field(description="Lifts passed, as mapped.")
+    lifts: int = Field(description="Lifts taken, as mapped.")
+    steps: list[WalkStepModel] = Field(
+        description="The walk step by step, from the point of the origin platform nearest to it."
+    )
     points: list[PointModel] = Field(description="Positions along the walk, from the origin.")
 
     @classmethod
@@ -936,6 +968,7 @@ class WalkingPathModel(_Model):
             stairs=walk.path.count(Movement.STAIRS),
             escalators=walk.path.count(Movement.ESCALATOR),
             lifts=walk.lifts,
+            steps=[WalkStepModel.of(step) for step in walk.steps],
             points=[PointModel.of(point) for point in walk.points],
         )
 

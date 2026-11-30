@@ -13,6 +13,7 @@ from railspot_api.application.errors import InvalidQueryError, NotFoundError
 from railspot_api.domain.errors import DomainError
 from railspot_api.domain.provenance import Known, Provenance, Status, Unknown, Validation
 from railspot_api.domain.sources import Need
+from railspot_api.domain.walk_steps import StepKind
 lazy from railspot_api.application.catalogue import Attribution, SourceRepository, StationRepository
 lazy from railspot_api.domain.geo import GeoPoint
 lazy from railspot_api.domain.navigation import Path
@@ -20,6 +21,7 @@ lazy from railspot_api.domain.provenance import Sourced
 lazy from railspot_api.domain.sources import DataSource
 lazy from railspot_api.domain.station_layout import PlatformEdge, StationLayout
 lazy from railspot_api.domain.stations import Station
+lazy from railspot_api.domain.walk_steps import WalkStep
 
 LAYOUT_SOURCE = "openstreetmap"
 NO_LAYOUT = Unknown(
@@ -74,8 +76,13 @@ class WalkingPath:
     path: Path
     points: tuple[GeoPoint, ...]
     """Positions of the nodes walked through, from the origin platform."""
-    lifts: int
-    """Lifts the walk passes, as mapped."""
+    steps: tuple[WalkStep, ...]
+    """The walk step by step (ADR-0024)."""
+
+    @property
+    def lifts(self) -> int:
+        """Lifts the walk takes, as mapped."""
+        return sum(step.kind is StepKind.LIFT for step in self.steps)
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,7 +172,7 @@ class StationLayouts:
         walk = WalkingPath(
             path=path,
             points=tuple(layout.positions[node] for node in path.nodes),
-            lifts=len(set(path.nodes) & layout.graph.lifts),
+            steps=layout.steps(path),
         )
         provenance = Provenance(
             source=LAYOUT_SOURCE,

@@ -831,6 +831,21 @@ def test_walks_between_platforms_follow_the_mapped_walkways(
     assert abs(step_free["path"]["value"]["length_m"] - STEP_FREE_1_TO_3_M) < 1e-6
     assert step_free["path"]["value"]["lifts"] == 2
     assert [a["source"] for a in shortest["attributions"]] == ["openstreetmap"]
+    steps = [
+        (step["kind"], step["incline"], step["passage"], step["tracks"], round(step["length_m"], 3))
+        for step in walk["steps"]
+    ]
+    assert steps == [
+        ("stairs", "down", None, [], 8.0),
+        ("walk", None, "underpass", [], 40.0),
+        ("stairs", "up", None, [], 10.0),
+    ]
+    assert [step["kind"] for step in step_free["path"]["value"]["steps"]] == [
+        "lift",
+        "walk",
+        "walk",
+        "lift",
+    ]
 
 
 def test_unwalkable_or_unknown_queries_are_explained(memory: InMemory, tmp_path: Path) -> None:
