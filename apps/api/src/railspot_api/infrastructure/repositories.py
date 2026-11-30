@@ -279,6 +279,14 @@ class SqlSourceRepository:
                 ids = (await connection.execute(statement)).scalars().all()
         return DisplayPolicy(frozenset(ids))
 
+    async def enabled(self, source_id: str) -> bool:
+        """Whether the registry enables ``source_id``; an unknown source is not enabled."""
+        statement = select(data_sources.c.enabled).where(data_sources.c.id == source_id)
+        with _database_errors():
+            async with self._engine.connect() as connection:
+                enabled = (await connection.execute(statement)).scalar_one_or_none()
+        return enabled is True
+
 
 def _timetable(row: Row[Any]) -> Timetable:
     return Timetable(
@@ -511,6 +519,11 @@ class UnconfiguredDatabase:
 
     async def display_policy(self) -> DisplayPolicy:
         """Report the missing database."""
+        raise self._unavailable()
+
+    async def enabled(self, source_id: str) -> bool:
+        """Report the missing database."""
+        del source_id
         raise self._unavailable()
 
     async def list_types(self) -> list[UnitType]:

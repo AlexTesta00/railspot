@@ -9,6 +9,7 @@ lazy from sqlalchemy.ext.asyncio import AsyncEngine
 
 from railspot_api.infrastructure.reference_files import ReferenceData, read_reference_data
 from railspot_api.infrastructure.reference_store import ReferenceStore, ReferenceStoreError
+from railspot_api.infrastructure.repositories import SqlSourceRepository
 from railspot_api.infrastructure.schema import (
     coverage_entry_sources,
     data_sources,
@@ -118,3 +119,14 @@ async def test_a_source_with_a_timetable_cannot_be_removed(
         )
 
     assert await _count(database_engine, data_sources) == 27
+
+
+async def test_the_registry_says_which_sources_adapters_may_read(
+    database_engine: AsyncEngine, reference_data: ReferenceData
+) -> None:
+    await ReferenceStore(database_engine).replace(reference_data)
+    sources = SqlSourceRepository(database_engine)
+
+    assert await sources.enabled("trenord-gtfs")
+    assert not await sources.enabled("trenord-e015"), "live sources wait for an authorization"
+    assert not await sources.enabled("no-such-source")

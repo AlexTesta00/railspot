@@ -13,6 +13,8 @@ dependencies = [
   # PostgreSQL driver (Apache-2.0); psycopg is LGPL-3.0-only, which the licence policy rejects.
   "asyncpg==0.32.0",
   "fastapi==0.165.0",
+  # HTTP client of the live-feed adapters (provider contract §3).
+  "httpx2==2.16.2",
   "pydantic==2.14.4",
   "pydantic-settings==2.16.3",
   "sqlalchemy[asyncio]==2.1.9",
