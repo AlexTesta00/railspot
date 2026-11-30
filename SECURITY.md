@@ -22,8 +22,10 @@ be published before the commercial beta.
 ## How the repository protects itself
 
 - GitHub secret scanning with push protection, plus secret scanning of the whole Git history
-  (gitleaks) and vulnerability scanning of both lockfiles (OSV-Scanner) on every pull request, on
-  `main` and weekly — see [`.github/workflows/security.yml`](.github/workflows/security.yml).
+  (gitleaks), vulnerability scanning of both lockfiles (OSV-Scanner) and of the container images
+  (Grype) on every pull request, on `main` and weekly — see
+  [`.github/workflows/security.yml`](.github/workflows/security.yml) and
+  [ADR-0020](docs/architecture/adr/0020-container-image-scanning.md).
 - Exact dependency versions, a 3-day minimum release age, a no-downgrade trust policy, denied
   install scripts, actions pinned to commit SHAs and images pinned to digests
   ([ADR-0007](docs/architecture/adr/0007-dependency-and-supply-chain-policy.md)).

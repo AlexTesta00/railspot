@@ -1,4 +1,5 @@
-# Security scanning for pull requests, main and a weekly schedule (docs/security/THREAT_MODEL.md).
+# Security scanning for pull requests, main and a weekly schedule (docs/security/THREAT_MODEL.md):
+# secrets, dependency lockfiles and container images.
 # GitHub's own secret scanning and push protection are enabled on the repository as well (ADR-0008);
 # these portable scanners gate every pull request and keep history scans reproducible (ADR-0007).
 name: Security
@@ -55,3 +56,41 @@ jobs:
           scan-args: |-
             --lockfile=pnpm-lock.yaml
             --lockfile=uv.lock
+
+  images:
+    name: Container image vulnerabilities
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # The images are exported as archives into the workspace, which the scanner container sees.
+      - name: Build the API image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: infra/docker/api.Dockerfile
+          outputs: type=docker,dest=api-image.tar
+          cache-from: type=gha,scope=api
+      - name: Build the web image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: infra/docker/web.Dockerfile
+          outputs: type=docker,dest=web-image.tar
+          cache-from: type=gha,scope=web
+      # Fails on high or critical vulnerabilities that have a fix (ADR-0020): rebuild on an updated
+      # base image or upgrade the package. Exceptions would go in .grype.yaml, each with a reason
+      # stating its expiry date; there are none.
+      - name: Scan the API image with Grype
+        uses: docker://ghcr.io/anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c
+        with:
+          args: docker-archive:api-image.tar --only-fixed --fail-on high
+      - name: Scan the web image with Grype
+        uses: docker://ghcr.io/anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c
+        with:
+          args: docker-archive:web-image.tar --only-fixed --fail-on high
