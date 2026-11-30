@@ -1,9 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { E2E_RELEASE_VERSION } from "../playwright.config";
-
-const WCAG_22_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+import { expectNoAxeViolations } from "../support/accessibility";
 
 test.describe("home page", () => {
   test("presents RailSpot and the live API status without console errors", async ({ page }) => {
@@ -49,8 +47,6 @@ test.describe("home page", () => {
     await page.goto("/");
     await expect(page.getByRole("status")).toContainText("Servizio operativo");
 
-    const results = await new AxeBuilder({ page }).withTags(WCAG_22_AA_TAGS).analyze();
-
-    expect(results.violations).toEqual([]);
+    await expectNoAxeViolations(page);
   });
 });
