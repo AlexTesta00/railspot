@@ -15,7 +15,7 @@
 - Out of scope: maps with third-party tiles (a tile provider has terms and costs to decide),
   geolocation, the installable application (PWA), coach positions, accounts.
 - Branch: `feat/s08-web-flows`, merged into `main` through one pull request.
-- Status: **in progress.**
+- Status: **completed on 2026-11-30, awaiting the Project Owner's approval.**
 
 ## Rules for this sprint
 
@@ -81,3 +81,76 @@
 ### S08-C08 — Report and handoff
 
 - Commit: `docs(ai): add the sprint 8 report and handoff`.
+
+## Plan and outcome
+
+Commit references are those of the branch; the rebase merge gives the commits new identifiers on
+`main`, which the first task of the next sprint records.
+
+| ID      | Task                         | Outcome                                                                                                                                       | Commits             |
+| ------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| S08-C01 | Close the Sprint 7 handoff   | Approval, option A, merge and commit references on `main` recorded                                                                            | `00ca2e3`           |
+| S08-C02 | Plan the sprint              | This plan and decision D-0054                                                                                                                 | `fcf0234`           |
+| S08-C03 | API layer and shared states  | Time-limited calls mapped to outcomes; Italian formats; components for states, unknowns, provenance and credits                               | `73d34ff`           |
+| S08-C04 | Stations                     | Search by name; station page with coverage, platforms and walks; requests that never let a slow earlier answer win                            | `75609c4`           |
+| S08-C05 | Train runs                   | Search by number and date; stops, scheduled times and live state; "not covered" kept apart from "no such train"                               | `9eda3db`           |
+| S08-C06 | Connections                  | Station chosen by name; windows and the times they use; walk, walking time and margin as ranges; states explained; home and navigation        | `18c0aae`           |
+| S08-C07 | End-to-end and accessibility | Flows on synthetic answers in desktop and mobile Chromium, axe on every page, keyboard choice of a station, unavailable state on the real API | `c55cb04`           |
+| —       | Real-data check              | Terminal stops shown as timetables show them; the line of departing trains named                                                              | `1b0fa32`           |
+| S08-C08 | Report and handoff           | Decisions D-0055 to D-0057, design brief and registers updated, this report, the handoff, the pull request                                    | the closing commits |
+
+### Deviations from the plan
+
+- Routes and navigation entries arrived with each view rather than all with the shared layer, so
+  that every commit leads only to pages that exist.
+- The API lists no stations without a query, so the connection form finds the station of the change
+  by name and lets the passenger choose it; a station page links to the connections with its
+  station already chosen.
+- The side of the track of a platform is not shown: it is relative to the map's axis, which a
+  passenger cannot see, and the design brief asks not to rely on left and right.
+- The synthetic answers are shared by the unit and end-to-end tests; the end-to-end package links
+  the API client for their types.
+
+## What the work showed
+
+- **The API explains itself in English.** Unknown reasons and notices are free English text, so
+  the interface says each unknown in Italian from the field or the outcome and keeps the API's
+  words as a marked technical detail (D-0055). Machine-readable reasons would let the interface
+  say why in Italian.
+- **Composing text in templates is fragile.** Adjacent parts lost their spaces ("08:20partenza");
+  every multi-part text is now composed in the script and covered by a test.
+- **The real stack confirmed the flows and corrected two details.** Through NGINX, Trenord 2931 on
+  2026-12-01 shows its eight stops in Italian time with the reason it has no live data, and its
+  eight departures within 30 minutes at Milano Centrale match the API (five "depend", three
+  "fit"); the first and last stops showed an arrival and a departure at the same time, and the
+  departing trains had no destination in the timetable, so terminals now show one time and
+  departures name their line (local check, not in CI).
+- **Honest rounding needs care.** Ranges are rounded outwards so that they still contain their
+  values, and a negative zero never shows as "-0 min".
+
+## Problems found and solved during the sprint
+
+| Problem                                                                   | Resolution                                                      |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Adjacent template parts lost their spaces                                 | Texts composed in the script and joined with separators; tested |
+| Ranges rounded to "-0 min"                                                | Negative zero normalised                                        |
+| "Today" taken from the device's time zone                                 | Today is taken in Italy                                         |
+| A type exported from a single-file component was invisible to linting     | The type moved to a module of its own                           |
+| End-to-end selectors were ambiguous ("Dal binario" contains "Al binario") | Exact accessible names in the tests                             |
+| A commit body line read as a footer by commitlint                         | Reworded before publishing                                      |
+
+## Report
+
+The quality-gate results, the repository state, the open problems and the review requests at
+hand-over time are in [`docs/ai/HANDOFF.md`](../../ai/HANDOFF.md).
+
+### Proposed Sprint 9 (not started)
+
+The roadmap's Sprint 9 builds a statistical baseline from observations, which need passengers'
+contributions with consent and therefore personal-data decisions. Two options for the Project
+Owner:
+
+| Option                     | Content                                                                                                                                                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Observation foundations | The model of passenger observations (where a coach stopped, which platform, the delay), consent and privacy by design, a reviewed storage and retention, validated on synthetic observations; it needs decisions on personal data |
+| B. Hardening first         | Machine-readable reasons so that every explanation is Italian, the last result kept visible offline with its age, rate limiting, OpenAPI breaking-change detection and OpenTelemetry metrics                                      |

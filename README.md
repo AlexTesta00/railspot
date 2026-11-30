@@ -4,15 +4,16 @@ Predictive railway navigation for passengers: where your coach will stop, where 
 platform, which door to use and how to reach your connection in time — with honest uncertainty and
 visible data provenance.
 
-> **Status — Sprint 7, live-data foundations.** The API serves station search, the coverage
-> register, scheduled train runs from openly licensed regional timetables, a rolling-stock
-> catalogue, coach positions at a stop, the platforms and walks of the eight pilot stations from
-> OpenStreetMap, and the connections after an arrival with walking times and margins as ranges,
-> never a guarantee. A live-data layer (GTFS-Realtime trip updates, polled under the provider
-> contract, with freshness states) is built and tested on synthetic feeds only. No source RailSpot
-> may use publishes formations, platform assignments, stopping positions or real-time data yet, so
-> coach positions are explicit unknowns and runs and connections stay on schedule, saying why. The
-> web application still shows a neutral page and the live status of the API.
+> **Status — Sprint 8, passenger flows.** The API serves station search, the coverage register,
+> scheduled train runs from openly licensed regional timetables, a rolling-stock catalogue, coach
+> positions at a stop, the platforms and walks of the eight pilot stations from OpenStreetMap, and
+> the connections after an arrival with walking times and margins as ranges, never a guarantee. A
+> live-data layer (GTFS-Realtime trip updates, polled under the provider contract, with freshness
+> states) is built and tested on synthetic feeds only. The web application, in Italian and on a
+> neutral provisional style, lets passengers find a station (coverage, platforms, walks), a train
+> run (stops, times, live state) and the connections after an arrival. No source RailSpot may use
+> publishes formations, platform assignments, stopping positions or real-time data yet, so coach
+> positions are explicit unknowns and runs and connections stay on schedule, saying why.
 
 ## What is here
 

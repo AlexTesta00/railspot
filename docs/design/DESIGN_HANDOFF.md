@@ -100,7 +100,25 @@ pricing table · trial status · subscription summary · B2B tables and usage ch
 The live implementation already shows loading, success and error for the service status
 (`apps/web/src/components/ServiceStatus.vue`).
 
-## 8. API responses
+## 8. What is implemented on the neutral style (Sprint 8)
+
+The first passenger flows exist, in Italian, on the provisional neutral styles and routes (D-0054,
+D-0056); Claude Design may change their structure and must give them their identity:
+
+- `/stazioni` — search by name; `/stazioni/:id` — coverage per data dimension, platforms with
+  their mapped length, the walk between two platforms (optionally step-free), and a link to the
+  connections at that station.
+- `/treni` — runs of a number on a date, each with its stops, scheduled times in Italian time and
+  live state (fresh, stale with its age, cancelled, or the reason there is none).
+- `/coincidenze` — the arriving train, the date, the station chosen by name and a window; each
+  arrival and departure with the times its window uses, the walk, walking time and margin as
+  ranges, and the state explained without any promise.
+
+Every screen has its loading, success, unknown, empty and error states, shows the sources and
+credits of the data, and passes automatic WCAG 2.2 A and AA checks. Unknown values are said in
+Italian; the API's English reason is available as a technical detail (D-0055).
+
+## 9. API responses
 
 Implemented today (conventions: [ADR-0012](../architecture/adr/0012-api-conventions-for-railway-data.md)):
 
@@ -172,7 +190,7 @@ uncertainty   none | range (e.g. metres along the platform) | distribution | unk
 completeness  list of missing elements and the reason
 ```
 
-## 9. Accessibility constraints (target WCAG 2.2 AA)
+## 10. Accessibility constraints (target WCAG 2.2 AA)
 
 - Text contrast ≥ 4.5:1 (large text ≥ 3:1), non-text contrast ≥ 3:1; outdoor readability in
   sunlight argues for more.
@@ -186,13 +204,13 @@ completeness  list of missing elements and the reason
 
 Automated checks (axe-core) run in the end-to-end tests; manual checks remain necessary.
 
-## 10. Mobile-first requirements
+## 11. Mobile-first requirements
 
 One-handed, glanceable use while walking with luggage; noisy and crowded stations; intermittent
 connectivity underground; battery-conscious; installable as a PWA later. Desktop layouts derive from
 mobile, not the other way round.
 
-## 11. Visualising uncertainty
+## 12. Visualising uncertainty
 
 - No false precision: show zones, sectors or ranges unless the model's uncertainty is small enough
   to justify a point.
@@ -202,7 +220,7 @@ mobile, not the other way round.
 - Show data age and switch to the stale state when validity expires.
 - The transfer margin is a time with its uncertainty, never a promise.
 
-## 12. What we need back from Claude Design
+## 13. What we need back from Claude Design
 
 1. Visual identity proposals (name treatment, logo, palette, typography) for Project Owner approval.
 2. Design tokens in a machine-readable format (W3C Design Tokens Community Group JSON preferred),
