@@ -30,9 +30,11 @@ from railspot_api.domain.errors import DomainError
 from railspot_api.domain.intervals import Interval
 from railspot_api.domain.platform import MAX_PLATFORM_LENGTH_M
 from railspot_api.domain.rolling_stock import Side
+from railspot_api.domain.walk_steps import walk_steps
 lazy from railspot_api.domain.geo import GeoPoint, LocalPlane
 lazy from railspot_api.domain.navigation import NavigationGraph, Path
 lazy from railspot_api.domain.provenance import Provenance, Sourced
+lazy from railspot_api.domain.walk_steps import WalkStep
 
 HALF_TURN_DEG = 180.0
 ON_AXIS_M = 1e-6
@@ -200,6 +202,18 @@ class StationLayout:
                 raise DomainError(message)
         return self.graph.shortest_path(
             self.platform_nodes[origin], self.platform_nodes[destination], step_free=step_free
+        )
+
+    def steps(self, path: Path) -> tuple[WalkStep, ...]:
+        """The steps of a walk through this layout (:mod:`~railspot_api.domain.walk_steps`)."""
+        tracks_at: dict[int, list[str]] = {}
+        for track in self.tracks:
+            for node in self.platform_nodes[track]:
+                tracks_at.setdefault(node, []).append(track)
+        return walk_steps(
+            path,
+            lifts=self.graph.lifts,
+            tracks_at={node: tuple(tracks) for node, tracks in tracks_at.items()},
         )
 
 

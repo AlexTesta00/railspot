@@ -14,6 +14,7 @@ from railspot_api.domain.station_layout import (
     walk_bounds,
     walking_distances,
 )
+from railspot_api.domain.walk_steps import StepKind
 from railspot_api.infrastructure.layout_codec import layout_from_json, layout_to_json
 from railspot_api.infrastructure.osm import OsmError, read_osm
 from station_testing import (
@@ -98,6 +99,27 @@ def test_the_stored_form_keeps_the_layout(tmp_path: Path) -> None:
     assert dict(restored.platform_nodes) == dict(layout.platform_nodes)
     assert restored.provenance == layout.provenance
     assert restored.path("1", "3") == layout.path("1", "3")
+
+
+def test_walks_read_step_by_step(tmp_path: Path) -> None:
+    layout = _layout(tmp_path)
+    shortest = layout.path("1", "3")
+    step_free = layout.path("1", "3", step_free=True)
+    assert shortest is not None
+    assert step_free is not None
+
+    steps = layout.steps(shortest)
+    assert [(step.kind, step.incline, step.passage) for step in steps] == [
+        (StepKind.STAIRS, Incline.DOWN, None),
+        (StepKind.WALK, None, Passage.UNDERPASS),
+        (StepKind.STAIRS, Incline.UP, None),
+    ]
+    assert [round(step.length_m, 6) for step in steps] == [8.0, 40.0, 10.0]
+    lift, underpass, link, arrival = layout.steps(step_free)
+    assert (lift.kind, arrival.kind) == (StepKind.LIFT, StepKind.LIFT)
+    assert underpass.passage is Passage.UNDERPASS
+    assert math.isclose(underpass.length_m, math.sqrt(89) + 40, abs_tol=1e-6), "the link joins it"
+    assert math.isclose(link.length_m, math.sqrt(125), abs_tol=1e-6)
 
 
 def test_layouts_stored_before_inclines_and_passages_still_read(tmp_path: Path) -> None:
