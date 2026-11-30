@@ -39,46 +39,46 @@ timetable and OpenStreetMap.
 
 ## 2. Repository map
 
-| Path                      | Content                                                               |
-| ------------------------- | --------------------------------------------------------------------- |
-| `apps/api/`               | FastAPI application (`railspot_api`), its tests and `openapi.json`    |
-| `apps/web/`               | Vue 3 + TypeScript web application                                    |
-| `packages/api-client/`    | TypeScript client generated from `apps/api/openapi.json`              |
-| `packages/design-tokens/` | Design tokens of the visual identity and their generated CSS          |
-| `tests/e2e/`              | Playwright end-to-end tests against the real API                      |
-| `tools/`                  | Repository tooling (`railspot_tools`): data validation, licence check |
-| `data/`                   | JSON Schemas, reference data with provenance, simulated fixtures      |
-| `infra/docker/`           | Container images and the NGINX configuration                          |
-| `.github/workflows/`      | CI (`ci.yml`), security (`security.yml`), release (`release.yml`)     |
-| `docs/architecture/`      | Overview, compatibility matrix, ADRs (`adr/`)                         |
-| `docs/product/`           | Vision, roadmap, acceptance scenarios, sprint plans and reports       |
-| `docs/research/`          | Data-source feasibility study and licence register                    |
-| `docs/business/`          | Customer-discovery plan and risk register                             |
-| `docs/ai/`                | Handoff, decision log, review protocol for multi-agent collaboration  |
-| `docs/design/`            | Brief and handoff for Claude Design                                   |
-| `docs/security/`          | Threat model                                                          |
+| Path                      | Content                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `apps/api/`               | FastAPI application (`railspot_api`), its tests and `openapi.json`              |
+| `apps/web/`               | Vue 3 + TypeScript web application                                              |
+| `packages/api-client/`    | TypeScript client generated from `apps/api/openapi.json`                        |
+| `packages/design-tokens/` | Design tokens of the visual identity and their generated CSS                    |
+| `tests/e2e/`              | Playwright end-to-end tests against the real API                                |
+| `tools/`                  | Repository tooling (`railspot_tools`): data validation, licence check           |
+| `data/`                   | JSON Schemas, reference data with provenance, simulated fixtures                |
+| `infra/docker/`           | Container images and the NGINX configuration                                    |
+| `.github/workflows/`      | CI (`ci.yml`), security (`security.yml`), release (`release.yml`)               |
+| `docs/architecture/`      | Overview, compatibility matrix, ADRs (`adr/`)                                   |
+| `docs/product/`           | Vision, roadmap, acceptance scenarios, sprint plans and reports                 |
+| `docs/research/`          | Data-source feasibility study, licence register, map gaps of the pilot stations |
+| `docs/business/`          | Customer-discovery plan and risk register                                       |
+| `docs/ai/`                | Handoff, decision log, review protocol for multi-agent collaboration            |
+| `docs/design/`            | Brief and handoff for Claude Design                                             |
+| `docs/security/`          | Threat model                                                                    |
 
 Directories are created only when they hold real content; do not add empty placeholders.
 
 ## 3. Commands (run from the repository root)
 
-| Command                                | Purpose                                                                    |
-| -------------------------------------- | -------------------------------------------------------------------------- |
-| `pnpm install`                         | Install JavaScript dependencies and the Git hooks                          |
-| `uv sync`                              | Install the Python workspace                                               |
-| `pnpm check`                           | Format check, lint, type-check, tests with coverage, build                 |
-| `pnpm format`                          | Apply Prettier and Ruff formatting                                         |
-| `pnpm lint:fix`                        | Apply safe lint fixes (ESLint, Ruff)                                       |
-| `pnpm test:e2e`                        | Build the web app and run Playwright against the real API                  |
-| `pnpm api:generate`                    | Regenerate `apps/api/openapi.json` and the TypeScript client               |
-| `pnpm data:validate`                   | Validate `data/` against its schemas and cross-file references             |
-| `pnpm tokens:generate`                 | Regenerate the CSS of the design tokens after changing `tokens.json`       |
-| `docker compose up --detach --wait db` | PostgreSQL/PostGIS for development and the database tests                  |
-| `uv run railspot-api --help`           | Migrations and data imports (`migrate`, `import-reference`, `import-gtfs`) |
-| `pnpm licenses:check`                  | Check dependency licences against `tools/license-policy.json`              |
-| `pnpm dev:api`                         | API with auto-reload on <http://127.0.0.1:8000>                            |
-| `pnpm dev:web`                         | Web app on <http://127.0.0.1:5173> (proxies `/api` and `/health`)          |
-| `docker compose up --build --wait`     | Production images on <http://127.0.0.1:8080>                               |
+| Command                                | Purpose                                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pnpm install`                         | Install JavaScript dependencies and the Git hooks                                                                  |
+| `uv sync`                              | Install the Python workspace                                                                                       |
+| `pnpm check`                           | Format check, lint, type-check, tests with coverage, build                                                         |
+| `pnpm format`                          | Apply Prettier and Ruff formatting                                                                                 |
+| `pnpm lint:fix`                        | Apply safe lint fixes (ESLint, Ruff)                                                                               |
+| `pnpm test:e2e`                        | Build the web app and run Playwright against the real API                                                          |
+| `pnpm api:generate`                    | Regenerate `apps/api/openapi.json` and the TypeScript client                                                       |
+| `pnpm data:validate`                   | Validate `data/` against its schemas and cross-file references                                                     |
+| `pnpm tokens:generate`                 | Regenerate the CSS of the design tokens after changing `tokens.json`                                               |
+| `docker compose up --detach --wait db` | PostgreSQL/PostGIS for development and the database tests                                                          |
+| `uv run railspot-api --help`           | Migrations, data imports and the map gaps (`migrate`, `import-reference`, `import-gtfs`, `import-osm`, `map-gaps`) |
+| `pnpm licenses:check`                  | Check dependency licences against `tools/license-policy.json`                                                      |
+| `pnpm dev:api`                         | API with auto-reload on <http://127.0.0.1:8000>                                                                    |
+| `pnpm dev:web`                         | Web app on <http://127.0.0.1:5173> (proxies `/api` and `/health`)                                                  |
+| `docker compose up --build --wait`     | Production images on <http://127.0.0.1:8080>                                                                       |
 
 Details and troubleshooting: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
