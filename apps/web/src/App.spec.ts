@@ -55,7 +55,8 @@ describe("App", () => {
 
     expect(privacy.get("h1").text()).toBe("Come RailSpot tratta i dati");
     expect(document.title).toBe("Privacy · RailSpot");
-    expect(privacy.text()).toContain("Nessun cookie e nessun dato salvato nel browser.");
+    expect(privacy.text()).toContain("Nessun cookie.");
+    expect(privacy.text()).toContain("al massimo 50, per non più di 24 ore");
     expect(privacy.text()).toContain("non lo scrive in alcun registro né nel database");
     expect(privacy.text()).toContain("cancellata automaticamente dopo 12 mesi");
     expect(privacy.text()).toContain("RailSpot non dichiara ancora la conformità");

@@ -30,6 +30,9 @@ export default defineConfig({
     locale: "it-IT",
     timezoneId: "Europe/Rome",
     trace: "retain-on-failure",
+    // The flows answer from synthetic routes of the page, which a service worker would bypass;
+    // the offline spec allows it (ADR-0023).
+    serviceWorkers: "block",
   },
   projects: [
     { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
